@@ -1,0 +1,211 @@
+'use client';
+
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { User, LogOut, Settings } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from 'next/navigation';
+
+export function Navbar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<any>(null);
+  const [username, setUsername] = useState<string | null>(null);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const isActive = (path: string) => {
+    if (path === '/') return pathname === path;
+    return pathname.startsWith(path);
+  };
+
+  useEffect(() => {
+    const supabase = createClient();
+    
+    // Get initial user
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUser(user);
+      if (user) {
+        // Fetch username
+        supabase
+          .from('user_profiles')
+          .select('username')
+          .eq('id', user.id)
+          .single()
+          .then(({ data }) => {
+            if (data) setUsername(data.username);
+          });
+      }
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        supabase
+          .from('user_profiles')
+          .select('username')
+          .eq('id', session.user.id)
+          .single()
+          .then(({ data }) => {
+            if (data) setUsername(data.username);
+          });
+      } else {
+        setUsername(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/');
+    router.refresh();
+  }
+
+  return (
+    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+      <div className="container-custom">
+        <div className="flex items-center justify-between h-24 py-2">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-4 group">
+            <div className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
+              <Image
+                src="/logo.png"
+                alt="Matchabase Logo"
+                width={80}
+                height={80}
+                className="object-contain"
+                priority
+              />
+            </div>
+            <span className="text-2xl font-bold text-matcha-dark group-hover:text-matcha transition-colors">
+              Matchabase
+            </span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-8">
+            <Link
+              href="/matchas"
+              className={`font-medium transition-colors ${
+                isActive('/matchas')
+                  ? 'text-matcha'
+                  : 'text-gray-700 hover:text-matcha'
+              }`}
+            >
+              Browse
+            </Link>
+            <Link
+              href="/cultivars"
+              className={`font-medium transition-colors ${
+                isActive('/cultivars')
+                  ? 'text-matcha'
+                  : 'text-gray-700 hover:text-matcha'
+              }`}
+            >
+              Cultivars
+            </Link>
+            <Link
+              href="/matchas/add"
+              className={`font-medium transition-colors ${
+                isActive('/matchas/add')
+                  ? 'text-matcha'
+                  : 'text-gray-700 hover:text-matcha'
+              }`}
+            >
+              Add Matcha
+            </Link>
+
+            {/* User Menu */}
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setShowDropdown(!showDropdown)}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
+                    {username ? username.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                  <span className="font-medium text-gray-700">
+                    {username || 'User'}
+                  </span>
+                </button>
+
+                {showDropdown && (
+                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2">
+                    {username && (
+                      <Link
+                        href={`/users/${username}`}
+                        className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
+                        onClick={() => setShowDropdown(false)}
+                      >
+                        <User className="h-4 w-4 text-gray-600" />
+                        <span>Profile</span>
+                      </Link>
+                    )}
+                    <Link
+                      href="/settings"
+                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
+                      <Settings className="h-4 w-4 text-gray-600" />
+                      <span>Settings</span>
+                    </Link>
+                    <hr className="my-2 border-gray-200" />
+                    <button
+                      onClick={() => {
+                        setShowDropdown(false);
+                        handleLogout();
+                      }}
+                      className="w-full flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors text-red-600"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/login"
+                  className="font-medium text-gray-700 hover:text-matcha transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  className="btn-primary px-4 py-2"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Mobile menu button */}
+          <div className="md:hidden">
+            {user ? (
+              <Link href={`/users/${username}`}>
+                <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
+                  {username ? username.charAt(0).toUpperCase() : 'U'}
+                </div>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="btn-primary px-4 py-2 text-sm"
+              >
+                Login
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
