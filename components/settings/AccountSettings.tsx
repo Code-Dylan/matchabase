@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 interface AccountSettingsProps {
@@ -8,6 +9,7 @@ interface AccountSettingsProps {
 }
 
 export function AccountSettings({ user }: AccountSettingsProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
@@ -28,19 +30,14 @@ export function AccountSettings({ user }: AccountSettingsProps) {
 
     try {
       const supabase = createClient();
-
       const { error: updateError } = await supabase.auth.updateUser({
         email: newEmail.trim(),
       });
-
       if (updateError) throw updateError;
-
       setSuccess(true);
       setNewEmail('');
-      
       setTimeout(() => setSuccess(false), 5000);
     } catch (err: any) {
-      console.error('Error updating email:', err);
       setError(err.message || 'Failed to update email. Please try again.');
     } finally {
       setLoading(false);
@@ -48,20 +45,31 @@ export function AccountSettings({ user }: AccountSettingsProps) {
   };
 
   const handleDeleteAccount = async () => {
-    // In production, this would call an API endpoint to delete the account
-    // For now, just show alert
-    alert('Account deletion is not yet implemented. Please contact support.');
-    setShowDeleteConfirm(false);
+    setLoading(true);
+    try {
+      const response = await fetch('/api/delete-account', { method: 'DELETE' });
+      if (response.ok) {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        router.push('/');
+        router.refresh();
+      } else {
+        const data = await response.json();
+        alert(data.error || 'Failed to delete account');
+      }
+    } catch (err) {
+      alert('An error occurred. Please try again.');
+    } finally {
+      setLoading(false);
+      setShowDeleteConfirm(false);
+    }
   };
 
   return (
     <div className="space-y-8">
       {/* Email Section */}
       <div>
-        <h3 className="text-lg font-semibold text-matcha-dark mb-4">
-          Email Address
-        </h3>
-        
+        <h3 className="text-lg font-semibold text-matcha-dark mb-4">Email Address</h3>
         <div className="mb-4 p-4 bg-gray-50 rounded-lg">
           <p className="text-sm text-text-secondary mb-1">Current Email</p>
           <p className="font-medium text-matcha-dark">{user.email}</p>
@@ -72,7 +80,6 @@ export function AccountSettings({ user }: AccountSettingsProps) {
             {error}
           </div>
         )}
-
         {success && (
           <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm mb-4">
             Check your new email address for a confirmation link!
@@ -96,7 +103,6 @@ export function AccountSettings({ user }: AccountSettingsProps) {
               You'll need to verify the new email address
             </p>
           </div>
-
           <button
             type="submit"
             disabled={loading || !newEmail.trim()}
@@ -109,14 +115,10 @@ export function AccountSettings({ user }: AccountSettingsProps) {
 
       {/* Delete Account Section */}
       <div className="pt-8 border-t border-gray-200">
-        <h3 className="text-lg font-semibold text-red-600 mb-2">
-          Danger Zone
-        </h3>
+        <h3 className="text-lg font-semibold text-red-600 mb-2">Danger Zone</h3>
         <p className="text-sm text-text-secondary mb-4">
-          Once you delete your account, there is no going back. All your reviews, 
-          collections, and data will be permanently removed.
+          Once you delete your account, there is no going back. All your reviews, collections, and data will be permanently removed.
         </p>
-
         <button
           onClick={() => setShowDeleteConfirm(true)}
           className="px-4 py-2 border-2 border-red-600 text-red-600 rounded-lg hover:bg-red-50 transition-colors font-medium"
@@ -124,13 +126,10 @@ export function AccountSettings({ user }: AccountSettingsProps) {
           Delete Account
         </button>
 
-        {/* Delete Confirmation Dialog */}
         {showDeleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg max-w-md w-full p-6">
-              <h3 className="text-xl font-bold text-red-600 mb-2">
-                Delete Account?
-              </h3>
+              <h3 className="text-xl font-bold text-red-600 mb-2">Delete Account?</h3>
               <p className="text-text-secondary mb-4">
                 This action <strong>cannot be undone</strong>. This will permanently delete:
               </p>
@@ -149,9 +148,10 @@ export function AccountSettings({ user }: AccountSettingsProps) {
                 </button>
                 <button
                   onClick={handleDeleteAccount}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                  disabled={loading}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                 >
-                  Delete Account
+                  {loading ? 'Deleting...' : 'Delete Account'}
                 </button>
               </div>
             </div>

@@ -4,7 +4,9 @@ import { useEffect } from 'react';
 
 export function CursorTrail() {
   useEffect(() => {
-    // Create dedicated background layer for cursor trails
+    // Avoid duplicate layer
+    if (document.getElementById('cursor-trail-layer')) return;
+
     const backgroundLayer = document.createElement('div');
     backgroundLayer.id = 'cursor-trail-layer';
     backgroundLayer.style.cssText = `
@@ -16,44 +18,35 @@ export function CursorTrail() {
       pointer-events: none;
       z-index: 0;
     `;
-    document.body.insertBefore(backgroundLayer, document.body.firstChild);
+    document.body.appendChild(backgroundLayer);
 
     let lastTrailTime = 0;
-    const trailInterval = 50; // Create trail every 50ms
+    const trailInterval = 50;
 
     function createTrail(x: number, y: number) {
       const trail = document.createElement('div');
       trail.className = 'cursor-trail';
-      trail.style.left = `${x - 75}px`; // Center the 150px circle
+      trail.style.left = `${x - 75}px`;
       trail.style.top = `${y - 75}px`;
       backgroundLayer.appendChild(trail);
-
-      // Remove trail after animation completes
-      setTimeout(() => {
-        trail.remove();
-      }, 3000);
+      setTimeout(() => trail.remove(), 3000);
     }
 
     function handleMouseMove(e: MouseEvent) {
-      const currentTime = Date.now();
-      
-      // Throttle trail creation
-      if (currentTime - lastTrailTime > trailInterval) {
+      const now = Date.now();
+      if (now - lastTrailTime > trailInterval) {
         createTrail(e.clientX, e.clientY);
-        lastTrailTime = currentTime;
+        lastTrailTime = now;
       }
     }
 
     function handleClick(e: MouseEvent) {
-      // Create instant trail on click
       createTrail(e.clientX, e.clientY);
     }
 
-    // Add event listeners
     document.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('click', handleClick);
 
-    // Cleanup
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('click', handleClick);
@@ -61,5 +54,5 @@ export function CursorTrail() {
     };
   }, []);
 
-  return null; // This component doesn't render anything
+  return null;
 }

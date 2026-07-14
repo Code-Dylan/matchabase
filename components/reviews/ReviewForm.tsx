@@ -100,7 +100,7 @@ export function ReviewForm({ matchaId, matchaSlug, userId }: ReviewFormProps) {
           best_for_usucha: bestForUsucha,
           best_for_cold_whisked: bestForColdWhisked,
           best_for_hot_whisked: bestForHotWhisked,
-          helpful_count: 0,
+          helpful_votes: 0,
         });
 
       if (insertError) {

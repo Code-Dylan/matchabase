@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { User, LogOut, Settings } from 'lucide-react';
+import { User, LogOut, Settings, Heart } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
@@ -27,14 +27,14 @@ export function Navbar() {
     supabase.auth.getUser().then(({ data: { user } }) => {
       setUser(user);
       if (user) {
-        // Fetch username
+        // Fetch username – cast profile to any to avoid TypeScript error
         supabase
           .from('user_profiles')
           .select('username')
           .eq('id', user.id)
           .single()
           .then(({ data }) => {
-            if (data) setUsername(data.username);
+            if (data) setUsername((data as any).username);
           });
       }
     });
@@ -49,7 +49,7 @@ export function Navbar() {
           .eq('id', session.user.id)
           .single()
           .then(({ data }) => {
-            if (data) setUsername(data.username);
+            if (data) setUsername((data as any).username);
           });
       } else {
         setUsername(null);
@@ -147,6 +147,15 @@ export function Navbar() {
                         <span>Profile</span>
                       </Link>
                     )}
+                    {/* Added Wishlist link */}
+                    <Link
+                      href="/wishlist"
+                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
+                      <Heart className="h-4 w-4 text-gray-600" />
+                      <span>Wishlist</span>
+                    </Link>
                     <Link
                       href="/settings"
                       className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"

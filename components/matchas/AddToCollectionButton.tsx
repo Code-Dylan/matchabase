@@ -1,9 +1,8 @@
 'use client';
-
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Heart, BookmarkPlus } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { useAuth } from '@/lib/hooks/useAuth';
 
 interface AddToCollectionButtonProps {
   matchaId: string;
@@ -11,70 +10,55 @@ interface AddToCollectionButtonProps {
 }
 
 export function AddToCollectionButton({ matchaId, type }: AddToCollectionButtonProps) {
-  const { user } = useAuth();
+  const router = useRouter();
   const [isAdded, setIsAdded] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const supabase = createClient();
 
   useEffect(() => {
-    if (user) {
-      checkIfAdded();
+    supabase.auth.getUser().then(({ data }) => {
+      setUserId(data.user?.id || null);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (userId) {
+      supabase
+        .from('user_profiles')
+        .select(type)
+        .eq('id', userId)
+        .single()
+        .then(({ data }) => {
+          const list = (data as any)?.[type] as string[] || [];
+          setIsAdded(list.includes(matchaId));
+        });
     }
-  }, [user, matchaId]);
-
-  const checkIfAdded = async () => {
-    if (!user) return;
-
-    const { data: profile } = await supabase
-      .from('user_profiles')
-      .select(type)
-      .eq('id', user.id)
-      .single();
-
-    if (profile) {
-      const list = (profile[type] as string[]) || [];
-      setIsAdded(list.includes(matchaId));
-    }
-  };
+  }, [userId, matchaId]);
 
   const handleToggle = async () => {
-    if (!user) {
-      window.location.href = '/login';
+    if (!userId) {
+      router.push('/login');
       return;
     }
-
     setLoading(true);
-
     try {
-      // Get current list
       const { data: profile } = await supabase
         .from('user_profiles')
         .select(type)
-        .eq('id', user.id)
+        .eq('id', userId)
         .single();
-
-      if (!profile) return;
-
-      const currentList = (profile[type] as string[]) || [];
-      let newList;
-
-      if (isAdded) {
-        // Remove from list
-        newList = currentList.filter((id) => id !== matchaId);
-      } else {
-        // Add to list
-        newList = [...currentList, matchaId];
-      }
-
-      // Update in database
-      await supabase
-        .from('user_profiles')
-        .update({ [type]: newList })
-        .eq('id', user.id);
-
+      const currentList = ((profile as any)?.[type] as string[]) || [];
+      const newList = isAdded
+        ? currentList.filter(id => id !== matchaId)
+        : [...currentList, matchaId];
+      const updateData = type === 'collection' ? { collection: newList } : { wishlist: newList };
+      // @ts-expect-error - Supabase type inference issue with dynamic column updates
+      await supabase.from('user_profiles').update(updateData).eq('id', userId);
       setIsAdded(!isAdded);
-    } catch (error) {
-      console.error(`Error updating ${type}:`, error);
+      router.refresh();
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
@@ -87,16 +71,12 @@ export function AddToCollectionButton({ matchaId, type }: AddToCollectionButtonP
     <button
       onClick={handleToggle}
       disabled={loading}
-      className={`flex items-center space-x-2 px-4 py-2 rounded-lg border-2 transition-colors ${
-        isAdded
-          ? 'bg-matcha text-white border-matcha'
-          : 'bg-white text-matcha border-matcha hover:bg-matcha-light'
-      } disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 transition-colors ${
+        isAdded ? 'bg-matcha text-white border-matcha' : 'bg-white text-matcha border-matcha hover:bg-matcha-light'
+      } disabled:opacity-50`}
     >
       <Icon className="h-5 w-5" />
-      <span className="font-medium">
-        {loading ? 'Saving...' : isAdded ? `In ${label}` : `Add to ${label}`}
-      </span>
+      <span>{loading ? 'Saving...' : isAdded ? `In ${label}` : `Add to ${label}`}</span>
     </button>
   );
 }

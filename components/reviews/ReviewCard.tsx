@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Star, Edit, ThumbsUp } from 'lucide-react';
 import { DeleteReviewButton } from './DeleteReviewButton';
@@ -11,18 +13,66 @@ interface ReviewCardProps {
 }
 
 export function ReviewCard({ review, matchaSlug, currentUserId }: ReviewCardProps) {
+  const router = useRouter();
   const isOwnReview = currentUserId && review.user_id === currentUserId;
+
+  // Helpful votes state
+  const [helpfulCount, setHelpfulCount] = useState<number>(review.helpful_votes || 0);
+  const [userVote, setUserVote] = useState<string | null>(null);
+  const [voting, setVoting] = useState<boolean>(false);
+
+  // Optional: check if user already voted
+  useEffect(() => {
+    if (!currentUserId) return;
+    async function fetchUserVote() {
+      try {
+        const res = await fetch(`/api/reviews/${review.id}/vote/check`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.voteType) setUserVote(data.voteType);
+        }
+      } catch (err) {
+        // Silent fail
+      }
+    }
+    fetchUserVote();
+  }, [currentUserId, review.id]);
+
+  async function handleHelpfulClick() {
+    if (!currentUserId) {
+      router.push('/login');
+      return;
+    }
+    setVoting(true);
+    try {
+      const res = await fetch(`/api/reviews/${review.id}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voteType: 'helpful' }),
+      });
+      const data = await res.json();
+      if (data.voteRemoved) {
+        setHelpfulCount((prev: number) => prev - 1);
+        setUserVote(null);
+      } else if (data.voteAdded) {
+        setHelpfulCount((prev: number) => prev + 1);
+        setUserVote('helpful');
+      }
+    } catch (err) {
+      console.error('Vote error:', err);
+    } finally {
+      setVoting(false);
+    }
+  }
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6">
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center space-x-3">
-          {/* User Avatar */}
           <div className="w-10 h-10 bg-matcha text-white rounded-full flex items-center justify-center font-semibold">
             {review.user_profiles?.display_name?.[0]?.toUpperCase() || 'U'}
           </div>
-          
           <div>
             <p className="font-semibold text-matcha-dark">
               {review.user_profiles?.display_name || 'Anonymous'}
@@ -37,8 +87,6 @@ export function ReviewCard({ review, matchaSlug, currentUserId }: ReviewCardProp
             </p>
           </div>
         </div>
-
-        {/* Rating */}
         <div className="flex items-center space-x-1">
           <Star className="h-5 w-5 fill-gold text-gold" />
           <span className="font-bold text-lg text-matcha-dark">
@@ -47,19 +95,15 @@ export function ReviewCard({ review, matchaSlug, currentUserId }: ReviewCardProp
         </div>
       </div>
 
-      {/* Review Title */}
       {review.review_title && (
         <h3 className="text-lg font-semibold text-matcha-dark mb-2">
           {review.review_title}
         </h3>
       )}
-
-      {/* Review Text */}
       <p className="text-text-primary mb-4 whitespace-pre-wrap">
         {review.review_text}
       </p>
 
-      {/* Flavor Profile Tags (if any) */}
       {(review.umami_rating > 3 || review.sweetness_rating > 3 || review.vegetal_rating > 3) && (
         <div className="flex flex-wrap gap-2 mb-4">
           {review.umami_rating > 3 && (
@@ -80,7 +124,6 @@ export function ReviewCard({ review, matchaSlug, currentUserId }: ReviewCardProp
         </div>
       )}
 
-      {/* Best For Tags */}
       {(review.best_for_traditional || review.best_for_lattes || review.best_for_baking) && (
         <div className="flex flex-wrap gap-2 mb-4">
           {review.best_for_traditional && (
@@ -104,13 +147,16 @@ export function ReviewCard({ review, matchaSlug, currentUserId }: ReviewCardProp
       {/* Footer Actions */}
       <div className="flex items-center justify-between pt-4 border-t border-gray-200">
         <div className="flex items-center space-x-4">
-          <button className="flex items-center space-x-1 text-text-secondary hover:text-matcha transition-colors">
-            <ThumbsUp className="h-4 w-4" />
-            <span className="text-sm">Helpful ({review.helpful_count || 0})</span>
+          <button
+            onClick={handleHelpfulClick}
+            disabled={voting}
+            className="flex items-center space-x-1 text-text-secondary hover:text-matcha transition-colors disabled:opacity-50"
+          >
+            <ThumbsUp className={`h-4 w-4 ${userVote === 'helpful' ? 'text-matcha fill-matcha' : ''}`} />
+            <span className="text-sm">Helpful ({helpfulCount})</span>
           </button>
         </div>
 
-        {/* Edit/Delete for Own Reviews */}
         {isOwnReview && (
           <div className="flex items-center space-x-4">
             <Link
