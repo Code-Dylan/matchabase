@@ -33,13 +33,16 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
     try {
       const supabase = createClient();
 
-      const { error: updateError } = await supabase
-        .from('user_profiles')
-        .update({
-          display_name: displayName.trim(),
-          bio: bio.trim() || null,
-          updated_at: new Date().toISOString(),
-        })
+      const updateData = {
+        display_name: displayName.trim(),
+        bio: bio.trim() || null,
+        updated_at: new Date().toISOString(),
+      };
+
+      // ✅ Cast the table reference to `any`
+      const profilesTable = supabase.from('user_profiles') as any;
+      const { error: updateError } = await profilesTable
+        .update(updateData)
         .eq('id', userId);
 
       if (updateError) throw updateError;
