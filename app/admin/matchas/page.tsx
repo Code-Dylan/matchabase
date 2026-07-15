@@ -1,0 +1,73 @@
+import { redirect } from 'next/navigation';
+import { createClient } from '@/lib/supabase/server';
+
+export default async function AdminMatchasPage() {
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+
+  const ADMIN_EMAIL = 'contactmatchabase@gmail.com'; // CHANGE THIS
+  if (user.email !== ADMIN_EMAIL) {
+    return <div className="text-center py-20">Access denied. Admins only.</div>;
+  }
+
+  const { data: pendingMatchas, error } = await supabase
+    .from('matchas')
+    .select('*')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error(error);
+    return <div>Error loading pending matchas.</div>;
+  }
+
+  async function handleApprove(formData: FormData) {
+    'use server';
+    const matchaId = formData.get('matchaId') as string;
+    const supabaseAdmin = await createClient();
+    // @ts-expect-error – Supabase type inference issue
+    await supabaseAdmin.from('matchas').update({ status: 'approved' }).eq('id', matchaId);
+    redirect('/admin/matchas');
+  }
+
+  async function handleReject(formData: FormData) {
+    'use server';
+    const matchaId = formData.get('matchaId') as string;
+    const supabaseAdmin = await createClient();
+    // @ts-expect-error – Supabase type inference issue
+    await supabaseAdmin.from('matchas').update({ status: 'rejected' }).eq('id', matchaId);
+    redirect('/admin/matchas');
+  }
+
+  return (
+    <div className="min-h-screen bg-cream py-12">
+      <div className="container-custom max-w-6xl">
+        <h1 className="text-4xl font-bold text-matcha-dark mb-8">Admin – Pending Matchas</h1>
+        {pendingMatchas.length === 0 ? (
+          <p className="text-gray-600">No pending submissions.</p>
+        ) : (
+          <div className="space-y-6">
+            {pendingMatchas.map((matcha: any) => (
+              <div key={matcha.id} className="bg-white rounded-2xl shadow-md p-6">
+                <h2 className="text-2xl font-bold text-matcha-dark">{matcha.brand_name} – {matcha.product_name}</h2>
+                <p className="text-gray-600 mt-2">Submitted by: {matcha.submitted_by}</p>
+                <div className="mt-4 flex gap-4">
+                  <form action={handleApprove}>
+                    <input type="hidden" name="matchaId" value={matcha.id} />
+                    <button type="submit" className="btn-primary">Approve</button>
+                  </form>
+                  <form action={handleReject}>
+                    <input type="hidden" name="matchaId" value={matcha.id} />
+                    <button type="submit" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Reject</button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

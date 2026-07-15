@@ -1,0 +1,223 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Search, Plus } from 'lucide-react';
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
+import { getAllCultivars } from '@/lib/constants/cultivars-data';
+import { DottedBackground } from '@/components/effects/DottedBackground';
+
+export default function CultivarsPage() {
+  const allCultivars = getAllCultivars();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedTier, setSelectedTier] = useState<string>('All');
+
+  // Filter cultivars by search and tier
+  const filteredCultivars = allCultivars.filter(c => {
+    const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          c.nameJapanese.includes(searchTerm) ||
+                          c.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesTier = selectedTier === 'All' || c.tier.toLowerCase() === selectedTier.toLowerCase();
+    return matchesSearch && matchesTier;
+  });
+
+  // Tier buttons
+  const tiers = ['All', 'Common', 'Premium', 'Heritage', 'Modern'];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+      <Navbar />
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="relative py-20 px-4 overflow-hidden">
+          <DottedBackground />
+          <div className="absolute inset-0 opacity-[0.03]" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }} />
+          <div className="absolute inset-0 bg-gradient-to-br from-matcha-light/20 via-transparent to-cream/30" />
+
+          <div className="container-custom max-w-5xl mx-auto text-center relative z-10">
+            <h1 className="text-5xl md:text-6xl font-bold text-matcha-dark mb-6 animate-fadeInUp">
+              Tea Cultivars Encyclopedia
+            </h1>
+            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto animate-fadeInUp">
+              Explore the diverse world of tea plant varieties that create unique matcha flavors and characteristics.
+            </p>
+
+            {/* Search Bar */}
+            <div className="max-w-2xl mx-auto mb-6 animate-fadeInUp">
+              <div className="relative group">
+                <input
+                  type="text"
+                  placeholder="Search cultivars by name or characteristics..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full px-6 py-4 pr-14 text-lg border-2 border-gray-200 rounded-2xl 
+                           focus:outline-none focus:ring-2 focus:ring-matcha focus:border-transparent 
+                           shadow-lg shadow-matcha/5 transition-all duration-300
+                           bg-white/90 backdrop-blur-sm"
+                />
+                <Search className="absolute right-4 top-1/2 -translate-y-1/2 h-6 w-6 text-gray-400" />
+              </div>
+            </div>
+
+            {/* Tier Filters + Add Cultivar Button */}
+            <div className="flex flex-wrap justify-center gap-3 mb-8 animate-fadeInUp">
+              {tiers.map((tier) => (
+                <button
+                  key={tier}
+                  onClick={() => setSelectedTier(tier)}
+                  className={`px-6 py-2 rounded-full font-medium transition-all duration-300 ${
+                    selectedTier === tier
+                      ? 'bg-matcha text-white shadow-lg shadow-matcha/30'
+                      : 'bg-white text-gray-700 hover:bg-matcha-light hover:text-matcha border border-gray-200'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+              {/* Add Cultivar Button */}
+              <Link
+                href="/cultivars/submit"
+                className="px-6 py-2 rounded-full font-medium transition-all duration-300 
+                         bg-gold text-white hover:bg-yellow-600 shadow-md flex items-center gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                Add Cultivar
+              </Link>
+            </div>
+
+            {/* Result count */}
+            <p className="text-sm text-gray-500 mt-2">
+              Showing {filteredCultivars.length} of {allCultivars.length} cultivars
+            </p>
+          </div>
+        </section>
+
+        {/* Cultivars Grid */}
+        <section className="py-12 px-4">
+          <div className="container-custom max-w-7xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredCultivars.map((cultivar, index) => (
+                <Link
+                  key={cultivar.id}
+                  href={`/cultivars/${cultivar.id}`}
+                  className="group bg-white rounded-2xl shadow-lg border border-gray-200 p-6 
+                           hover:shadow-xl hover:border-matcha/30 hover:-translate-y-2 
+                           transition-all duration-500"
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-matcha-dark mb-1 group-hover:text-matcha transition-colors">
+                        {cultivar.name}
+                      </h3>
+                      <p className="text-sm text-gray-500">{cultivar.nameJapanese}</p>
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      cultivar.tier === 'common' ? 'bg-gray-100 text-gray-700' :
+                      cultivar.tier === 'premium' ? 'bg-purple-100 text-purple-700' :
+                      cultivar.tier === 'heritage' ? 'bg-amber-100 text-amber-700' :
+                      'bg-blue-100 text-blue-700'
+                    }`}>
+                      {cultivar.tier.charAt(0).toUpperCase() + cultivar.tier.slice(1)}
+                    </span>
+                  </div>
+
+                  {/* Rarity Badge */}
+                  <div className="mb-3">
+                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      cultivar.rarity === 'very-common' ? 'bg-gray-100 text-gray-700' :
+                      cultivar.rarity === 'common' ? 'bg-green-100 text-green-700' :
+                      cultivar.rarity === 'uncommon' ? 'bg-blue-100 text-blue-700' :
+                      cultivar.rarity === 'rare' ? 'bg-purple-100 text-purple-700' :
+                      'bg-rose-100 text-rose-700'
+                    }`}>
+                      {cultivar.rarity.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                    </span>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-gray-600 mb-4 line-clamp-3">{cultivar.description}</p>
+
+                  {/* Enhanced Flavor Profile: 2x2 grid of bars */}
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
+                    <div>
+                      <div className="flex justify-between text-xs text-gray-600 mb-1">Umami</div>
+                      <div className="flex gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <div key={i} className={`flex-1 h-1.5 rounded-full ${i < cultivar.flavorProfile.umami ? 'bg-matcha' : 'bg-gray-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs text-gray-600 mb-1">Sweetness</div>
+                      <div className="flex gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <div key={i} className={`flex-1 h-1.5 rounded-full ${i < cultivar.flavorProfile.sweetness ? 'bg-matcha' : 'bg-gray-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs text-gray-600 mb-1">Vegetal</div>
+                      <div className="flex gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <div key={i} className={`flex-1 h-1.5 rounded-full ${i < cultivar.flavorProfile.vegetal ? 'bg-matcha' : 'bg-gray-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs text-gray-600 mb-1">Astringency</div>
+                      <div className="flex gap-1">
+                        {[...Array(5)].map((_, i) => (
+                          <div key={i} className={`flex-1 h-1.5 rounded-full ${i < cultivar.flavorProfile.astringency ? 'bg-matcha' : 'bg-gray-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* View Details Button */}
+                  <div className="pt-4 border-t border-gray-100">
+                    <span className="text-matcha font-semibold group-hover:gap-3 flex items-center gap-2 transition-all">
+                      View Details
+                      <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Info Section */}
+        <section className="py-16 px-4 bg-white/50">
+          <div className="container-custom max-w-4xl text-center">
+            <h2 className="text-3xl font-bold text-matcha-dark mb-4">Understanding Tea Cultivars</h2>
+            <p className="text-gray-600 mb-8 leading-relaxed">
+              Tea cultivars are distinct varieties of the Camellia sinensis plant, each with unique genetic traits that influence flavor, aroma, color, and growing characteristics.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+                <div className="text-3xl mb-3">🌱</div>
+                <h3 className="font-bold text-matcha-dark mb-2">Heritage</h3>
+                <p className="text-sm text-gray-600">Traditional varieties preserved through generations</p>
+              </div>
+              <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+                <div className="text-3xl mb-3">⭐</div>
+                <h3 className="font-bold text-matcha-dark mb-2">Premium</h3>
+                <p className="text-sm text-gray-600">Cultivars prized for exceptional quality matcha</p>
+              </div>
+              <div className="bg-white rounded-xl p-6 shadow-md border border-gray-200">
+                <div className="text-3xl mb-3">🔬</div>
+                <h3 className="font-bold text-matcha-dark mb-2">Modern</h3>
+                <p className="text-sm text-gray-600">Recently developed for specific characteristics</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
