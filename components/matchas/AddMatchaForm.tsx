@@ -102,7 +102,6 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         product_name: productName.trim(),
         price: parseFloat(price),
         package_size: parseFloat(packageSize),
-        price_per_gram: parseFloat(pricePerGram),
         cultivars: selectedCultivars.length > 0 ? selectedCultivars : null,
         origin_country: originCountry,
         origin_region: originRegion.trim() || null,
