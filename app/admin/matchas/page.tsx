@@ -1,13 +1,14 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
+
+const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 export default async function AdminMatchasPage() {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
-  const ADMIN_EMAIL = 'contactmatchabase@gmail.com'; // CHANGE THIS
   if (user.email !== ADMIN_EMAIL) {
     return <div className="text-center py-20">Access denied. Admins only.</div>;
   }
@@ -26,18 +27,20 @@ export default async function AdminMatchasPage() {
   async function handleApprove(formData: FormData) {
     'use server';
     const matchaId = formData.get('matchaId') as string;
-    const supabaseAdmin = await createClient();
-    // @ts-expect-error – Supabase type inference issue
-    await supabaseAdmin.from('matchas').update({ status: 'approved' }).eq('id', matchaId);
+    const supabaseAdmin = await createAdminClient();
+    // ✅ Cast table reference to `any` to bypass TypeScript's `never` error
+    const table = supabaseAdmin.from('matchas') as any;
+    await table.update({ status: 'approved' }).eq('id', matchaId);
     redirect('/admin/matchas');
   }
 
   async function handleReject(formData: FormData) {
     'use server';
     const matchaId = formData.get('matchaId') as string;
-    const supabaseAdmin = await createClient();
-    // @ts-expect-error – Supabase type inference issue
-    await supabaseAdmin.from('matchas').update({ status: 'rejected' }).eq('id', matchaId);
+    const supabaseAdmin = await createAdminClient();
+    // ✅ Cast table reference to `any` to bypass TypeScript's `never` error
+    const table = supabaseAdmin.from('matchas') as any;
+    await table.update({ status: 'rejected' }).eq('id', matchaId);
     redirect('/admin/matchas');
   }
 
