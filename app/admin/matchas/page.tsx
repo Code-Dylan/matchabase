@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
+import { isRedirectError } from 'next/dist/client/components/redirect';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
-// Server actions (must be defined outside the component)
 async function handleApprove(formData: FormData) {
   'use server';
   const matchaId = formData.get('matchaId') as string;
@@ -84,6 +84,10 @@ export default async function AdminMatchasPage() {
       </div>
     );
   } catch (err) {
+    // ✅ If it's a redirect error, re-throw it so Next.js can handle it
+    if (isRedirectError(err)) {
+      throw err;
+    }
     console.error('Admin page error:', err);
     return <div>Error loading admin page: {err instanceof Error ? err.message : 'Unknown error'}</div>;
   }
