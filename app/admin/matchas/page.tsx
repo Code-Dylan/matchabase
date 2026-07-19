@@ -19,29 +19,13 @@ export default async function AdminMatchasPage() {
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
 
+  // ✅ Log the error and data to the server console
+  console.log('Admin page - pendingMatchas:', pendingMatchas);
+  console.log('Admin page - error:', error);
+
   if (error) {
-    console.error(error);
-    return <div>Error loading pending matchas.</div>;
-  }
-
-  async function handleApprove(formData: FormData) {
-    'use server';
-    const matchaId = formData.get('matchaId') as string;
-    const supabaseAdmin = await createAdminClient();
-    // ✅ Cast table reference to `any` to bypass TypeScript's `never` error
-    const table = supabaseAdmin.from('matchas') as any;
-    await table.update({ status: 'approved' }).eq('id', matchaId);
-    redirect('/admin/matchas');
-  }
-
-  async function handleReject(formData: FormData) {
-    'use server';
-    const matchaId = formData.get('matchaId') as string;
-    const supabaseAdmin = await createAdminClient();
-    // ✅ Cast table reference to `any` to bypass TypeScript's `never` error
-    const table = supabaseAdmin.from('matchas') as any;
-    await table.update({ status: 'rejected' }).eq('id', matchaId);
-    redirect('/admin/matchas');
+    console.error('Supabase error:', error);
+    return <div>Error loading pending matchas: {error.message}</div>;
   }
 
   return (
@@ -49,7 +33,10 @@ export default async function AdminMatchasPage() {
       <div className="container-custom max-w-6xl">
         <h1 className="text-4xl font-bold text-matcha-dark mb-8">Admin – Pending Matchas</h1>
         {pendingMatchas.length === 0 ? (
-          <p className="text-gray-600">No pending submissions.</p>
+          <div>
+            <p className="text-gray-600">No pending submissions.</p>
+            <p className="text-sm text-gray-400 mt-2">(Check Vercel logs for details)</p>
+          </div>
         ) : (
           <div className="space-y-6">
             {pendingMatchas.map((matcha: any) => (
@@ -73,4 +60,22 @@ export default async function AdminMatchasPage() {
       </div>
     </div>
   );
+}
+
+async function handleApprove(formData: FormData) {
+  'use server';
+  const matchaId = formData.get('matchaId') as string;
+  const supabaseAdmin = await createAdminClient();
+  const table = supabaseAdmin.from('matchas') as any;
+  await table.update({ status: 'approved' }).eq('id', matchaId);
+  redirect('/admin/matchas');
+}
+
+async function handleReject(formData: FormData) {
+  'use server';
+  const matchaId = formData.get('matchaId') as string;
+  const supabaseAdmin = await createAdminClient();
+  const table = supabaseAdmin.from('matchas') as any;
+  await table.update({ status: 'rejected' }).eq('id', matchaId);
+  redirect('/admin/matchas');
 }
