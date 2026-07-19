@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
 import { isRedirectError } from 'next/dist/client/components/redirect';
 
+export const dynamic = 'force-dynamic';
+
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 async function handleApprove(formData: FormData) {

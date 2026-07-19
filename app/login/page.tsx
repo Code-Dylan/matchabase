@@ -9,6 +9,8 @@ import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
+export const dynamic = 'force-dynamic';
+
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
