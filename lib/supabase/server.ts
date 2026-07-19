@@ -35,3 +35,21 @@ export async function createClient() {
     }
   )
 }
+
+// ✅ NEW: Admin client with service role key (bypasses RLS)
+export async function createAdminClient() {
+  const cookieStore = await cookies()
+
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!, // service role key – must be set in env
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll() {},
+      },
+    }
+  )
+}
