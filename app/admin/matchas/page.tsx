@@ -30,7 +30,7 @@ export default async function AdminMatchasPage() {
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      // ✅ Redirect to login with the return URL
+      // ✅ FIXED: Include the redirect parameter
       redirect('/login?redirect=/admin/matchas');
     }
 
