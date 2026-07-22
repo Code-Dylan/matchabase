@@ -29,7 +29,10 @@ export default async function AdminMatchasPage() {
     const supabase = await createAdminClient();
 
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) redirect('/login');
+    if (!user) {
+      // ✅ Redirect to login with the return URL
+      redirect('/login?redirect=/admin/matchas');
+    }
 
     if (user.email !== ADMIN_EMAIL) {
       return <div className="text-center py-20">Access denied. Admins only.</div>;
@@ -86,10 +89,7 @@ export default async function AdminMatchasPage() {
       </div>
     );
   } catch (err) {
-    // ✅ If it's a redirect error, re-throw it so Next.js can handle it
-    if (isRedirectError(err)) {
-      throw err;
-    }
+    if (isRedirectError(err)) throw err;
     console.error('Admin page error:', err);
     return <div>Error loading admin page: {err instanceof Error ? err.message : 'Unknown error'}</div>;
   }
