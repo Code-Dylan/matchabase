@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { createClient } from '@/lib/supabase/client';
+import { loginAction } from './actions'; // ✅ fixed import
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default function LoginContent() {
@@ -16,9 +16,7 @@ export default function LoginContent() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Get the redirect URL from query params (default to home)
   const redirectTo = searchParams.get('redirect') || '/';
-  console.log('Login page - redirect to:', redirectTo);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -26,17 +24,12 @@ export default function LoginContent() {
     setLoading(true);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (error) throw error;
-
-      // ✅ Full page reload to ensure session is properly established
-      console.log('Login successful, redirecting to:', redirectTo);
-      window.location.href = redirectTo;
+      const result = await loginAction(email, password, redirectTo);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        window.location.href = redirectTo;
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to log in. Please try again.');
     } finally {
