@@ -2,7 +2,9 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
 import { isRedirectError } from 'next/dist/client/components/redirect';
 
+// ✅ Force dynamic rendering (no cache)
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
@@ -28,9 +30,13 @@ export default async function AdminMatchasPage() {
   try {
     const supabase = await createAdminClient();
 
-    const { data: { user } } = await supabase.auth.getUser();
+    // 🔍 Debug: log the user to Vercel function logs
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    console.log('Admin page - user:', user);
+    console.log('Admin page - userError:', userError);
+
     if (!user) {
-      // ✅ FIXED: Include the redirect parameter
+      // Redirect to login with return URL
       redirect('/login?redirect=/admin/matchas');
     }
 
