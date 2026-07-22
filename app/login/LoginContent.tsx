@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
@@ -10,7 +10,6 @@ import { createClient } from '@/lib/supabase/client';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default function LoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +18,7 @@ export default function LoginContent() {
 
   // Get the redirect URL from query params (default to home)
   const redirectTo = searchParams.get('redirect') || '/';
+  console.log('Login page - redirect to:', redirectTo);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -34,8 +34,9 @@ export default function LoginContent() {
 
       if (error) throw error;
 
-      router.push(redirectTo);
-      router.refresh();
+      // ✅ Full page reload to ensure session is properly established
+      console.log('Login successful, redirecting to:', redirectTo);
+      window.location.href = redirectTo;
     } catch (err: any) {
       setError(err.message || 'Failed to log in. Please try again.');
     } finally {
