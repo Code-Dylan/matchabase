@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,14 @@ async function handleReject(formData: FormData) {
 }
 
 export default async function AdminMatchasPage() {
+  // ✅ Check for admin_session cookie directly
+  const cookieStore = await cookies();
+  const adminSession = cookieStore.get('admin_session')?.value;
+
+  if (!adminSession || adminSession !== 'true') {
+    redirect('/admin/login');
+  }
+
   const supabaseAdmin = await createAdminClient();
   const { data: pendingMatchas, error } = await supabaseAdmin
     .from('matchas')
