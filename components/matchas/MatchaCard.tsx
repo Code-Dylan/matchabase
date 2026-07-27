@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { Star, MapPin } from 'lucide-react';
 
 interface MatchaCardProps {
@@ -8,9 +7,9 @@ interface MatchaCardProps {
   brandName: string;
   productName: string;
   imageUrl?: string | null;
-  priceUsd?: number | null;           // ✅ now optional
-  packageSizeG?: number | null;       // ✅ now optional
-  pricePerGram?: number | null;       // ✅ now optional
+  priceUsd?: number | null;
+  packageSizeG?: number | null;
+  pricePerGram?: number | null;
   averageRating: number | null;
   reviewCount: number;
   cultivars: string[];
@@ -32,7 +31,6 @@ export function MatchaCard({
   originCountry,
   originRegion,
 }: MatchaCardProps) {
-  // Helper to format price display
   const renderPrice = () => {
     if (priceUsd && packageSizeG && pricePerGram) {
       return (
@@ -42,9 +40,7 @@ export function MatchaCard({
         </>
       );
     }
-    return (
-      <div className="text-lg font-semibold text-matcha-dark">Price varies</div>
-    );
+    return <div className="text-lg font-semibold text-matcha-dark">Price varies</div>;
   };
 
   return (
@@ -52,16 +48,12 @@ export function MatchaCard({
       <div className="group h-full bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-matcha/20 hover:-translate-y-2">
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
           {imageUrl ? (
-            <>
-              <Image
-                src={imageUrl}
-                alt={`${brandName} ${productName}`}
-                fill
-                className="object-cover group-hover:scale-110 transition-transform duration-700"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            </>
+            // ✅ Using regular img tag to avoid Next.js image optimization issues with external URLs
+            <img
+              src={imageUrl}
+              alt={`${brandName} ${productName}`}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
               <span className="text-8xl group-hover:scale-110 transition-transform duration-500">🍵</span>
@@ -109,7 +101,10 @@ export function MatchaCard({
           {cultivars && cultivars.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mb-4">
               {cultivars.slice(0, 2).map((cultivar) => (
-                <span key={cultivar} className="px-2.5 py-1 bg-matcha-light/50 text-matcha text-xs font-medium rounded-full border border-matcha/10 group-hover:bg-matcha group-hover:text-white transition-all duration-300">
+                <span
+                  key={cultivar}
+                  className="px-2.5 py-1 bg-matcha-light/50 text-matcha text-xs font-medium rounded-full border border-matcha/10 group-hover:bg-matcha group-hover:text-white transition-all duration-300"
+                >
                   {cultivar}
                 </span>
               ))}

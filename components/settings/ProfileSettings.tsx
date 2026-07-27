@@ -39,21 +39,26 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
         updated_at: new Date().toISOString(),
       };
 
-      // ✅ Cast the table reference to `any`
-      const profilesTable = supabase.from('user_profiles') as any;
-      const { error: updateError } = await profilesTable
+      // ✅ Cast table to any to avoid TypeScript errors
+      const table = supabase.from('user_profiles') as any;
+      const { error: updateError } = await table
         .update(updateData)
         .eq('id', userId);
 
-      if (updateError) throw updateError;
+      if (updateError) {
+        console.error('Profile update error:', updateError);
+        setError(updateError.message || 'Failed to update profile');
+        setLoading(false);
+        return;
+      }
 
       setSuccess(true);
       router.refresh();
-      
+
       setTimeout(() => setSuccess(false), 3000);
-    } catch (err) {
-      console.error('Error updating profile:', err);
-      setError('Failed to update profile. Please try again.');
+    } catch (err: any) {
+      console.error('Profile update error:', err);
+      setError(err.message || 'Failed to update profile. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -105,9 +110,7 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
           maxLength={500}
           className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha resize-none"
         />
-        <p className="mt-1 text-xs text-text-secondary">
-          {bio.length}/500 characters
-        </p>
+        <p className="mt-1 text-xs text-text-secondary">{bio.length}/500 characters</p>
       </div>
 
       <button
