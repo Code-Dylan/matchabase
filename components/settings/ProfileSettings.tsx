@@ -39,31 +39,22 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
         updated_at: new Date().toISOString(),
       };
 
-      // 🔍 Log the userId and updateData to the console
-      console.log('Profile update - userId:', userId);
-      console.log('Profile update - updateData:', updateData);
-
       const table = supabase.from('user_profiles') as any;
-      const { data, error: updateError } = await table
+      const { error: updateError } = await table
         .update(updateData)
-        .eq('id', userId)
-        .select(); // Add .select() to return the updated row
+        .eq('id', userId);
 
       if (updateError) {
-        console.error('Profile update error (full):', updateError);
+        console.error('Profile update error:', updateError);
         setError(updateError.message || 'Failed to update profile');
         setLoading(false);
         return;
       }
 
-      console.log('Profile update - response data:', data);
-
-      setSuccess(true);
-      router.refresh();
-
-      setTimeout(() => setSuccess(false), 3000);
+      // ✅ Force a full page reload to update the UI with the new profile data
+      window.location.reload();
     } catch (err: any) {
-      console.error('Profile update error (catch):', err);
+      console.error('Profile update error:', err);
       setError(err.message || 'Failed to update profile. Please try again.');
     } finally {
       setLoading(false);
