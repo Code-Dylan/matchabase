@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { loginAction } from './actions'; // ✅ fixed import
+import { loginAction } from './actions';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default function LoginContent() {
@@ -24,15 +24,20 @@ export default function LoginContent() {
     setLoading(true);
 
     try {
-      const result = await loginAction(email, password, redirectTo);
+      const result = await loginAction(email, password);
+      
       if (result.error) {
         setError(result.error);
-      } else {
-        window.location.href = redirectTo;
+        setLoading(false);
+        return;
       }
+
+      // Success – redirect with a small delay to allow cookie to set
+      setTimeout(() => {
+        window.location.href = redirectTo;
+      }, 300);
     } catch (err: any) {
       setError(err.message || 'Failed to log in. Please try again.');
-    } finally {
       setLoading(false);
     }
   }
