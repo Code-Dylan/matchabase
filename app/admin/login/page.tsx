@@ -21,14 +21,12 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      // 1. Check email
       if (email.toLowerCase() !== ADMIN_EMAIL) {
         setError('Invalid admin credentials');
         setLoading(false);
         return;
       }
 
-      // 2. Verify password securely on the server
       const isValid = await verifyAdminPassword(password);
       if (!isValid) {
         setError('Invalid admin credentials');
@@ -36,9 +34,13 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // 3. Set a simple session cookie (bypasses Supabase auth for admin)
+      // Set cookie
       document.cookie = 'admin_session=true; path=/; max-age=3600';
-      router.push('/admin/matchas');
+
+      // ✅ Small delay to ensure cookie is written before redirect
+      setTimeout(() => {
+        window.location.href = '/admin/matchas';
+      }, 300);
     } catch (err) {
       setError('An error occurred. Please try again.');
     } finally {
