@@ -13,6 +13,7 @@ export function Navbar() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [username, setUsername] = useState<string | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
 
   const isActive = (path: string) => {
@@ -33,7 +34,9 @@ export function Navbar() {
           .single()
           .then(({ data }) => {
             if (data) {
-              setDisplayName((data as any).display_name || (data as any).username);
+              const profile = data as any;
+              setDisplayName(profile.display_name || profile.username);
+              setUsername(profile.username);
             }
           });
       }
@@ -49,11 +52,14 @@ export function Navbar() {
           .single()
           .then(({ data }) => {
             if (data) {
-              setDisplayName((data as any).display_name || (data as any).username);
+              const profile = data as any;
+              setDisplayName(profile.display_name || profile.username);
+              setUsername(profile.username);
             }
           });
       } else {
         setDisplayName(null);
+        setUsername(null);
       }
     });
 
@@ -129,14 +135,17 @@ export function Navbar() {
 
                 {showDropdown && (
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2">
-                    <Link
-                      href={`/users/${displayName?.toLowerCase()}`}
-                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
-                      onClick={() => setShowDropdown(false)}
-                    >
-                      <User className="h-4 w-4 text-gray-600" />
-                      <span>Profile</span>
-                    </Link>
+                    {/* ✅ Profile link uses username (not display name) */}
+                    {username && (
+                      <Link
+                        href={`/users/${username}`}
+                        className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
+                        onClick={() => setShowDropdown(false)}
+                      >
+                        <User className="h-4 w-4 text-gray-600" />
+                        <span>Profile</span>
+                      </Link>
+                    )}
                     <Link
                       href="/wishlist"
                       className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
@@ -181,7 +190,7 @@ export function Navbar() {
 
           <div className="md:hidden">
             {user ? (
-              <Link href={`/users/${displayName?.toLowerCase()}`}>
+              <Link href={`/users/${username}`}>
                 <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
                   {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
                 </div>
