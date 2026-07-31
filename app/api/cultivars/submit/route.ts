@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     }
 
     const insertData = {
-      name,
+      cultivar_name: name, // ✅ Fixed: column name is cultivar_name, not name
       name_japanese: nameJapanese || null,
       description,
       source: source || null,
@@ -32,7 +32,6 @@ export async function POST(request: Request) {
       status: 'pending',
     };
 
-    // ✅ Cast table to `any` to bypass TypeScript's `never` error
     const table = supabase.from('cultivar_submissions') as any;
     const { data, error } = await table.insert(insertData).select();
 
