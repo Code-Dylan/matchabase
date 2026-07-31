@@ -1,51 +1,52 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const cookieStore = await cookies();
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll() {},
-      },
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-  );
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+    const body = await request.json();
+    const { name, nameJapanese, description, source, tier, rarity, characteristics, history, bestForTags } = body;
 
-  const body = await request.json();
-  const { name, nameJapanese, description, source } = body;
+    // Validation
+    if (!name || !description) {
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    }
 
-  if (!name || !description) {
-    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-  }
-
-  // Insert into cultivar_submissions table (must exist in Supabase)
-  const { error } = await supabase
-    .from('cultivar_submissions')
-    .insert({
+    const insertData = {
       name,
       name_japanese: nameJapanese || null,
       description,
       source: source || null,
+      tier: tier || 'common',
+      rarity: rarity || 'common',
+      characteristics: characteristics || [],
+      history: history || '',
+      best_for_tags: bestForTags || [],
       submitted_by: user.id,
       status: 'pending',
-    });
+    };
 
-  if (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Database error' }, { status: 500 });
+    // ✅ Cast table to `any` to bypass TypeScript's `never` error
+    const table = supabase.from('cultivar_submissions') as any;
+    const { data, error } = await table.insert(insertData).select();
+
+    if (error) {
+      console.error('Supabase insert error:', error);
+      return NextResponse.json({ error: 'Database error: ' + error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, data });
+  } catch (err) {
+    console.error('API error:', err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Unknown error' },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json({ success: true });
 }

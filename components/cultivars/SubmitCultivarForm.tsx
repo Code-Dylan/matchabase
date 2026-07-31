@@ -1,11 +1,9 @@
 'use client';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
-import { 
-  CHARACTERISTICS_OPTIONS, 
-  BEST_FOR_OPTIONS 
-} from '@/lib/constants/form-options';
+import { CHARACTERISTICS_OPTIONS, BEST_FOR_OPTIONS } from '@/lib/constants/form-options';
 
 export function SubmitCultivarForm({ userId }: { userId: string }) {
   const router = useRouter();
@@ -13,61 +11,68 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
 
+  // Basic fields
   const [name, setName] = useState('');
   const [nameJapanese, setNameJapanese] = useState('');
   const [description, setDescription] = useState('');
   const [source, setSource] = useState('');
   const [tier, setTier] = useState('common');
   const [rarity, setRarity] = useState('common');
-  const [characteristics, setCharacteristics] = useState<string[]>([]);
-  const [characteristicSearch, setCharacteristicSearch] = useState('');
   const [history, setHistory] = useState('');
+
+  // Characteristics – multi-select with search
+  const [characteristics, setCharacteristics] = useState<string[]>([]);
+  const [charSearch, setCharSearch] = useState('');
+
+  // Best‑for tags – multi-select with search
   const [bestForTags, setBestForTags] = useState<string[]>([]);
   const [bestForSearch, setBestForSearch] = useState('');
 
-  // Filter characteristics based on search
-  const filteredCharacteristics = CHARACTERISTICS_OPTIONS.filter(c =>
-    c.toLowerCase().includes(characteristicSearch.toLowerCase())
-  );
-
-  const filteredBestFor = BEST_FOR_OPTIONS.filter(tag =>
-    tag.toLowerCase().includes(bestForSearch.toLowerCase())
-  );
-
-  const toggleCharacteristic = (char: string) => {
-    if (characteristics.includes(char)) {
-      setCharacteristics(characteristics.filter(c => c !== char));
+  const toggleChar = (option: string) => {
+    if (characteristics.includes(option)) {
+      setCharacteristics(prev => prev.filter(c => c !== option));
     } else if (characteristics.length < 6) {
-      setCharacteristics([...characteristics, char]);
+      setCharacteristics(prev => [...prev, option]);
     } else {
       alert('Maximum 6 characteristics allowed');
     }
   };
 
-  const toggleBestFor = (tag: string) => {
-    if (bestForTags.includes(tag)) {
-      setBestForTags(bestForTags.filter(t => t !== tag));
+  const toggleBestFor = (option: string) => {
+    if (bestForTags.includes(option)) {
+      setBestForTags(prev => prev.filter(t => t !== option));
     } else if (bestForTags.length < 5) {
-      setBestForTags([...bestForTags, tag]);
+      setBestForTags(prev => [...prev, option]);
     } else {
       alert('Maximum 5 tags allowed');
     }
   };
 
+  const filteredChars = CHARACTERISTICS_OPTIONS.filter(c =>
+    c.toLowerCase().includes(charSearch.toLowerCase())
+  );
+
+  const filteredBestFor = BEST_FOR_OPTIONS.filter(t =>
+    t.toLowerCase().includes(bestForSearch.toLowerCase())
+  );
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!name.trim()) { setError('Name required'); return; }
-    if (!description.trim()) { setError('Description required'); return; }
-    if (characteristics.length === 0) { setError('Select at least one characteristic'); return; }
-    if (!history.trim()) { setError('History required'); return; }
-    if (bestForTags.length === 0) { setError('Select at least one Best For tag'); return; }
-
     setLoading(true);
+
+    // Basic validation
+    if (!name.trim()) { setError('Cultivar name required'); setLoading(false); return; }
+    if (!description.trim()) { setError('Description required'); setLoading(false); return; }
+    if (characteristics.length === 0) { setError('Select at least one characteristic'); setLoading(false); return; }
+    if (!history.trim()) { setError('History required'); setLoading(false); return; }
+    if (bestForTags.length === 0) { setError('Select at least one Best For tag'); setLoading(false); return; }
+
     try {
       const res = await fetch('/api/cultivars/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', // ✅ sends cookies so the API can authenticate
         body: JSON.stringify({
           name: name.trim(),
           nameJapanese: nameJapanese.trim(),
@@ -80,11 +85,21 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
           bestForTags,
         }),
       });
+
+      if (res.status === 401) {
+        // Not logged in – redirect to login with return URL
+        router.push(`/login?redirect=${encodeURIComponent('/cultivars/submit')}`);
+        return;
+      }
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submission failed');
+
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message);
+      console.error(err);
+      setError(err.message || 'Failed to submit. Please try again.');
+    } finally {
       setLoading(false);
     }
   };
@@ -116,7 +131,7 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
 
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">Tier *</label>
-        <select value={tier} onChange={e => setTier(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-matcha">
+        <select value={tier} onChange={e => setTier(e.target.value)} className="w-full px-4 py-2 border rounded-lg">
           <option value="common">Common</option>
           <option value="premium">Premium</option>
           <option value="heritage">Heritage</option>
@@ -126,7 +141,7 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
 
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">Rarity *</label>
-        <select value={rarity} onChange={e => setRarity(e.target.value)} className="w-full px-4 py-2 border rounded-lg focus:ring-matcha">
+        <select value={rarity} onChange={e => setRarity(e.target.value)} className="w-full px-4 py-2 border rounded-lg">
           <option value="very-common">Very Common</option>
           <option value="common">Common</option>
           <option value="uncommon">Uncommon</option>
@@ -137,56 +152,46 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
 
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">Description *</label>
-        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} required className="w-full px-4 py-2 border rounded-lg focus:ring-matcha" />
+        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} required className="w-full px-4 py-2 border rounded-lg" />
       </div>
 
-      {/* Characteristics - Searchable checkboxes */}
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">Characteristics (max 6) *</label>
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <input
             type="text"
-            value={characteristicSearch}
-            onChange={e => setCharacteristicSearch(e.target.value)}
+            value={charSearch}
+            onChange={e => setCharSearch(e.target.value)}
             placeholder="Search characteristics..."
             className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-matcha"
           />
-          {characteristicSearch && (
-            <button type="button" onClick={() => setCharacteristicSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+          {charSearch && (
+            <button type="button" onClick={() => setCharSearch('')} className="absolute right-3 top-2.5">
               <X className="h-4 w-4 text-gray-400" />
             </button>
           )}
         </div>
         <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
-          {filteredCharacteristics.map(opt => (
+          {filteredChars.map(opt => (
             <label key={opt} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
-              <input
-                type="checkbox"
-                checked={characteristics.includes(opt)}
-                onChange={() => toggleCharacteristic(opt)}
-                className="text-matcha focus:ring-matcha"
-              />
+              <input type="checkbox" checked={characteristics.includes(opt)} onChange={() => toggleChar(opt)} className="text-matcha" />
               <span className="text-sm">{opt}</span>
             </label>
           ))}
-          {filteredCharacteristics.length === 0 && (
-            <p className="text-sm text-gray-500 col-span-full text-center py-2">No matching characteristics</p>
-          )}
         </div>
         <p className="text-xs text-gray-500 mt-1">Selected: {characteristics.length}/6</p>
       </div>
 
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">History *</label>
-        <textarea value={history} onChange={e => setHistory(e.target.value)} rows={3} required className="w-full px-4 py-2 border rounded-lg focus:ring-matcha" />
+        <textarea value={history} onChange={e => setHistory(e.target.value)} rows={3} required className="w-full px-4 py-2 border rounded-lg" />
       </div>
 
-      {/* Best For - Searchable checkboxes */}
       <div>
         <label className="block text-sm font-medium text-matcha-dark mb-1">Best For Tags (max 5) *</label>
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <input
             type="text"
             value={bestForSearch}
@@ -195,7 +200,7 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
             className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-matcha"
           />
           {bestForSearch && (
-            <button type="button" onClick={() => setBestForSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+            <button type="button" onClick={() => setBestForSearch('')} className="absolute right-3 top-2.5">
               <X className="h-4 w-4 text-gray-400" />
             </button>
           )}
@@ -203,18 +208,10 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
         <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
           {filteredBestFor.map(tag => (
             <label key={tag} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
-              <input
-                type="checkbox"
-                checked={bestForTags.includes(tag)}
-                onChange={() => toggleBestFor(tag)}
-                className="text-matcha focus:ring-matcha"
-              />
+              <input type="checkbox" checked={bestForTags.includes(tag)} onChange={() => toggleBestFor(tag)} className="text-matcha" />
               <span className="text-sm">{tag}</span>
             </label>
           ))}
-          {filteredBestFor.length === 0 && (
-            <p className="text-sm text-gray-500 col-span-full text-center py-2">No matching tags</p>
-          )}
         </div>
         <p className="text-xs text-gray-500 mt-1">Selected: {bestForTags.length}/5</p>
       </div>
