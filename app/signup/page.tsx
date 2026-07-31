@@ -25,7 +25,6 @@ export default function SignupPage() {
     try {
       const supabase = createClient();
 
-      // Sign up user
       const { data: authData, error: signupError } = await supabase.auth.signUp({
         email,
         password,
@@ -34,17 +33,16 @@ export default function SignupPage() {
       if (signupError) throw signupError;
       if (!authData.user) throw new Error('Signup failed');
 
-      // Create profile – email is stored in auth.users, not in user_profiles
       const profileData = {
         id: authData.user.id,
         username,
         display_name: username,
       };
 
-      // Cast to any to bypass TypeScript's strict type checking
+      // ✅ Fix: cast profileData to any to avoid TypeScript 'never' error
       const { error: profileError } = await supabase
         .from('user_profiles')
-        .insert(profileData as any);
+        .upsert(profileData as any, { onConflict: 'id' });
 
       if (profileError) throw profileError;
 
@@ -57,20 +55,17 @@ export default function SignupPage() {
     }
   }
 
+  // ... rest of the JSX remains the same (as in the previous version)
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-cream via-white to-matcha-light/20">
       <Navbar />
-
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
         <DottedBackground />
-        
         <div className="absolute top-20 left-20 w-72 h-72 bg-matcha/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-green-200/20 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: '1s' }} />
-        
         <div className="absolute inset-0 opacity-[0.02]" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
         }} />
-
         <div className="w-full max-w-md relative z-10">
           <div className="text-center mb-8 animate-fadeInUp">
             <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
@@ -102,7 +97,7 @@ export default function SignupPage() {
               )}
 
               <div>
-                <label htmlFor="username" className="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                <label htmlFor="username" className="block text-sm font-semibold text-gray-700 mb-2">Username *</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <User className="h-5 w-5 text-gray-400 group-focus-within:text-matcha transition-colors" />
@@ -120,7 +115,7 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">Email Address *</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Mail className="h-5 w-5 text-gray-400 group-focus-within:text-matcha transition-colors" />
@@ -138,7 +133,7 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">Password *</label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-matcha transition-colors" />
