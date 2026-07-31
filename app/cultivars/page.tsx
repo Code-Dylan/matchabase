@@ -9,10 +9,8 @@ import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars, type Cultivar } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
-// Static cultivars as fallback
 const STATIC_CULTIVARS = getAllCultivars();
 
-// Define interface for database cultivar (with separate flavor columns)
 interface DBCultivar {
   id: string;
   name: string;
@@ -32,7 +30,6 @@ interface DBCultivar {
   created_at: string;
 }
 
-// Type for combined cultivar (static or DB)
 type CombinedCultivar = {
   id: string;
   name: string;
@@ -78,16 +75,12 @@ export default function CultivarsPage() {
         return;
       }
 
-      // Cast data to DBCultivar[]
       const dbData = (data || []) as DBCultivar[];
-
-      // Build a map of existing DB IDs
       const dbIdSet = new Set(dbData.map(c => c.id));
 
-      // Merge: DB cultivars first, then static ones not already in DB
       const merged: CombinedCultivar[] = [];
 
-      // Add DB cultivars (converted to CombinedCultivar)
+      // Add DB cultivars
       for (const c of dbData) {
         merged.push({
           id: c.id,
@@ -120,13 +113,16 @@ export default function CultivarsPage() {
             description: c.description,
             color: c.color,
             aroma: c.aroma,
-            flavorProfile: c.flavorProfile, // fallback for static
+            flavorProfile: c.flavorProfile,
             characteristics: c.characteristics || [],
             history: c.history || '',
             bestFor: c.bestFor || [],
           });
         }
       }
+
+      // ✅ Sort alphabetically by name
+      merged.sort((a, b) => a.name.localeCompare(b.name));
 
       setCultivars(merged);
       setLoading(false);
@@ -135,7 +131,6 @@ export default function CultivarsPage() {
     fetchCultivars();
   }, []);
 
-  // Helper to get flavor value (from DB or static)
   const getFlavor = (c: CombinedCultivar, key: 'umami' | 'sweetness' | 'vegetal' | 'astringency') => {
     if (c.flavorProfile) {
       return c.flavorProfile[key] ?? 3;
@@ -149,7 +144,6 @@ export default function CultivarsPage() {
     return map[key] ?? 3;
   };
 
-  // Filter cultivars
   const filteredCultivars = cultivars.filter(c => {
     const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           (c.name_japanese || '').includes(searchTerm) ||
