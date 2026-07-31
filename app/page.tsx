@@ -144,7 +144,7 @@ export default function HomePage() {
               <h2 className="text-4xl font-bold text-matcha-dark mb-6">Ready to Explore?</h2>
               <p className="text-xl text-gray-600 mb-10">Join thousands of matcha lovers discovering and reviewing their favorite products.</p>
               <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Link href="/signup" className="btn-primary text-lg px-8 py-4">Get Started Free</Link>
+                <Link href="/signup" className="btn-primary text-lg px-8 py-4">Join the Community</Link>
                 <Link href="/matchas" className="btn-secondary text-lg px-8 py-4">Browse Matchas</Link>
               </div>
             </div>
