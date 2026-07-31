@@ -18,11 +18,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // ✅ Map form fields to database column names
     const insertData = {
-      cultivar_name: name, // ✅ Fixed: column name is cultivar_name, not name
-      name_japanese: nameJapanese || null,
+      cultivar_name: name,
+      japanese_name: nameJapanese || null,
       description,
-      source: source || null,
+      source_url: source || null,
       tier: tier || 'common',
       rarity: rarity || 'common',
       characteristics: characteristics || [],
