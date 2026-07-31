@@ -1,18 +1,73 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
 
-const ADMIN_EMAIL = 'your-email@example.com'; // CHANGE THIS
+export const dynamic = 'force-dynamic';
+
+const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
+
+async function handleApprove(formData: FormData) {
+  'use server';
+  const id = formData.get('id') as string;
+  const supabaseAdmin = await createAdminClient();
+
+  // 1. Get the submission (use correct column names)
+  const { data: submissionData } = await supabaseAdmin
+    .from('cultivar_submissions')
+    .select('*')
+    .eq('id', id)
+    .single();
+
+  const submission = submissionData as any;
+  if (!submission) return;
+
+  // 2. Insert into cultivars table
+  const cultivarId = submission.cultivar_name.toLowerCase().replace(/\s+/g, '-');
+  const insertData = {
+    id: cultivarId,
+    name: submission.cultivar_name,
+    name_japanese: submission.japanese_name || '',
+    tier: submission.tier || 'common',
+    rarity: submission.rarity || 'common',
+    description: submission.description,
+    characteristics: submission.characteristics || [],
+    history: submission.history || '',
+    best_for: submission.best_for_tags || [],
+    color: 'To be added',
+    aroma: 'To be added',
+  };
+
+  const cultivarsTable = supabaseAdmin.from('cultivars') as any;
+  await cultivarsTable.insert(insertData);
+
+  // 3. Update submission status
+  const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
+  await submissionsTable.update({ status: 'approved' }).eq('id', id);
+
+  redirect('/admin/cultivars');
+}
+
+async function handleReject(formData: FormData) {
+  'use server';
+  const id = formData.get('id') as string;
+  const supabaseAdmin = await createAdminClient();
+  const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
+  await submissionsTable.update({ status: 'rejected' }).eq('id', id);
+  redirect('/admin/cultivars');
+}
 
 export default async function AdminCultivarsPage() {
-  const supabase = await createClient();
-
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
-  if (user.email !== ADMIN_EMAIL) {
-    return <div className="text-center py-20">Access denied. Admins only.</div>;
+  // ✅ Check admin session cookie (like matchas admin page)
+  const cookieStore = await cookies();
+  const adminSession = cookieStore.get('admin_session')?.value;
+  if (!adminSession || adminSession !== 'true') {
+    redirect('/admin/login');
   }
 
-  const { data: pendingData, error } = await supabase
+  const supabaseAdmin = await createAdminClient();
+
+  // ✅ Fetch pending submissions using admin client
+  const { data: pendingData, error } = await supabaseAdmin
     .from('cultivar_submissions')
     .select('*')
     .eq('status', 'pending')
@@ -20,58 +75,10 @@ export default async function AdminCultivarsPage() {
 
   if (error) {
     console.error(error);
-    return <div>Error loading pending submissions.</div>;
+    return <div>Error loading pending submissions: {error.message}</div>;
   }
 
   const pending = (pendingData as any[]) || [];
-
-  async function handleApprove(formData: FormData) {
-    'use server';
-    const id = formData.get('id') as string;
-    const supabaseAdmin = await createClient();
-
-    const { data: submissionData } = await supabaseAdmin
-      .from('cultivar_submissions')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    const submission = submissionData as any;
-    if (!submission) return;
-
-    const cultivarId = submission.name.toLowerCase().replace(/\s+/g, '-');
-    const insertData = {
-      id: cultivarId,
-      name: submission.name,
-      name_japanese: submission.name_japanese || '',
-      tier: submission.tier || 'common',
-      rarity: submission.rarity || 'common',
-      description: submission.description,
-      characteristics: submission.characteristics || [],
-      history: submission.history || '',
-      best_for: submission.best_for_tags || [],
-      color: 'To be added',
-      aroma: 'To be added',
-    };
-
-    // ✅ Cast the entire table reference to `any` to bypass TypeScript's `never` error
-    const cultivarsTable = supabaseAdmin.from('cultivars') as any;
-    await cultivarsTable.insert(insertData);
-
-    const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
-    await submissionsTable.update({ status: 'approved' }).eq('id', id);
-
-    redirect('/admin/cultivars');
-  }
-
-  async function handleReject(formData: FormData) {
-    'use server';
-    const id = formData.get('id') as string;
-    const supabaseAdmin = await createClient();
-    const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
-    await submissionsTable.update({ status: 'rejected' }).eq('id', id);
-    redirect('/admin/cultivars');
-  }
 
   return (
     <div className="min-h-screen bg-cream py-12">
@@ -83,9 +90,16 @@ export default async function AdminCultivarsPage() {
           <div className="space-y-6">
             {pending.map((sub: any) => (
               <div key={sub.id} className="bg-white rounded-2xl shadow-md p-6">
-                <h2 className="text-2xl font-bold text-matcha-dark">{sub.name}</h2>
-                {sub.name_japanese && <p className="text-gray-600">{sub.name_japanese}</p>}
+                <h2 className="text-2xl font-bold text-matcha-dark">{sub.cultivar_name}</h2>
+                {sub.japanese_name && <p className="text-gray-600">{sub.japanese_name}</p>}
                 <p className="text-gray-600 mt-2">{sub.description}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">Tier: {sub.tier}</span>
+                  <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">Rarity: {sub.rarity}</span>
+                  <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">Characteristics: {sub.characteristics?.join(', ') || 'None'}</span>
+                  <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">Best for: {sub.best_for_tags?.join(', ') || 'None'}</span>
+                </div>
+                {sub.history && <p className="text-sm text-gray-500 mt-2"><strong>History:</strong> {sub.history}</p>}
                 <div className="mt-4 flex gap-4">
                   <form action={handleApprove}>
                     <input type="hidden" name="id" value={sub.id} />
