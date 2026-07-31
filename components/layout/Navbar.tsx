@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { User, LogOut, Settings, Heart } from 'lucide-react';
+import { User, LogOut, Settings, Heart, Bookmark } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
@@ -135,7 +135,6 @@ export function Navbar() {
 
                 {showDropdown && (
                   <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2">
-                    {/* ✅ Profile link uses username (not display name) */}
                     {username && (
                       <Link
                         href={`/users/${username}`}
@@ -153,6 +152,15 @@ export function Navbar() {
                     >
                       <Heart className="h-4 w-4 text-gray-600" />
                       <span>Wishlist</span>
+                    </Link>
+                    {/* ✅ Added Collection link */}
+                    <Link
+                      href="/collection"
+                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
+                      <Bookmark className="h-4 w-4 text-gray-600" />
+                      <span>Collection</span>
                     </Link>
                     <Link
                       href="/settings"
