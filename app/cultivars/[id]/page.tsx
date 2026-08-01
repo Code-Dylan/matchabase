@@ -7,7 +7,9 @@ import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
-import { cookies } from 'next/headers';
+
+// ADMIN_EMAIL for edit button visibility
+const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 interface Matcha {
   id: string;
@@ -46,12 +48,11 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
   const cultivar = cultivars.find((c) => c.id === cultivarId);
   if (!cultivar) notFound();
 
-  // ✅ Check admin session for edit button
-  const cookieStore = await cookies();
-  const adminSession = cookieStore.get('admin_session')?.value;
-  const isAdmin = adminSession === 'true';
-
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // ✅ Admin check using Supabase session
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   const { data: matchasData, error } = await supabase
     .from('matchas')
@@ -93,7 +94,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Cultivars</span>
             </Link>
-            {/* ✅ Edit button for admin */}
             {isAdmin && (
               <Link
                 href={`/admin/cultivars/${cultivar.id}/edit`}

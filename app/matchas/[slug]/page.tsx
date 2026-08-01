@@ -12,7 +12,9 @@ import { BestForDisplay } from '@/components/matchas/BestForDisplay';
 import { AddToCollectionButton } from '@/components/matchas/AddToCollectionButton';
 import { CULTIVARS } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
-import { cookies } from 'next/headers';
+
+// ADMIN_EMAIL for edit button visibility
+const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 interface PageProps {
   params: { slug: string };
@@ -42,9 +44,8 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const cookieStore = await cookies();
-  const adminSession = cookieStore.get('admin_session')?.value;
-  const isAdmin = adminSession === 'true';
+  // ✅ Admin check using Supabase session
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   const { data: matchaRaw, error } = await supabase
     .from('matchas')
