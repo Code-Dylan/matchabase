@@ -1,8 +1,10 @@
-import { createAdminClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
@@ -25,10 +27,8 @@ async function handleReject(formData: FormData) {
 }
 
 export default async function AdminMatchasPage() {
-  // ✅ Check for admin_session cookie directly
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
-
   if (!adminSession || adminSession !== 'true') {
     redirect('/admin/login');
   }
@@ -68,7 +68,7 @@ export default async function AdminMatchasPage() {
               <h2 className="text-2xl font-bold text-matcha-dark">{matcha.brand_name} – {matcha.product_name}</h2>
               <p className="text-gray-600 mt-2">Submitted by: {matcha.submitted_by}</p>
               <p className="text-sm text-gray-400 mt-1">Status: {matcha.status}</p>
-              <div className="mt-4 flex gap-4">
+              <div className="mt-4 flex flex-wrap gap-4">
                 <form action={handleApprove}>
                   <input type="hidden" name="matchaId" value={matcha.id} />
                   <button type="submit" className="btn-primary">Approve</button>
@@ -77,6 +77,13 @@ export default async function AdminMatchasPage() {
                   <input type="hidden" name="matchaId" value={matcha.id} />
                   <button type="submit" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Reject</button>
                 </form>
+                {/* ✅ Edit button */}
+                <Link
+                  href={`/admin/matchas/${matcha.id}/edit`}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                >
+                  Edit
+                </Link>
               </div>
             </div>
           ))}

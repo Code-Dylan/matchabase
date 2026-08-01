@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,6 @@ async function handleApprove(formData: FormData) {
   const id = formData.get('id') as string;
   const supabaseAdmin = await createAdminClient();
 
-  // 1. Get the submission (use correct column names)
   const { data: submissionData } = await supabaseAdmin
     .from('cultivar_submissions')
     .select('*')
@@ -21,7 +21,6 @@ async function handleApprove(formData: FormData) {
   const submission = submissionData as any;
   if (!submission) return;
 
-  // 2. Insert into cultivars table
   const cultivarId = submission.cultivar_name.toLowerCase().replace(/\s+/g, '-');
   const insertData = {
     id: cultivarId,
@@ -40,7 +39,6 @@ async function handleApprove(formData: FormData) {
   const cultivarsTable = supabaseAdmin.from('cultivars') as any;
   await cultivarsTable.insert(insertData);
 
-  // 3. Update submission status
   const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
   await submissionsTable.update({ status: 'approved' }).eq('id', id);
 
@@ -57,7 +55,6 @@ async function handleReject(formData: FormData) {
 }
 
 export default async function AdminCultivarsPage() {
-  // ✅ Check admin session cookie (like matchas admin page)
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
@@ -66,7 +63,6 @@ export default async function AdminCultivarsPage() {
 
   const supabaseAdmin = await createAdminClient();
 
-  // ✅ Fetch pending submissions using admin client
   const { data: pendingData, error } = await supabaseAdmin
     .from('cultivar_submissions')
     .select('*')
@@ -100,7 +96,7 @@ export default async function AdminCultivarsPage() {
                   <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">Best for: {sub.best_for_tags?.join(', ') || 'None'}</span>
                 </div>
                 {sub.history && <p className="text-sm text-gray-500 mt-2"><strong>History:</strong> {sub.history}</p>}
-                <div className="mt-4 flex gap-4">
+                <div className="mt-4 flex flex-wrap gap-4">
                   <form action={handleApprove}>
                     <input type="hidden" name="id" value={sub.id} />
                     <button type="submit" className="btn-primary">Approve</button>
@@ -109,6 +105,13 @@ export default async function AdminCultivarsPage() {
                     <input type="hidden" name="id" value={sub.id} />
                     <button type="submit" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Reject</button>
                   </form>
+                  {/* ✅ Edit button */}
+                  <Link
+                    href={`/admin/cultivars/${sub.id}/edit`}
+                    className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                  >
+                    Edit
+                  </Link>
                 </div>
               </div>
             ))}

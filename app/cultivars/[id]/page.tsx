@@ -1,15 +1,13 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Leaf, Sparkles, Award } from 'lucide-react';
+import { ArrowLeft, Leaf, Sparkles, Award, Edit } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
-// ✅ Changed to default imports
-import CultivarRatingForm from '@/components/cultivars/CultivarRatingForm';
-import BestForVotes from '@/components/cultivars/BestForVotes';
+import { cookies } from 'next/headers';
 
 interface Matcha {
   id: string;
@@ -48,10 +46,13 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
   const cultivar = cultivars.find((c) => c.id === cultivarId);
   if (!cultivar) notFound();
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  // ✅ Check admin session for edit button
+  const cookieStore = await cookies();
+  const adminSession = cookieStore.get('admin_session')?.value;
+  const isAdmin = adminSession === 'true';
 
-  // Fetch matchas
+  const supabase = await createClient();
+
   const { data: matchasData, error } = await supabase
     .from('matchas')
     .select('*')
@@ -81,86 +82,27 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
     return 0;
   };
 
-  // Fetch aggregated flavor ratings – cast to any[] to avoid TypeScript errors
-  const { data: ratingsData } = await supabase
-    .from('cultivar_ratings')
-    .select('umami, sweetness, vegetal, astringency')
-    .eq('cultivar_id', cultivarId);
-
-  const ratings = (ratingsData as any[]) || [];
-
-  let avgRatings = { umami: 0, sweetness: 0, vegetal: 0, astringency: 0 };
-  if (ratings.length > 0) {
-    const sums = ratings.reduce((acc: any, r: any) => ({
-      umami: acc.umami + r.umami,
-      sweetness: acc.sweetness + r.sweetness,
-      vegetal: acc.vegetal + r.vegetal,
-      astringency: acc.astringency + r.astringency,
-    }), { umami: 0, sweetness: 0, vegetal: 0, astringency: 0 });
-    avgRatings = {
-      umami: sums.umami / ratings.length,
-      sweetness: sums.sweetness / ratings.length,
-      vegetal: sums.vegetal / ratings.length,
-      astringency: sums.astringency / ratings.length,
-    };
-  }
-
-  // Fetch user's own rating
-  let userRating = null;
-  if (user) {
-    const { data: userRatingData } = await supabase
-      .from('cultivar_ratings')
-      .select('umami, sweetness, vegetal, astringency')
-      .eq('cultivar_id', cultivarId)
-      .eq('user_id', user.id)
-      .single();
-    if (userRatingData) {
-      userRating = userRatingData as any;
-    }
-  }
-
-  // Fetch best-for vote counts – cast to any[]
-  const { data: votesData } = await supabase
-    .from('cultivar_bestfor_votes')
-    .select('tag')
-    .eq('cultivar_id', cultivarId);
-
-  const votes = (votesData as any[]) || [];
-
-  const tagCounts: Record<string, number> = {};
-  votes.forEach((v: any) => { tagCounts[v.tag] = (tagCounts[v.tag] || 0) + 1; });
-
-  // Sort tags by vote count descending
-  const sortedBestFor = [...cultivar.bestFor].sort((a, b) => {
-    const countA = tagCounts[a] || 0;
-    const countB = tagCounts[b] || 0;
-    if (countA !== countB) return countB - countA;
-    return a.localeCompare(b);
-  });
-
-  // Get user's voted tags
-  let userVotedTags: string[] = [];
-  if (user) {
-    const { data: userVotes } = await supabase
-      .from('cultivar_bestfor_votes')
-      .select('tag')
-      .eq('cultivar_id', cultivarId)
-      .eq('user_id', user.id);
-    if (userVotes) {
-      userVotedTags = (userVotes as any[]).map(v => v.tag);
-    }
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream relative">
       <DottedBackground />
       <Navbar />
       <main className="flex-1 py-8 relative z-10">
         <div className="container-custom max-w-6xl mx-auto">
-          <Link href="/cultivars" className="inline-flex items-center gap-2 text-matcha hover:text-matcha-dark transition-colors mb-6">
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Cultivars</span>
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <Link href="/cultivars" className="inline-flex items-center gap-2 text-matcha hover:text-matcha-dark transition-colors">
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Cultivars</span>
+            </Link>
+            {/* ✅ Edit button for admin */}
+            {isAdmin && (
+              <Link
+                href={`/admin/cultivars/${cultivar.id}/edit`}
+                className="btn-secondary inline-flex items-center gap-2"
+              >
+                <Edit className="h-5 w-5" /> Edit (Admin)
+              </Link>
+            )}
+          </div>
 
           {/* Header */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
@@ -202,35 +144,17 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Flavor Profile</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Object.entries(cultivar.flavorProfile).map(([key, value]) => {
-                const avg = avgRatings[key as keyof typeof avgRatings] || 0;
-                const displayValue = avg > 0 ? avg.toFixed(1) : value;
-                const isUserRated = avg > 0;
-                return (
-                  <div key={key}>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-gray-700 font-medium capitalize">{key}</span>
-                      <span className="text-matcha font-bold">
-                        {displayValue}/5
-                        {isUserRated && <span className="text-xs text-gray-400 ml-1">(avg)</span>}
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-matcha rounded-full h-2 transition-all"
-                        style={{ width: `${((avg > 0 ? avg : value) / 5) * 100}%` }}
-                      />
-                    </div>
+              {Object.entries(cultivar.flavorProfile).map(([key, value]) => (
+                <div key={key}>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-gray-700 font-medium capitalize">{key}</span>
+                    <span className="text-matcha font-bold">{value}/5</span>
                   </div>
-                );
-              })}
-            </div>
-            <div className="mt-8 pt-8 border-t border-gray-200">
-              <CultivarRatingForm
-                cultivarId={cultivarId}
-                initialRatings={userRating}
-                isLoggedIn={!!user}
-              />
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-matcha rounded-full h-2" style={{ width: `${(value / 5) * 100}%` }} />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -252,19 +176,15 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
 
           {/* Best For */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
-            <h2 className="text-2xl font-bold text-matcha-dark mb-4 flex items-center gap-2">
-              <Award className="h-6 w-6 text-matcha" /> Best For
-            </h2>
-            <BestForVotes
-              cultivarId={cultivarId}
-              tags={sortedBestFor}
-              voteCounts={tagCounts}
-              userVotedTags={userVotedTags}
-              isLoggedIn={!!user}
-            />
+            <h2 className="text-2xl font-bold text-matcha-dark mb-4 flex items-center gap-2"><Award className="h-6 w-6 text-matcha" /> Best For</h2>
+            <div className="flex flex-wrap gap-2">
+              {cultivar.bestFor.map((use, idx) => (
+                <span key={idx} className="px-4 py-2 bg-matcha/10 text-matcha rounded-full font-medium">{use}</span>
+              ))}
+            </div>
           </div>
 
-          {/* Matchas */}
+          {/* Matchas Using This Cultivar */}
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Matchas Using {cultivar.name}</h2>
             {matchasList.length > 0 ? (

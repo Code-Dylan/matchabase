@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Star, ExternalLink, ShoppingCart, MapPin } from 'lucide-react';
+import { Star, ExternalLink, ShoppingCart, MapPin, Edit } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
@@ -12,6 +12,7 @@ import { BestForDisplay } from '@/components/matchas/BestForDisplay';
 import { AddToCollectionButton } from '@/components/matchas/AddToCollectionButton';
 import { CULTIVARS } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
+import { cookies } from 'next/headers';
 
 interface PageProps {
   params: { slug: string };
@@ -41,6 +42,10 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
+  const cookieStore = await cookies();
+  const adminSession = cookieStore.get('admin_session')?.value;
+  const isAdmin = adminSession === 'true';
+
   const { data: matchaRaw, error } = await supabase
     .from('matchas')
     .select('*')
@@ -51,7 +56,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   if (error || !matchaRaw) notFound();
   const matcha = matchaRaw as unknown as Matcha;
 
-  // Fetch reviews – cast to any[] to avoid `never`
+  // Fetch reviews – cast to any[] to avoid `never` errors
   const { data: reviewsData } = await supabase
     .from('reviews')
     .select('*')
@@ -59,11 +64,10 @@ export default async function MatchaDetailPage({ params }: PageProps) {
     .order('created_at', { ascending: false });
 
   const reviewsRaw = (reviewsData as any[]) || [];
-
-  // Get user profiles for reviews
   const userIds = reviewsRaw.map(r => r.user_id).filter(Boolean);
+
   let profiles: any[] = [];
-  if (userIds.length) {
+  if (userIds.length > 0) {
     const { data } = await supabase
       .from('user_profiles')
       .select('*')
@@ -71,10 +75,9 @@ export default async function MatchaDetailPage({ params }: PageProps) {
     profiles = (data as any[]) || [];
   }
 
-  // Combine reviews with profiles
-  const reviews = reviewsRaw.map(review => ({
+  const reviews = reviewsRaw.map((review: any) => ({
     ...review,
-    user_profiles: profiles.find(p => p.id === review.user_id) || null,
+    user_profiles: profiles.find(p => p.id === review.user_id) || null
   }));
 
   const calculateAverage = (field: string) => {
@@ -105,8 +108,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   ].filter(item => item.count > 0).sort((a, b) => b.percentage - a.percentage) : [];
 
   const cultivarData = (matcha.cultivars || []).map((id: string) => CULTIVARS[id]).filter(Boolean);
-
-  // ✅ Handle null pricing safely
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
@@ -172,9 +173,17 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   {matcha.brand_website_link && <a href={matcha.brand_website_link} target="_blank" rel="noopener noreferrer" className="btn-secondary text-lg flex items-center justify-center gap-2"><ExternalLink className="h-5 w-5" /> Visit Brand Website</a>}
                   {matcha.amazon_affiliate_link && <a href={matcha.amazon_affiliate_link} target="_blank" rel="noopener noreferrer" className="btn-primary text-lg flex items-center justify-center gap-2"><ShoppingCart className="h-5 w-5" /> Buy on Amazon</a>}
                 </div>
-                <div className="flex gap-3 pt-6 border-t border-gray-200">
+                <div className="flex flex-wrap gap-3 pt-6 border-t border-gray-200">
                   <AddToCollectionButton matchaId={matcha.id} type="wishlist" />
                   <AddToCollectionButton matchaId={matcha.id} type="collection" />
+                  {isAdmin && (
+                    <Link
+                      href={`/admin/matchas/${matcha.id}/edit`}
+                      className="btn-secondary flex items-center gap-2"
+                    >
+                      <Edit className="h-5 w-5" /> Edit (Admin)
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
