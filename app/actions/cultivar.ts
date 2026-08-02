@@ -1,0 +1,54 @@
+'use server';
+
+import { createAdminClient } from '@/lib/supabase/server';
+import { revalidatePath } from 'next/cache';
+
+export async function updateCultivar(id: string, data: any, source: 'cultivars' | 'submission') {
+  const supabase = await createAdminClient();
+
+  // Remove fields that shouldn't be updated directly
+  delete data.id;
+  delete data.created_at;
+  delete data.updated_at;
+  delete data._source;
+  delete data._status;
+
+  if (source === 'submission') {
+    // Map form fields to submission table column names
+    const mappedData = {
+      cultivar_name: data.name,
+      japanese_name: data.name_japanese || null,
+      tier: data.tier,
+      rarity: data.rarity,
+      description: data.description,
+      characteristics: data.characteristics || [],
+      history: data.history || '',
+      best_for_tags: data.best_for || [],
+      color: data.color || null,
+      aroma: data.aroma || null,
+      status: 'pending', // Keep it pending until approved
+    };
+
+    const table = supabase.from('cultivar_submissions') as any;
+    const { error } = await table.update(mappedData).eq('id', id);
+
+    if (error) {
+      console.error('Update submission error:', error);
+      throw new Error(error.message);
+    }
+
+    revalidatePath('/admin/cultivars');
+  } else {
+    // Update approved cultivar in cultivars table
+    const table = supabase.from('cultivars') as any;
+    const { error } = await table.update(data).eq('id', id);
+
+    if (error) {
+      console.error('Update cultivar error:', error);
+      throw new Error(error.message);
+    }
+
+    revalidatePath(`/cultivars/${id}`);
+    revalidatePath('/admin/cultivars');
+  }
+}

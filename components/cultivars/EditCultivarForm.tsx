@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 import { CHARACTERISTICS_OPTIONS, BEST_FOR_OPTIONS } from '@/lib/constants/form-options';
+import { updateCultivar } from '@/app/actions/cultivar';
 
 interface Cultivar {
   id: string;
@@ -82,48 +82,27 @@ export function EditCultivarForm({ cultivar }: { cultivar: Cultivar }) {
     if (bestForTags.length === 0) { setError('Select at least one Best For tag'); setLoading(false); return; }
 
     try {
-      const supabase = createClient();
-
       const updateData = {
-        name,
-        name_japanese: nameJapanese || null,
+        name: name.trim(),
+        name_japanese: nameJapanese.trim() || null,
         tier,
         rarity,
-        description,
+        description: description.trim(),
         characteristics,
-        history,
+        history: history.trim(),
         best_for: bestForTags,
-        color: color || null,
-        aroma: aroma || null,
+        color: color.trim() || null,
+        aroma: aroma.trim() || null,
       };
 
-      let table;
-      if (cultivar._source === 'submission') {
-        // Update submission
-        const submissionData = {
-          cultivar_name: name,
-          japanese_name: nameJapanese || null,
-          tier,
-          rarity,
-          description,
-          characteristics,
-          history,
-          best_for_tags: bestForTags,
-          status: 'pending', // keep pending
-        };
-        table = supabase.from('cultivar_submissions') as any;
-        await table.update(submissionData).eq('id', cultivar.id);
-      } else {
-        // Update cultivars table
-        table = supabase.from('cultivars') as any;
-        await table.update(updateData).eq('id', cultivar.id);
-      }
+      const source = cultivar._source || 'cultivars';
+      await updateCultivar(cultivar.id, updateData, source as 'cultivars' | 'submission');
 
       setSuccess(true);
       setTimeout(() => router.push('/admin/cultivars'), 1500);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setError('Failed to update cultivar. Please try again.');
+      setError(err.message || 'Failed to update cultivar. Please try again.');
       setLoading(false);
     }
   };
@@ -183,6 +162,11 @@ export function EditCultivarForm({ cultivar }: { cultivar: Cultivar }) {
         <div className="relative mb-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <input type="text" value={charSearch} onChange={e => setCharSearch(e.target.value)} placeholder="Search characteristics..." className="w-full pl-10 pr-4 py-2 border rounded-lg" />
+          {charSearch && (
+            <button type="button" onClick={() => setCharSearch('')} className="absolute right-3 top-2.5">
+              <X className="h-4 w-4 text-gray-400" />
+            </button>
+          )}
         </div>
         <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
           {filteredChars.map(opt => (
@@ -205,6 +189,11 @@ export function EditCultivarForm({ cultivar }: { cultivar: Cultivar }) {
         <div className="relative mb-2">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <input type="text" value={bestForSearch} onChange={e => setBestForSearch(e.target.value)} placeholder="Search best for tags..." className="w-full pl-10 pr-4 py-2 border rounded-lg" />
+          {bestForSearch && (
+            <button type="button" onClick={() => setBestForSearch('')} className="absolute right-3 top-2.5">
+              <X className="h-4 w-4 text-gray-400" />
+            </button>
+          )}
         </div>
         <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
           {filteredBestFor.map(tag => (

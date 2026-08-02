@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { ALL_COUNTRIES, getRegionsForCountry } from '@/lib/constants/form-options';
+import { updateMatcha } from '@/app/actions/matcha';
 
 interface Matcha {
   id: string;
-  slug: string; // ✅ added
+  slug: string;
   brand_name: string;
   product_name: string;
   price: number | null;
@@ -89,7 +89,6 @@ export function EditMatchaForm({ matcha }: { matcha: Matcha }) {
     if (!originCountry) { setError('Select origin country'); setLoading(false); return; }
 
     try {
-      const supabase = createClient();
       const updateData = {
         brand_name: brandName.trim(),
         product_name: productName.trim(),
@@ -104,21 +103,15 @@ export function EditMatchaForm({ matcha }: { matcha: Matcha }) {
         image_url: imageUrl.trim() || null,
         brand_website_link: brandWebsiteLink.trim() || null,
         amazon_affiliate_link: amazonLink.trim() || null,
-        updated_at: new Date().toISOString(),
       };
 
-      const table = supabase.from('matchas') as any;
-      const { error: updateError } = await table
-        .update(updateData)
-        .eq('id', matcha.id);
-
-      if (updateError) throw updateError;
+      await updateMatcha(matcha.id, updateData);
 
       setSuccess(true);
       setTimeout(() => router.push(`/matchas/${matcha.slug}`), 1500);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setError('Failed to update matcha. Please try again.');
+      setError(err.message || 'Failed to update matcha. Please try again.');
       setLoading(false);
     }
   };
