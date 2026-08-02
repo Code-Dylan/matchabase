@@ -4,6 +4,7 @@ import { redirect, notFound } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { EditCultivarForm } from '@/components/cultivars/EditCultivarForm';
+import { getAllCultivars } from '@/lib/constants/cultivars-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +12,6 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
-    // ✅ FIXED: Use the correct route pattern
     redirect(`/admin/login?redirect=/admin/cultivars/${params.id}/edit`);
   }
 
@@ -19,7 +19,7 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
 
   let cultivar: any = null;
 
-  // Try approved cultivars table first
+  // 1. Try approved cultivars table
   const { data: cultivarData, error: cultivarError } = await supabaseAdmin
     .from('cultivars')
     .select('*')
@@ -33,33 +33,59 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
       _status: 'approved',
     };
   } else {
-    // Try pending submissions
+    // 2. Try pending submissions
     const { data: submissionData, error: subError } = await supabaseAdmin
       .from('cultivar_submissions')
       .select('*')
       .eq('id', params.id)
       .single();
 
-    if (subError || !submissionData) {
-      notFound();
+    if (!subError && submissionData) {
+      const sub = submissionData as any;
+      cultivar = {
+        id: sub.id,
+        name: sub.cultivar_name,
+        name_japanese: sub.japanese_name,
+        tier: sub.tier,
+        rarity: sub.rarity,
+        description: sub.description,
+        characteristics: sub.characteristics || [],
+        history: sub.history || '',
+        best_for: sub.best_for_tags || [],
+        color: 'To be added',
+        aroma: 'To be added',
+        _source: 'submission',
+        _status: sub.status,
+      };
     }
+  }
 
-    const sub = submissionData as any;
-    cultivar = {
-      id: sub.id,
-      name: sub.cultivar_name,
-      name_japanese: sub.japanese_name,
-      tier: sub.tier,
-      rarity: sub.rarity,
-      description: sub.description,
-      characteristics: sub.characteristics || [],
-      history: sub.history || '',
-      best_for: sub.best_for_tags || [],
-      color: 'To be added',
-      aroma: 'To be added',
-      _source: 'submission',
-      _status: sub.status,
-    };
+  // 3. Fallback to static list if not found in DB
+  if (!cultivar) {
+    const staticCultivars = getAllCultivars();
+    const staticMatch = staticCultivars.find(c => c.id === params.id);
+    if (staticMatch) {
+      cultivar = {
+        id: staticMatch.id,
+        name: staticMatch.name,
+        name_japanese: staticMatch.nameJapanese || '',
+        tier: staticMatch.tier,
+        rarity: staticMatch.rarity,
+        description: staticMatch.description,
+        characteristics: staticMatch.characteristics || [],
+        history: staticMatch.history || '',
+        best_for: staticMatch.bestFor || [],
+        color: staticMatch.color || '',
+        aroma: staticMatch.aroma || '',
+        _source: 'static',
+        _status: 'approved',
+      };
+    }
+  }
+
+  // If still null, not found
+  if (!cultivar) {
+    notFound();
   }
 
   return (

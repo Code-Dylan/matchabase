@@ -3,7 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 
-export async function updateCultivar(id: string, data: any, source: 'cultivars' | 'submission') {
+export async function updateCultivar(id: string, data: any, source: 'cultivars' | 'submission' | 'static') {
   const supabase = await createAdminClient();
 
   // Remove fields that shouldn't be updated directly
@@ -26,7 +26,7 @@ export async function updateCultivar(id: string, data: any, source: 'cultivars' 
       best_for_tags: data.best_for || [],
       color: data.color || null,
       aroma: data.aroma || null,
-      status: 'pending', // Keep it pending until approved
+      status: 'pending',
     };
 
     const table = supabase.from('cultivar_submissions') as any;
@@ -37,6 +37,32 @@ export async function updateCultivar(id: string, data: any, source: 'cultivars' 
       throw new Error(error.message);
     }
 
+    revalidatePath('/admin/cultivars');
+  } else if (source === 'static') {
+    // Insert into cultivars table (since it's static, we create a new DB entry)
+    const insertData = {
+      id: id,
+      name: data.name,
+      name_japanese: data.name_japanese || null,
+      tier: data.tier,
+      rarity: data.rarity,
+      description: data.description,
+      characteristics: data.characteristics || [],
+      history: data.history || '',
+      best_for: data.best_for || [],
+      color: data.color || null,
+      aroma: data.aroma || null,
+    };
+
+    const table = supabase.from('cultivars') as any;
+    const { error } = await table.insert(insertData);
+
+    if (error) {
+      console.error('Insert static cultivar error:', error);
+      throw new Error(error.message);
+    }
+
+    revalidatePath(`/cultivars/${id}`);
     revalidatePath('/admin/cultivars');
   } else {
     // Update approved cultivar in cultivars table
