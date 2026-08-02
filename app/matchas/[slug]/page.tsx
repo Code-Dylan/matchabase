@@ -12,6 +12,7 @@ import { BestForDisplay } from '@/components/matchas/BestForDisplay';
 import { AddToCollectionButton } from '@/components/matchas/AddToCollectionButton';
 import { CULTIVARS } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
+import { deleteMatcha } from '@/app/actions/delete-matcha';
 
 // ADMIN_EMAIL for edit button visibility
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
@@ -44,7 +45,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // ✅ Admin check using Supabase session
+  // Admin check using Supabase session
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   const { data: matchaRaw, error } = await supabase
@@ -112,6 +113,12 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
+  // Handle delete with confirmation
+  async function handleDelete() {
+    'use server';
+    await deleteMatcha(matcha.id);
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
       <Navbar />
@@ -178,12 +185,24 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   <AddToCollectionButton matchaId={matcha.id} type="wishlist" />
                   <AddToCollectionButton matchaId={matcha.id} type="collection" />
                   {isAdmin && (
-                    <Link
-                      href={`/admin/matchas/${matcha.id}/edit`}
-                      className="btn-secondary flex items-center gap-2"
-                    >
-                      <Edit className="h-5 w-5" /> Edit (Admin)
-                    </Link>
+                    <>
+                      <Link
+                        href={`/admin/matchas/${matcha.id}/edit`}
+                        className="btn-secondary flex items-center gap-2"
+                      >
+                        <Edit className="h-5 w-5" /> Edit (Admin)
+                      </Link>
+                      {/* ✅ Delete button with confirmation */}
+                      <form action={handleDelete} onSubmit={(e) => {
+                        if (!confirm(`Are you sure you want to delete "${matcha.brand_name} - ${matcha.product_name}"? This action cannot be undone.`)) {
+                          e.preventDefault();
+                        }
+                      }}>
+                        <button type="submit" className="btn-secondary flex items-center gap-2 text-red-600 border-red-300 hover:bg-red-50">
+                          <span>🗑️</span> Delete
+                        </button>
+                      </form>
+                    </>
                   )}
                 </div>
               </div>
