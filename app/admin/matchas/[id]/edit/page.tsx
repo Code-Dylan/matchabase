@@ -10,11 +10,12 @@ export const dynamic = 'force-dynamic';
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 export default async function EditMatchaPage({ params }: { params: { id: string } }) {
-  // Check admin session
+  // ✅ Check admin session cookie
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
-    redirect('/admin/login');
+    // ✅ Pass the redirect URL so admin login goes back here
+    redirect(`/admin/login?redirect=/admin/matchas/${params.id}/edit`);
   }
 
   const supabaseAdmin = await createAdminClient();

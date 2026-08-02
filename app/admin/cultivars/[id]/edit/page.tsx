@@ -8,18 +8,19 @@ import { EditCultivarForm } from '@/components/cultivars/EditCultivarForm';
 export const dynamic = 'force-dynamic';
 
 export default async function EditCultivarPage({ params }: { params: { id: string } }) {
+  // ✅ Check admin session cookie
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
-    redirect('/admin/login');
+    // ✅ Pass the redirect URL so admin login goes back here
+    redirect(`/admin/login?redirect=/admin/cultivars/${params.id}/edit`);
   }
 
   const supabaseAdmin = await createAdminClient();
 
-  // ✅ Cast data to `any` to avoid `never` errors
+  // Try to find in cultivars table (approved)
   let cultivar: any = null;
 
-  // First try to find in cultivars table (approved)
   const { data: cultivarData, error: cultivarError } = await supabaseAdmin
     .from('cultivars')
     .select('*')

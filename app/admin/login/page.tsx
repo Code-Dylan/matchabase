@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { verifyAdminPassword } from './actions';
@@ -10,10 +10,14 @@ const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // ✅ Get the redirect URL from query params (default to /admin/matchas)
+  const redirectTo = searchParams.get('redirect') || '/admin/matchas';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,12 +25,14 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
+      // 1. Check email
       if (email.toLowerCase() !== ADMIN_EMAIL) {
         setError('Invalid admin credentials');
         setLoading(false);
         return;
       }
 
+      // 2. Verify password securely on the server
       const isValid = await verifyAdminPassword(password);
       if (!isValid) {
         setError('Invalid admin credentials');
@@ -34,13 +40,11 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // Set cookie
+      // 3. Set admin session cookie
       document.cookie = 'admin_session=true; path=/; max-age=3600';
 
-      // ✅ Small delay to ensure cookie is written before redirect
-      setTimeout(() => {
-        window.location.href = '/admin/matchas';
-      }, 300);
+      // ✅ Redirect to the original URL (or admin dashboard)
+      window.location.href = redirectTo;
     } catch (err) {
       setError('An error occurred. Please try again.');
     } finally {
