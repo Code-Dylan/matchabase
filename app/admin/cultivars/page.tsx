@@ -2,10 +2,9 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { deleteCultivar } from '@/app/actions/delete-cultivar';
 
 export const dynamic = 'force-dynamic';
-
-const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 async function handleApprove(formData: FormData) {
   'use server';
@@ -52,6 +51,13 @@ async function handleReject(formData: FormData) {
   const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
   await submissionsTable.update({ status: 'rejected' }).eq('id', id);
   redirect('/admin/cultivars');
+}
+
+async function handleDelete(formData: FormData) {
+  'use server';
+  const id = formData.get('id') as string;
+  const source = formData.get('source') as string || 'cultivars';
+  await deleteCultivar(id, source as 'cultivars' | 'submission' | 'static');
 }
 
 export default async function AdminCultivarsPage() {
@@ -105,13 +111,24 @@ export default async function AdminCultivarsPage() {
                     <input type="hidden" name="id" value={sub.id} />
                     <button type="submit" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Reject</button>
                   </form>
-                  {/* ✅ Updated edit link – matches matcha pattern */}
                   <Link
                     href={`/admin/cultivars/${sub.id}/edit`}
                     className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
                   >
                     Edit
                   </Link>
+                  {/* ✅ Delete button with confirmation dialog */}
+                  <form action={handleDelete} onSubmit={(e) => {
+                    if (!confirm(`Are you sure you want to delete "${sub.cultivar_name}"? This action cannot be undone.`)) {
+                      e.preventDefault();
+                    }
+                  }}>
+                    <input type="hidden" name="id" value={sub.id} />
+                    <input type="hidden" name="source" value="submission" />
+                    <button type="submit" className="bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800">
+                      Delete
+                    </button>
+                  </form>
                 </div>
               </div>
             ))}
