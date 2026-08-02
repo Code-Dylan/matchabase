@@ -94,9 +94,10 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Cultivars</span>
             </Link>
+            {/* ✅ Updated admin edit link */}
             {isAdmin && (
               <Link
-                href={`/admin/cultivars/${cultivar.id}/edit`}
+                href={`/admin/cultivars/edit/${cultivar.id}`}
                 className="btn-secondary inline-flex items-center gap-2"
               >
                 <Edit className="h-5 w-5" /> Edit (Admin)

@@ -105,9 +105,9 @@ export default async function AdminCultivarsPage() {
                     <input type="hidden" name="id" value={sub.id} />
                     <button type="submit" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Reject</button>
                   </form>
-                  {/* ✅ Edit button */}
+                  {/* ✅ Updated edit link */}
                   <Link
-                    href={`/admin/cultivars/${sub.id}/edit`}
+                    href={`/admin/cultivars/edit/${sub.id}`}
                     className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
                   >
                     Edit

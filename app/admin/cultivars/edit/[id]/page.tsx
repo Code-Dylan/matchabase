@@ -11,7 +11,7 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
-    redirect(`/admin/login?redirect=/admin/cultivars/${params.id}/edit`);
+    redirect(`/admin/login?redirect=/admin/cultivars/edit/${params.id}`);
   }
 
   const supabaseAdmin = await createAdminClient();
