@@ -8,19 +8,17 @@ import { EditCultivarForm } from '@/components/cultivars/EditCultivarForm';
 export const dynamic = 'force-dynamic';
 
 export default async function EditCultivarPage({ params }: { params: { id: string } }) {
-  // ✅ Check admin session cookie
   const cookieStore = await cookies();
   const adminSession = cookieStore.get('admin_session')?.value;
   if (!adminSession || adminSession !== 'true') {
-    // ✅ Pass the redirect URL so admin login goes back here
     redirect(`/admin/login?redirect=/admin/cultivars/${params.id}/edit`);
   }
 
   const supabaseAdmin = await createAdminClient();
 
-  // Try to find in cultivars table (approved)
   let cultivar: any = null;
 
+  // Try approved cultivars table first
   const { data: cultivarData, error: cultivarError } = await supabaseAdmin
     .from('cultivars')
     .select('*')
@@ -34,7 +32,7 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
       _status: 'approved',
     };
   } else {
-    // Try cultivar_submissions (pending)
+    // Try pending submissions
     const { data: submissionData, error: subError } = await supabaseAdmin
       .from('cultivar_submissions')
       .select('*')
