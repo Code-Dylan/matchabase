@@ -8,8 +8,46 @@ import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
-// ADMIN_EMAIL for edit button visibility
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
+
+// Types for cultivar data
+interface StaticCultivar {
+  id: string;
+  name: string;
+  nameJapanese?: string;
+  tier: string;
+  rarity: string;
+  description: string;
+  color: string;
+  aroma: string;
+  flavorProfile: {
+    umami: number;
+    sweetness: number;
+    vegetal: number;
+    astringency: number;
+  };
+  characteristics: string[];
+  history: string;
+  bestFor: string[];
+}
+
+interface DBCultivar {
+  id: string;
+  name: string;
+  name_japanese: string | null;
+  tier: string;
+  rarity: string;
+  description: string;
+  color: string | null;
+  aroma: string | null;
+  flavor_umami: number;
+  flavor_sweetness: number;
+  flavor_vegetal: number;
+  flavor_astringency: number;
+  characteristics: string[];
+  history: string | null;
+  best_for: string[];
+}
 
 interface Matcha {
   id: string;
@@ -44,23 +82,62 @@ const rarityLabels: Record<string, string> = {
 
 export default async function CultivarDetailPage({ params }: { params: { id: string } }) {
   const cultivarId = params.id;
-  const cultivars = getAllCultivars();
-  const cultivar = cultivars.find((c) => c.id === cultivarId);
-  if (!cultivar) notFound();
-
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // ✅ Admin check using Supabase session
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  const { data: matchasData, error } = await supabase
+  let cultivar: any = null;
+
+  // 1. Try to fetch from database
+  const { data: dbData, error: dbError } = await supabase
+    .from('cultivars')
+    .select('*')
+    .eq('id', cultivarId)
+    .single();
+
+  if (!dbError && dbData) {
+    const c = dbData as DBCultivar;
+    cultivar = {
+      id: c.id,
+      name: c.name,
+      nameJapanese: c.name_japanese || '',
+      tier: c.tier,
+      rarity: c.rarity,
+      description: c.description,
+      color: c.color || '',
+      aroma: c.aroma || '',
+      flavorProfile: {
+        umami: c.flavor_umami ?? 3,
+        sweetness: c.flavor_sweetness ?? 3,
+        vegetal: c.flavor_vegetal ?? 3,
+        astringency: c.flavor_astringency ?? 3,
+      },
+      characteristics: c.characteristics || [],
+      history: c.history || '',
+      bestFor: c.best_for || [],
+    };
+  } else {
+    // 2. Fallback to static constants
+    const staticCultivars = getAllCultivars();
+    const match = staticCultivars.find(c => c.id === cultivarId);
+    if (match) {
+      cultivar = match;
+    }
+  }
+
+  if (!cultivar) {
+    notFound();
+  }
+
+  // Fetch matchas using this cultivar
+  const { data: matchasData, error: matchasError } = await supabase
     .from('matchas')
     .select('*')
     .eq('status', 'approved')
     .contains('cultivars', [cultivarId]);
 
-  if (error) console.error(error);
+  if (matchasError) console.error(matchasError);
 
   const matchasList: Matcha[] = (matchasData || []).map((m: any) => ({
     id: m.id,
@@ -94,7 +171,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Cultivars</span>
             </Link>
-            {/* ✅ Updated admin edit link – matches matcha pattern */}
             {isAdmin && (
               <Link
                 href={`/admin/cultivars/${cultivar.id}/edit`}
@@ -145,17 +221,20 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Flavor Profile</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Object.entries(cultivar.flavorProfile).map(([key, value]) => (
-                <div key={key}>
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-gray-700 font-medium capitalize">{key}</span>
-                    <span className="text-matcha font-bold">{value}/5</span>
+              {Object.entries(cultivar.flavorProfile).map(([key, value]) => {
+                const numValue = value as number;
+                return (
+                  <div key={key}>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-gray-700 font-medium capitalize">{key}</span>
+                      <span className="text-matcha font-bold">{numValue}/5</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2">
+                      <div className="bg-matcha rounded-full h-2" style={{ width: `${(numValue / 5) * 100}%` }} />
+                    </div>
                   </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div className="bg-matcha rounded-full h-2" style={{ width: `${(value / 5) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -163,7 +242,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
             <h2 className="text-2xl font-bold text-matcha-dark mb-4">Characteristics</h2>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {cultivar.characteristics.map((char, idx) => (
+              {cultivar.characteristics.map((char: string, idx: number) => (
                 <li key={idx} className="flex items-start gap-3"><span className="text-matcha mt-1">✓</span><span className="text-gray-700">{char}</span></li>
               ))}
             </ul>
@@ -179,7 +258,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
           <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
             <h2 className="text-2xl font-bold text-matcha-dark mb-4 flex items-center gap-2"><Award className="h-6 w-6 text-matcha" /> Best For</h2>
             <div className="flex flex-wrap gap-2">
-              {cultivar.bestFor.map((use, idx) => (
+              {cultivar.bestFor.map((use: string, idx: number) => (
                 <span key={idx} className="px-4 py-2 bg-matcha/10 text-matcha rounded-full font-medium">{use}</span>
               ))}
             </div>
