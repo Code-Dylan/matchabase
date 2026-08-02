@@ -12,6 +12,7 @@ import { BestForDisplay } from '@/components/matchas/BestForDisplay';
 import { AddToCollectionButton } from '@/components/matchas/AddToCollectionButton';
 import { CULTIVARS } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
+import { deleteMatcha } from '@/app/actions/delete-matcha';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
@@ -176,12 +177,28 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   <AddToCollectionButton matchaId={matcha.id} type="wishlist" />
                   <AddToCollectionButton matchaId={matcha.id} type="collection" />
                   {isAdmin && (
-                    <Link
-                      href={`/admin/matchas/${matcha.id}/edit`}
-                      className="btn-secondary flex items-center gap-2"
-                    >
-                      <Edit className="h-5 w-5" /> Edit (Admin)
-                    </Link>
+                    <>
+                      <Link
+                        href={`/admin/matchas/${matcha.id}/edit`}
+                        className="btn-secondary flex items-center gap-2"
+                      >
+                        <Edit className="h-5 w-5" /> Edit (Admin)
+                      </Link>
+                      {/* ✅ Delete button using a form */}
+                      <form
+                        action={deleteMatcha}
+                        onSubmit={(e) => {
+                          if (!confirm(`Are you sure you want to delete "${matcha.brand_name} - ${matcha.product_name}"? This action cannot be undone.`)) {
+                            e.preventDefault();
+                          }
+                        }}
+                      >
+                        <input type="hidden" name="id" value={matcha.id} />
+                        <button type="submit" className="btn-secondary flex items-center gap-2 text-red-600 border-red-300 hover:bg-red-50">
+                          <span>🗑️</span> Delete
+                        </button>
+                      </form>
+                    </>
                   )}
                 </div>
               </div>
