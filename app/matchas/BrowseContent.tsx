@@ -38,11 +38,11 @@ export default function BrowseContent() {
         .select('*', { count: 'exact' })
         .eq('status', 'approved');
 
-      // ✅ Enhanced search: includes brand, product, origin country, region, and cultivar text
+      // ✅ Search only brand, product, and origin country (safe for Supabase)
       if (currentFilters.search) {
         const searchTerm = currentFilters.search.trim();
         query = query.or(
-          `brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%,origin_country.ilike.%${searchTerm}%,origin_region.ilike.%${searchTerm}%,cultivars::text.ilike.%${searchTerm}%`
+          `brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%,origin_country.ilike.%${searchTerm}%`
         );
       }
 
