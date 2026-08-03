@@ -8,8 +8,9 @@ import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
+import { SearchBar } from '@/components/ui/SearchBar';
 
-// Helper function to format numbers like 1000 -> 1k, 1000000 -> 1M, etc.
+// Helper function to format numbers
 function formatCompactNumber(num: number): string {
   if (num < 1000) return num.toString();
   if (num < 1000000) return (num / 1000).toFixed(1) + 'k';
@@ -19,7 +20,6 @@ function formatCompactNumber(num: number): string {
 
 export default function HomePage() {
   const router = useRouter();
-  const [search, setSearch] = useState('');
   const [matchaCount, setMatchaCount] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
   const [cultivarCount, setCultivarCount] = useState(0);
@@ -41,11 +41,6 @@ export default function HomePage() {
     }
     fetchStats();
   }, []);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (search.trim()) router.push(`/matchas?search=${encodeURIComponent(search.trim())}`);
-  };
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
@@ -77,20 +72,12 @@ export default function HomePage() {
             <p className="text-2xl md:text-3xl text-gray-600 mb-8 max-w-3xl mx-auto animate-fadeInUp">
               Discover, review, and compare matcha products from around the world.
             </p>
-            <form onSubmit={handleSearch} className="max-w-2xl mx-auto mb-12 animate-fadeInUp">
-              <div className="relative group">
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search for matcha by brand, cultivar, or origin..."
-                  className="w-full px-6 py-5 pr-16 text-lg border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-matcha bg-white/90 backdrop-blur-sm"
-                />
-                <button type="submit" className="absolute right-2 top-1/2 -translate-y-1/2 bg-matcha hover:bg-matcha-dark text-white p-3 rounded-xl">
-                  <Search className="h-6 w-6" />
-                </button>
-              </div>
-            </form>
+
+            {/* ✅ SearchBar component */}
+            <div className="max-w-2xl mx-auto mb-12 animate-fadeInUp">
+              <SearchBar />
+            </div>
+
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16 animate-fadeInUp">
               <Link href="/matchas" className="btn-primary text-lg px-8 py-4 shadow-xl">Browse Matchas</Link>
               <Link href="/cultivars" className="btn-secondary text-lg px-8 py-4">Explore Cultivars</Link>
