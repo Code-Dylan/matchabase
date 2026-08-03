@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import { deleteCultivar } from '@/app/actions/delete-cultivar';
+import { DeleteCultivarSubmissionButton } from '@/components/ui/DeleteCultivarSubmissionButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,13 +51,6 @@ async function handleReject(formData: FormData) {
   const submissionsTable = supabaseAdmin.from('cultivar_submissions') as any;
   await submissionsTable.update({ status: 'rejected' }).eq('id', id);
   redirect('/admin/cultivars');
-}
-
-async function handleDelete(formData: FormData) {
-  'use server';
-  const id = formData.get('id') as string;
-  const source = formData.get('source') as string || 'cultivars';
-  await deleteCultivar(id, source as 'cultivars' | 'submission' | 'static');
 }
 
 export default async function AdminCultivarsPage() {
@@ -117,18 +110,11 @@ export default async function AdminCultivarsPage() {
                   >
                     Edit
                   </Link>
-                  {/* ✅ Delete button with confirmation dialog */}
-                  <form action={handleDelete} onSubmit={(e) => {
-                    if (!confirm(`Are you sure you want to delete "${sub.cultivar_name}"? This action cannot be undone.`)) {
-                      e.preventDefault();
-                    }
-                  }}>
-                    <input type="hidden" name="id" value={sub.id} />
-                    <input type="hidden" name="source" value="submission" />
-                    <button type="submit" className="bg-red-700 text-white px-4 py-2 rounded-lg hover:bg-red-800">
-                      Delete
-                    </button>
-                  </form>
+                  {/* ✅ Delete button using Client Component */}
+                  <DeleteCultivarSubmissionButton
+                    submissionId={sub.id}
+                    cultivarName={sub.cultivar_name}
+                  />
                 </div>
               </div>
             ))}
