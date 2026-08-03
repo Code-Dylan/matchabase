@@ -38,20 +38,26 @@ export default function BrowseContent() {
         .select('*', { count: 'exact' })
         .eq('status', 'approved');
 
+      // ✅ Enhanced search: includes brand, product, origin country, region, and cultivar text
       if (currentFilters.search) {
+        const searchTerm = currentFilters.search.trim();
         query = query.or(
-          `brand_name.ilike.%${currentFilters.search}%,product_name.ilike.%${currentFilters.search}%`
+          `brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%,origin_country.ilike.%${searchTerm}%,origin_region.ilike.%${searchTerm}%,cultivars::text.ilike.%${searchTerm}%`
         );
       }
+
       if (currentFilters.cultivars.length > 0) {
         query = query.overlaps('cultivars', currentFilters.cultivars);
       }
+
       if (currentFilters.origin) {
         query = query.eq('origin_country', currentFilters.origin);
       }
+
       if (currentFilters.minPrice) {
         query = query.gte('price_per_gram', parseFloat(currentFilters.minPrice));
       }
+
       if (currentFilters.maxPrice) {
         query = query.lte('price_per_gram', parseFloat(currentFilters.maxPrice));
       }

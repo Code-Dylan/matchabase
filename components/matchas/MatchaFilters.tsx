@@ -1,7 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
+import { ALL_COUNTRIES } from '@/lib/constants/form-options';
+import { createClient } from '@/lib/supabase/client';
 
 interface MatchaFiltersProps {
   currentFilters: {
@@ -23,13 +25,34 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
   const [minPrice, setMinPrice] = useState(currentFilters.minPrice || '');
   const [maxPrice, setMaxPrice] = useState(currentFilters.maxPrice || '');
   const [cultivarSearch, setCultivarSearch] = useState('');
+  const [dbCultivars, setDbCultivars] = useState<{ id: string; name: string }[]>([]);
 
-  const cultivars = getAllCultivars();
-  const filteredCultivars = cultivars.filter(c =>
-    c.name.toLowerCase().includes(cultivarSearch.toLowerCase()) ||
-    c.nameJapanese.includes(cultivarSearch)
+  // Fetch cultivars from database (approved ones)
+  useEffect(() => {
+    const fetchCultivars = async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from('cultivars')
+        .select('id, name')
+        .order('name');
+      if (data) setDbCultivars(data);
+    };
+    fetchCultivars();
+  }, []);
+
+  // Combine DB cultivars with static (for fallback)
+  const staticCultivars = getAllCultivars();
+  const allCultivars = [...dbCultivars];
+  // Add static cultivars not already in DB
+  staticCultivars.forEach(sc => {
+    if (!allCultivars.some(dc => dc.id === sc.id)) {
+      allCultivars.push({ id: sc.id, name: sc.name });
+    }
+  });
+
+  const filteredCultivars = allCultivars.filter(c =>
+    c.name.toLowerCase().includes(cultivarSearch.toLowerCase())
   );
-  const countries = ['japan', 'china', 'korea', 'taiwan'];
 
   const hasActiveFilters = search || selectedCultivars.length > 0 || origin || minPrice || maxPrice;
 
@@ -98,7 +121,9 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
         <label className="block text-sm font-semibold text-matcha-dark mb-2">Origin</label>
         <select value={origin} onChange={e => setOrigin(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-matcha">
           <option value="">All Countries</option>
-          {countries.map(country => <option key={country} value={country}>{country.charAt(0).toUpperCase() + country.slice(1)}</option>)}
+          {ALL_COUNTRIES.map(country => (
+            <option key={country.value} value={country.value}>{country.label}</option>
+          ))}
         </select>
       </div>
 
