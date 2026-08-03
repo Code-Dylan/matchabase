@@ -7,7 +7,7 @@ import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { DottedBackground } from '@/components/effects/DottedBackground';
-import { deleteCultivar } from '@/app/actions/delete-cultivar';
+import { DeleteCultivarButton } from '@/components/ui/DeleteCultivarButton';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
@@ -164,12 +164,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
     return 0;
   };
 
-  // Handle delete with confirmation
-  async function handleDelete() {
-    'use server';
-    await deleteCultivar(cultivar.id, fromDb ? 'cultivars' : 'static');
-  }
-
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream relative">
       <DottedBackground />
@@ -189,18 +183,11 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
                 >
                   <Edit className="h-5 w-5" /> Edit (Admin)
                 </Link>
-                {/* ✅ Delete button with confirmation (only if from DB, static can't be deleted) */}
-                {fromDb && (
-                  <form action={handleDelete} onSubmit={(e) => {
-                    if (!confirm(`Are you sure you want to delete "${cultivar.name}"? This action cannot be undone.`)) {
-                      e.preventDefault();
-                    }
-                  }}>
-                    <button type="submit" className="btn-secondary inline-flex items-center gap-2 text-red-600 border-red-300 hover:bg-red-50">
-                      <span>🗑️</span> Delete
-                    </button>
-                  </form>
-                )}
+                <DeleteCultivarButton
+                  cultivarId={cultivar.id}
+                  cultivarName={cultivar.name}
+                  source={fromDb ? 'cultivars' : 'static'}
+                />
               </>
             )}
           </div>
