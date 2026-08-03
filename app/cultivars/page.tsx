@@ -121,7 +121,7 @@ export default function CultivarsPage() {
         }
       }
 
-      // ✅ Sort alphabetically by name
+      // Sort alphabetically by name
       merged.sort((a, b) => a.name.localeCompare(b.name));
 
       setCultivars(merged);
@@ -237,7 +237,7 @@ export default function CultivarsPage() {
                   <Link
                     key={cultivar.id}
                     href={`/cultivars/${cultivar.id}`}
-                    className="group bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:border-matcha/30 hover:-translate-y-2 transition-all duration-500"
+                    className="group bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:border-matcha/30 hover:-translate-y-2 transition-all duration-500 flex flex-col h-full"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div>
@@ -270,31 +270,37 @@ export default function CultivarsPage() {
                       </span>
                     </div>
 
-                    <p className="text-gray-600 mb-4 line-clamp-3">{cultivar.description}</p>
+                    {/* ✅ Description with flex-1 so it takes up remaining space */}
+                    <p className="text-gray-600 mb-4 line-clamp-3 flex-1">
+                      {cultivar.description}
+                    </p>
 
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
-                      {(['umami', 'sweetness', 'vegetal', 'astringency'] as const).map((key) => (
-                        <div key={key}>
-                          <div className="flex justify-between text-xs text-gray-600 mb-1 capitalize">{key}</div>
-                          <div className="flex gap-1">
-                            {[...Array(5)].map((_, i) => (
-                              <div
-                                key={i}
-                                className={`flex-1 h-1.5 rounded-full ${
-                                  i < getFlavor(cultivar, key) ? 'bg-matcha' : 'bg-gray-200'
-                                }`}
-                              />
-                            ))}
+                    {/* ✅ Flavor bars container – pushed to bottom with mt-auto */}
+                    <div className="mt-auto">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
+                        {(['umami', 'sweetness', 'vegetal', 'astringency'] as const).map((key) => (
+                          <div key={key}>
+                            <div className="flex justify-between text-xs text-gray-600 mb-1 capitalize">{key}</div>
+                            <div className="flex gap-1">
+                              {[...Array(5)].map((_, i) => (
+                                <div
+                                  key={i}
+                                  className={`flex-1 h-1.5 rounded-full ${
+                                    i < getFlavor(cultivar, key) ? 'bg-matcha' : 'bg-gray-200'
+                                  }`}
+                                />
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
 
-                    <div className="pt-4 border-t border-gray-100">
-                      <span className="text-matcha font-semibold group-hover:gap-3 flex items-center gap-2 transition-all">
-                        View Details
-                        <span className="transform group-hover:translate-x-1 transition-transform">→</span>
-                      </span>
+                      <div className="pt-4 border-t border-gray-100">
+                        <span className="text-matcha font-semibold group-hover:gap-3 flex items-center gap-2 transition-all">
+                          View Details
+                          <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+                        </span>
+                      </div>
                     </div>
                   </Link>
                 ))}
