@@ -10,6 +10,7 @@ interface Suggestion {
   id: string;
   label: string;
   type: 'matcha' | 'cultivar' | 'origin';
+  slug?: string; // for matcha redirect
 }
 
 export function SearchBar() {
@@ -51,10 +52,10 @@ export function SearchBar() {
       const supabase = createClient();
       const results: Suggestion[] = [];
 
-      // 1. Matchas (brand and product) – cast to any to avoid 'never' errors
+      // 1. Matchas (brand and product) – include slug
       const { data: matchas } = await (supabase
         .from('matchas')
-        .select('id, brand_name, product_name')
+        .select('id, slug, brand_name, product_name')
         .eq('status', 'approved')
         .or(`brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
         .limit(5) as any);
@@ -63,13 +64,14 @@ export function SearchBar() {
         matchas.forEach((m: any) => {
           results.push({
             id: m.id,
+            slug: m.slug,
             label: `${m.brand_name} ${m.product_name}`,
             type: 'matcha',
           });
         });
       }
 
-      // 2. Cultivars (from cultivars table) – cast to any
+      // 2. Cultivars (from cultivars table)
       const { data: cultivars } = await (supabase
         .from('cultivars')
         .select('id, name')
@@ -111,8 +113,18 @@ export function SearchBar() {
   function handleSelect(suggestion: Suggestion) {
     setQuery(suggestion.label);
     setIsOpen(false);
-    // Redirect to matchas page with search query (for matcha/cultivar/origin)
-    router.push(`/matchas?search=${encodeURIComponent(suggestion.label)}`);
+
+    // Redirect based on type
+    if (suggestion.type === 'matcha' && suggestion.slug) {
+      router.push(`/matchas/${suggestion.slug}`);
+    } else if (suggestion.type === 'cultivar') {
+      router.push(`/cultivars/${suggestion.id}`);
+    } else if (suggestion.type === 'origin') {
+      router.push(`/matchas?origin=${suggestion.id}`);
+    } else {
+      // Fallback: search
+      router.push(`/matchas?search=${encodeURIComponent(suggestion.label)}`);
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
