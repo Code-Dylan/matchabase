@@ -1,30 +1,21 @@
 export function FloralBackground() {
   return (
-    <div className="absolute inset-0 pointer-events-none opacity-40">
+    <div className="absolute inset-0 pointer-events-none z-0 opacity-40">
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id="floral-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-            <g transform="translate(30, 30)" opacity="0.15">
-              <circle cx="0" cy="0" r="4" fill="#7FB069" />
-              <circle cx="0" cy="-8" r="2.5" fill="#7FB069" />
-              <circle cx="5.7" cy="-5.7" r="2.5" fill="#7FB069" />
-              <circle cx="8" cy="0" r="2.5" fill="#7FB069" />
-              <circle cx="5.7" cy="5.7" r="2.5" fill="#7FB069" />
-              <circle cx="0" cy="8" r="2.5" fill="#7FB069" />
-              <circle cx="-5.7" cy="5.7" r="2.5" fill="#7FB069" />
-              <circle cx="-8" cy="0" r="2.5" fill="#7FB069" />
-              <circle cx="-5.7" cy="-5.7" r="2.5" fill="#7FB069" />
-            </g>
-          </pattern>
-          <radialGradient id="floral-fade" cx="50%" cy="40%" r="60%">
-            <stop offset="0%" stopColor="white" stopOpacity="1" />
-            <stop offset="35%" stopColor="white" stopOpacity="0.8" />
-            <stop offset="70%" stopColor="white" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="white" stopOpacity="0" />
-          </radialGradient>
+          <filter id="washi-fiber">
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="4" result="noise" />
+            <feColorMatrix
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.4 0"
+              in="noise"
+              result="softNoise"
+            />
+            <feBlend mode="multiply" in="SourceGraphic" in2="softNoise" />
+          </filter>
         </defs>
-        <rect width="100%" height="100%" fill="url(#floral-pattern)" />
-        <rect width="100%" height="100%" fill="url(#floral-fade)" />
+        {/* Warm, natural paper color */}
+        <rect width="100%" height="100%" fill="#f5efe6" filter="url(#washi-fiber)" />
       </svg>
     </div>
   );
