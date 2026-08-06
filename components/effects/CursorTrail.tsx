@@ -1,15 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export function CursorTrail() {
-  useEffect(() => {
-    // ✅ Force enable – remove touch detection for testing
-    if (document.getElementById('cursor-trail-layer')) return;
+  const trailsRef = useRef<HTMLDivElement[]>([]);
 
-    const backgroundLayer = document.createElement('div');
-    backgroundLayer.id = 'cursor-trail-layer';
-    backgroundLayer.style.cssText = `
+  useEffect(() => {
+    const layer = document.createElement('div');
+    layer.id = 'cursor-trail-layer';
+    layer.style.cssText = `
       position: fixed;
       top: 0;
       left: 0;
@@ -18,39 +17,62 @@ export function CursorTrail() {
       pointer-events: none;
       z-index: 0;
     `;
-    document.body.appendChild(backgroundLayer);
+    document.body.appendChild(layer);
 
-    let lastTrailTime = 0;
-    const trailInterval = 50;
+    let lastTime = 0;
 
     function createTrail(x: number, y: number) {
       const trail = document.createElement('div');
       trail.className = 'cursor-trail';
       trail.style.left = `${x - 75}px`;
       trail.style.top = `${y - 75}px`;
-      backgroundLayer.appendChild(trail);
+      layer.appendChild(trail);
       setTimeout(() => trail.remove(), 3000);
     }
 
-    function handleMouseMove(e: MouseEvent) {
+    function handleMove(x: number, y: number) {
       const now = Date.now();
-      if (now - lastTrailTime > trailInterval) {
-        createTrail(e.clientX, e.clientY);
-        lastTrailTime = now;
+      if (now - lastTime > 50) {
+        createTrail(x, y);
+        lastTime = now;
       }
     }
 
-    function handleClick(e: MouseEvent) {
+    // Mouse events
+    function onMouseMove(e: MouseEvent) {
+      handleMove(e.clientX, e.clientY);
+    }
+
+    function onMouseClick(e: MouseEvent) {
       createTrail(e.clientX, e.clientY);
     }
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('click', handleClick);
+    // Touch events (for phone)
+    function onTouchMove(e: TouchEvent) {
+      const touch = e.touches[0];
+      if (touch) {
+        handleMove(touch.clientX, touch.clientY);
+      }
+    }
+
+    function onTouchStart(e: TouchEvent) {
+      const touch = e.touches[0];
+      if (touch) {
+        createTrail(touch.clientX, touch.clientY);
+      }
+    }
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('click', onMouseClick);
+    document.addEventListener('touchmove', onTouchMove, { passive: true });
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('click', handleClick);
-      backgroundLayer.remove();
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('click', onMouseClick);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('touchstart', onTouchStart);
+      layer.remove();
     };
   }, []);
 
