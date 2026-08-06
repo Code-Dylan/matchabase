@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Inter, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 import { CursorTrail } from '@/components/effects/CursorTrail';
 import { DottedBackground } from '@/components/effects/DottedBackground';
 
 const inter = Inter({ subsets: ['latin'] });
-const playfair = Playfair_Display({
+const heading = Cormorant_Garamond({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  weight: ['300', '400', '600', '700'],
+  variable: '--font-heading',
 });
 
 export const metadata: Metadata = {
@@ -21,8 +22,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${playfair.variable}`}>
-      <body className={`${inter.className} antialiased relative`}>
+    <html lang="en" className={`${heading.variable}`}>
+      <body className={`${inter.className} antialiased relative min-h-screen`}>
         <CursorTrail />
         <DottedBackground />
         <div className="relative z-10">{children}</div>

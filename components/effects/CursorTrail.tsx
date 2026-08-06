@@ -4,12 +4,7 @@ import { useEffect } from 'react';
 
 export function CursorTrail() {
   useEffect(() => {
-    // Disable on touch devices
-    if (window.matchMedia('(pointer: coarse)').matches) {
-      console.log('Touch device – cursor trail disabled');
-      return;
-    }
-
+    // ✅ Force enable – remove touch detection for testing
     if (document.getElementById('cursor-trail-layer')) return;
 
     const backgroundLayer = document.createElement('div');
