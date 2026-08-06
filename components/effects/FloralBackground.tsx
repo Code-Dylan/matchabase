@@ -1,10 +1,9 @@
 export function FloralBackground() {
   return (
-    <div className="absolute inset-0 pointer-events-none opacity-20">
+    <div className="absolute inset-0 pointer-events-none opacity-40">
       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="floral-pattern" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
-            {/* Elegant floral motif */}
             <g transform="translate(30, 30)" opacity="0.15">
               <circle cx="0" cy="0" r="4" fill="#7FB069" />
               <circle cx="0" cy="-8" r="2.5" fill="#7FB069" />

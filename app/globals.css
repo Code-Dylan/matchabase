@@ -23,8 +23,9 @@
     position: relative;
   }
 
+  /* ✅ Force heading font */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), serif;
+    font-family: var(--font-heading), serif !important;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -87,16 +88,21 @@
 ::-webkit-scrollbar-thumb { background: var(--matcha); border-radius: 6px; border: 3px solid var(--cream); }
 ::-webkit-scrollbar-thumb:hover { background: var(--matcha-dark); }
 
-/* Cursor Trail */
+/* ✅ Cursor Trail – more visible */
 .cursor-trail {
   position: fixed;
   width: 150px;
   height: 150px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(105, 220, 140, 0.35) 0%, rgba(105, 220, 140, 0.15) 40%, rgba(105, 220, 140, 0) 70%);
+  background: radial-gradient(
+    circle,
+    rgba(80, 200, 120, 0.5) 0%,
+    rgba(80, 200, 120, 0.25) 40%,
+    rgba(80, 200, 120, 0) 70%
+  );
   pointer-events: none;
   animation: cursorFade 3s ease-out forwards;
-  filter: blur(25px);
+  filter: blur(15px);
   will-change: transform;
 }
 
