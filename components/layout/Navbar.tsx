@@ -15,6 +15,7 @@ export function Navbar() {
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isActive = (path: string) => {
     if (path === '/') return pathname === path;
@@ -93,6 +94,7 @@ export function Navbar() {
             </span>
           </Link>
 
+          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
             <Link
               href="/matchas"
@@ -153,7 +155,6 @@ export function Navbar() {
                       <Heart className="h-4 w-4 text-gray-600" />
                       <span>Wishlist</span>
                     </Link>
-                    {/* ✅ Added Collection link */}
                     <Link
                       href="/collection"
                       className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 transition-colors"
@@ -196,7 +197,8 @@ export function Navbar() {
             )}
           </div>
 
-          <div className="md:hidden">
+          {/* Mobile Hamburger Menu */}
+          <div className="md:hidden flex items-center gap-2">
             {user ? (
               <Link href={`/users/${username}`}>
                 <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
@@ -208,8 +210,60 @@ export function Navbar() {
                 Login
               </Link>
             )}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
           </div>
         </div>
+
+        {/* Mobile Menu Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t border-gray-200 shadow-lg py-4 px-4">
+            <div className="flex flex-col space-y-4">
+              <Link href="/matchas" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                Browse
+              </Link>
+              <Link href="/cultivars" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                Cultivars
+              </Link>
+              <Link href="/matchas/add" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                Add Matcha
+              </Link>
+              {user ? (
+                <>
+                  <Link href={`/users/${username}`} onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                    Profile
+                  </Link>
+                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                    Wishlist
+                  </Link>
+                  <Link href="/collection" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                    Collection
+                  </Link>
+                  <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="text-gray-700 hover:text-matcha transition-colors">
+                    Settings
+                  </Link>
+                  <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="text-red-600 text-left hover:text-red-700 transition-colors">
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="btn-primary text-center">
+                  Sign Up
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );

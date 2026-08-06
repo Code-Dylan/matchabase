@@ -4,7 +4,12 @@ import { useEffect } from 'react';
 
 export function CursorTrail() {
   useEffect(() => {
-    // Avoid duplicate layer
+    // Disable on touch devices
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      console.log('Touch device – cursor trail disabled');
+      return;
+    }
+
     if (document.getElementById('cursor-trail-layer')) return;
 
     const backgroundLayer = document.createElement('div');
