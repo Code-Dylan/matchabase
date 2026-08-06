@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 export function CursorTrail() {
-  const trailsRef = useRef<HTMLDivElement[]>([]);
-
   useEffect(() => {
+    console.log('CursorTrail mounted – attaching events');
+
+    // Create the layer if it doesn't exist
+    if (document.getElementById('cursor-trail-layer')) return;
+
     const layer = document.createElement('div');
     layer.id = 'cursor-trail-layer';
     layer.style.cssText = `
@@ -20,6 +23,7 @@ export function CursorTrail() {
     document.body.appendChild(layer);
 
     let lastTime = 0;
+    const interval = 50;
 
     function createTrail(x: number, y: number) {
       const trail = document.createElement('div');
@@ -32,13 +36,12 @@ export function CursorTrail() {
 
     function handleMove(x: number, y: number) {
       const now = Date.now();
-      if (now - lastTime > 50) {
+      if (now - lastTime > interval) {
         createTrail(x, y);
         lastTime = now;
       }
     }
 
-    // Mouse events
     function onMouseMove(e: MouseEvent) {
       handleMove(e.clientX, e.clientY);
     }
@@ -47,25 +50,23 @@ export function CursorTrail() {
       createTrail(e.clientX, e.clientY);
     }
 
-    // Touch events (for phone)
     function onTouchMove(e: TouchEvent) {
       const touch = e.touches[0];
-      if (touch) {
-        handleMove(touch.clientX, touch.clientY);
-      }
+      if (touch) handleMove(touch.clientX, touch.clientY);
     }
 
     function onTouchStart(e: TouchEvent) {
       const touch = e.touches[0];
-      if (touch) {
-        createTrail(touch.clientX, touch.clientY);
-      }
+      if (touch) createTrail(touch.clientX, touch.clientY);
     }
 
+    // Attach events
     document.addEventListener('mousemove', onMouseMove);
     document.addEventListener('click', onMouseClick);
     document.addEventListener('touchmove', onTouchMove, { passive: true });
     document.addEventListener('touchstart', onTouchStart, { passive: true });
+
+    console.log('CursorTrail events attached');
 
     return () => {
       document.removeEventListener('mousemove', onMouseMove);

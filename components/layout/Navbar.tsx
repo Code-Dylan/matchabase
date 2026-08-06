@@ -81,14 +81,15 @@ export function Navbar() {
         <div className="flex items-center justify-between h-24 py-2">
           <Link href="/" className="flex items-center gap-4 group">
             <div className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
-              <Image
-                src="/logo.png"
-                alt="Matchabase Logo"
-                width={80}
-                height={80}
-                className="object-contain"
-                priority
-              />
+            <Image
+  src="/logo.png"
+  alt="Matchabase Logo"
+  width={80}
+  height={80}
+  className="object-contain"
+  style={{ width: 'auto', height: 'auto' }}
+  priority
+/>
             </div>
             <span className="text-2xl font-bold text-matcha-dark group-hover:text-matcha transition-colors">
               Matchabase
