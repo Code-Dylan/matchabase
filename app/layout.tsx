@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { CursorTrail } from '@/components/effects/CursorTrail';
+import { DottedBackground } from '@/components/effects/DottedBackground';
 
 const inter = Inter({ subsets: ['latin'] });
 const playfair = Playfair_Display({
@@ -21,9 +22,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${playfair.variable}`}>
-      <body className={`${inter.className} antialiased`}>
+      <body className={`${inter.className} antialiased relative`}>
         <CursorTrail />
-        {children}
+        <DottedBackground />
+        <div className="relative z-10">{children}</div>
       </body>
     </html>
   );
