@@ -182,7 +182,6 @@ export const TAIWAN_REGIONS = [
     { value: 'sweden', label: 'Sweden', regions: [] },
     { value: 'switzerland', label: 'Switzerland', regions: [] },
     { value: 'syria', label: 'Syria', regions: [] },
-    { value: 'taiwan', label: 'Taiwan', regions: [] },
     { value: 'tajikistan', label: 'Tajikistan', regions: [] },
     { value: 'tanzania', label: 'Tanzania', regions: [] },
     { value: 'thailand', label: 'Thailand', regions: [] },

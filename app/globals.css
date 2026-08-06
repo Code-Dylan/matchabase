@@ -23,9 +23,8 @@
     position: relative;
   }
 
-  /* ✅ Force heading font */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), serif !important;
+    font-family: var(--font-heading), serif;
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -73,6 +72,10 @@
 @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+@keyframes cursorFade {
+  0% { opacity: 0.8; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
 
 .animate-fade-in { animation: fadeIn 0.6s ease-out; }
 .animate-fade-in-up { animation: fadeInUp 0.8s ease-out; }
@@ -87,29 +90,6 @@
 ::-webkit-scrollbar-track { background: var(--cream); }
 ::-webkit-scrollbar-thumb { background: var(--matcha); border-radius: 6px; border: 3px solid var(--cream); }
 ::-webkit-scrollbar-thumb:hover { background: var(--matcha-dark); }
-
-/* ✅ Cursor Trail – more visible */
-.cursor-trail {
-  position: fixed;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(80, 200, 120, 0.5) 0%,
-    rgba(80, 200, 120, 0.25) 40%,
-    rgba(80, 200, 120, 0) 70%
-  );
-  pointer-events: none;
-  animation: cursorFade 3s ease-out forwards;
-  filter: blur(15px);
-  will-change: transform;
-}
-
-@keyframes cursorFade {
-  0% { opacity: 0.6; transform: scale(0.8); }
-  100% { opacity: 0; transform: scale(1.5); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,

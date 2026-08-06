@@ -6,7 +6,6 @@ export function CursorTrail() {
   useEffect(() => {
     console.log('CursorTrail mounted – attaching events');
 
-    // Create the layer if it doesn't exist
     if (document.getElementById('cursor-trail-layer')) return;
 
     const layer = document.createElement('div');
@@ -18,61 +17,58 @@ export function CursorTrail() {
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 9999;
     `;
     document.body.appendChild(layer);
 
     let lastTime = 0;
-    const interval = 50;
+    const interval = 30;
 
     function createTrail(x: number, y: number) {
       const trail = document.createElement('div');
       trail.className = 'cursor-trail';
-      trail.style.left = `${x - 75}px`;
-      trail.style.top = `${y - 75}px`;
+      trail.style.left = `${x - 60}px`;
+      trail.style.top = `${y - 60}px`;
+      trail.style.width = '120px';
+      trail.style.height = '120px';
+      trail.style.position = 'fixed';
+      trail.style.borderRadius = '50%';
+      trail.style.background = 'radial-gradient(circle, rgba(80, 200, 120, 0.6) 0%, rgba(80, 200, 120, 0.2) 40%, rgba(80, 200, 120, 0) 70%)';
+      trail.style.pointerEvents = 'none';
+      trail.style.filter = 'blur(12px)';
+      trail.style.animation = 'cursorFade 2.5s ease-out forwards';
+      trail.style.zIndex = '9999';
       layer.appendChild(trail);
-      setTimeout(() => trail.remove(), 3000);
+      setTimeout(() => trail.remove(), 2500);
     }
 
-    function handleMove(x: number, y: number) {
+    function handleMouseMove(e: MouseEvent) {
       const now = Date.now();
       if (now - lastTime > interval) {
-        createTrail(x, y);
+        createTrail(e.clientX, e.clientY);
         lastTime = now;
       }
     }
 
-    function onMouseMove(e: MouseEvent) {
-      handleMove(e.clientX, e.clientY);
-    }
-
-    function onMouseClick(e: MouseEvent) {
-      createTrail(e.clientX, e.clientY);
-    }
-
-    function onTouchMove(e: TouchEvent) {
+    function handleTouchMove(e: TouchEvent) {
       const touch = e.touches[0];
-      if (touch) handleMove(touch.clientX, touch.clientY);
+      if (touch) {
+        const now = Date.now();
+        if (now - lastTime > interval) {
+          createTrail(touch.clientX, touch.clientY);
+          lastTime = now;
+        }
+      }
     }
 
-    function onTouchStart(e: TouchEvent) {
-      const touch = e.touches[0];
-      if (touch) createTrail(touch.clientX, touch.clientY);
-    }
-
-    // Attach events
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('click', onMouseClick);
-    document.addEventListener('touchmove', onTouchMove, { passive: true });
-    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('touchmove', handleTouchMove, { passive: true });
 
     console.log('CursorTrail events attached');
 
     return () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('click', onMouseClick);
-      document.removeEventListener('touchmove', onTouchMove);
-      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('touchmove', handleTouchMove);
       layer.remove();
     };
   }, []);

@@ -1,12 +1,10 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Search, TrendingUp, Users, Sparkles } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { SearchBar } from '@/components/ui/SearchBar';
 
@@ -45,12 +43,13 @@ export default function HomePage() {
       <Navbar />
       <main className="flex-1">
         <section className="relative py-12 px-4 overflow-hidden">
-          <DottedBackground />
+          {/* Removed DottedBackground – only the global floral pattern is used */}
           <div className="absolute inset-0 opacity-50 pointer-events-none">
+            {/* Kept the SVG dot pattern for subtle texture – harmless, but we can remove if you prefer */}
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="dot-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="2" cy="2" r="1.5" fill="#7FB069" opacity="0.6" />
+                  <circle cx="2" cy="2" r="1.5" fill="#7FB069" opacity="0.2" />
                 </pattern>
                 <radialGradient id="dot-fade" cx="50%" cy="40%" r="60%">
                   <stop offset="0%" stopColor="white" stopOpacity="1" />
