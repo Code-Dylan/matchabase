@@ -38,10 +38,10 @@ export function MatchaParticleBackground() {
       [105, 110, 57],
     ];
 
-    // ⏱️ Speed constants – adjust these to make everything slower
-    const EXPLOSION_DURATION = 1200;   // was 500
-    const REFORMATION_TIMEOUT = 4000;  // was 2200
-    const FRAGMENT_LIFE_DECAY = 0.0006; // was 0.00145
+    // ⏱️ Speed constants
+    const EXPLOSION_DURATION = 1200;
+    const REFORMATION_TIMEOUT = 5000;    // increased from 4000 to 5000
+    const FRAGMENT_LIFE_DECAY = 0.0006;
 
     function resize() {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -172,7 +172,6 @@ export function MatchaParticleBackground() {
           f.life -= FRAGMENT_LIFE_DECAY * dt;
         }
 
-        // 🐢 Slower explosion duration
         if (p.timer > EXPLOSION_DURATION) {
           p.state = 'reforming';
           p.timer = 0;
@@ -182,12 +181,18 @@ export function MatchaParticleBackground() {
 
         let allClose = true;
 
+        // 🐢 SLOW REFORMATION – reduce attraction strength and ramp rate
+        // Old: 0.0015 + Math.min(0.015, p.timer * 0.000009)
+        // New: 0.0006 + Math.min(0.008, p.timer * 0.000003)
+        const baseStrength = 0.0006;
+        const maxStrength = 0.008;
+        const rampRate = 0.000003;
+        const strength = baseStrength + Math.min(maxStrength, p.timer * rampRate);
+
         for (const f of p.fragments) {
           const dx = p.ox - f.x;
           const dy = p.oy - f.y;
           const d = Math.hypot(dx, dy);
-
-          const strength = 0.0015 + Math.min(0.015, p.timer * 0.000009);
 
           f.vx += dx * strength * dt;
           f.vy += dy * strength * dt;
@@ -200,10 +205,10 @@ export function MatchaParticleBackground() {
 
           f.life = Math.min(1, f.life + 0.0015 * dt);
 
-          if (d > 4) allClose = false;
+          // Increase the "close enough" threshold to prevent snapping
+          if (d > 6) allClose = false;
         }
 
-        // 🐢 Slower reformation timeout
         if (allClose || p.timer > REFORMATION_TIMEOUT) {
           p.state = 'normal';
           p.fragments = [];
