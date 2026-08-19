@@ -26,7 +26,7 @@ export default async function SettingsPage() {
   const profile = profileRaw as any;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">

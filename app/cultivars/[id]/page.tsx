@@ -164,7 +164,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream relative">
+    <div className="min-h-screen flex flex-col bg-transparent relative">
       {/* Removed DottedBackground */}
       <Navbar />
       <main className="flex-1 py-8 relative z-10">

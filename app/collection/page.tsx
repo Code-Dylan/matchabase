@@ -50,7 +50,7 @@ export default async function CollectionPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 py-12">
         <div className="container-custom max-w-7xl">

@@ -111,7 +111,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
         {/* Removed DottedBackground */}

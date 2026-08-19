@@ -5,7 +5,7 @@ import BrowseContent from './BrowseContent';
 
 export default function BrowseMatchasPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
         {/* Removed DottedBackground */}

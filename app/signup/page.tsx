@@ -54,7 +54,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-cream via-white to-matcha-light/20">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
         {/* Removed DottedBackground */}

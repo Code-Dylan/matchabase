@@ -154,7 +154,7 @@ export default function CultivarsPage() {
   const tiers = ['All', 'Common', 'Premium', 'Heritage', 'Modern'];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1">
         <section className="relative py-20 px-4 overflow-hidden">
