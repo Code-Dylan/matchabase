@@ -5,7 +5,6 @@ import { ReviewForm } from '@/components/reviews/ReviewForm';
 import { Star, AlertCircle, Pen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 interface PageProps {
   params: {
@@ -53,8 +52,7 @@ export default async function WriteReviewPage({ params }: PageProps) {
       <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
-        <DottedBackground />
-        
+        {/* Removed DottedBackground */}
         <div className="container-custom max-w-4xl relative z-10">
           <div className="mb-12 text-center animate-fadeInUp">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gold to-yellow-600 rounded-2xl mb-6 shadow-lg shadow-gold/30">

@@ -11,7 +11,6 @@ import { PowderQualityDisplay } from '@/components/matchas/PowderQualityDisplay'
 import { BestForDisplay } from '@/components/matchas/BestForDisplay';
 import { AddToCollectionButton } from '@/components/matchas/AddToCollectionButton';
 import { CULTIVARS } from '@/lib/constants/cultivars-data';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 import { DeleteMatchaButton } from '@/components/ui/DeleteMatchaButton';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
@@ -115,7 +114,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
       <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
-        <DottedBackground />
+        {/* Removed DottedBackground */}
         <div className="container-custom max-w-6xl relative z-10">
           <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

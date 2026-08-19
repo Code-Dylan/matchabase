@@ -4,12 +4,10 @@ import { AddMatchaForm } from '@/components/matchas/AddMatchaForm';
 import { Plus, AlertCircle, Leaf } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default async function AddMatchaPage() {
   const supabase = await createClient();
 
-  // Check if user is authenticated
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
@@ -21,10 +19,8 @@ export default async function AddMatchaPage() {
       <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
-        <DottedBackground />
-        
+        {/* Removed DottedBackground */}
         <div className="container-custom max-w-4xl relative z-10">
-          {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
               <Plus className="h-8 w-8 text-white" />
@@ -38,7 +34,6 @@ export default async function AddMatchaPage() {
             </p>
           </div>
 
-          {/* Guidelines */}
           <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 mb-8">
             <div className="flex items-start gap-4">
               <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
@@ -57,9 +52,7 @@ export default async function AddMatchaPage() {
             </div>
           </div>
 
-          {/* Form Card */}
           <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
-            {/* Form Header */}
             <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200">
               <div className="flex items-center gap-3">
                 <Leaf className="h-6 w-6 text-matcha-dark" />
@@ -72,13 +65,11 @@ export default async function AddMatchaPage() {
               </p>
             </div>
 
-            {/* Form Content */}
             <div className="p-8 md:p-12">
               <AddMatchaForm userId={user.id} />
             </div>
           </div>
 
-          {/* Help Section */}
           <div className="mt-8 bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
             <h3 className="font-bold text-matcha-dark mb-3">
               Need Help?

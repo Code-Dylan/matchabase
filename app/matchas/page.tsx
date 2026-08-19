@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 import BrowseContent from './BrowseContent';
 
 export default function BrowseMatchasPage() {
@@ -9,7 +8,7 @@ export default function BrowseMatchasPage() {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
       <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
-        <DottedBackground />
+        {/* Removed DottedBackground */}
         <Suspense fallback={
           <div className="container-custom max-w-7xl relative z-10">
             <div className="text-center py-20">
