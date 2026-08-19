@@ -38,6 +38,11 @@ export function MatchaParticleBackground() {
       [105, 110, 57],
     ];
 
+    // ⏱️ Speed constants – adjust these to make everything slower
+    const EXPLOSION_DURATION = 1200;   // was 500
+    const REFORMATION_TIMEOUT = 4000;  // was 2200
+    const FRAGMENT_LIFE_DECAY = 0.0006; // was 0.00145
+
     function resize() {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
@@ -164,10 +169,11 @@ export function MatchaParticleBackground() {
           f.x += Math.sin(time * 0.003 * f.wobble + f.phase) * 0.022 * dt;
           f.y += Math.cos(time * 0.0025 * f.wobble + f.phase) * 0.022 * dt;
 
-          f.life -= 0.00145 * dt;
+          f.life -= FRAGMENT_LIFE_DECAY * dt;
         }
 
-        if (p.timer > 500) {
+        // 🐢 Slower explosion duration
+        if (p.timer > EXPLOSION_DURATION) {
           p.state = 'reforming';
           p.timer = 0;
         }
@@ -197,7 +203,8 @@ export function MatchaParticleBackground() {
           if (d > 4) allClose = false;
         }
 
-        if (allClose || p.timer > 2200) {
+        // 🐢 Slower reformation timeout
+        if (allClose || p.timer > REFORMATION_TIMEOUT) {
           p.state = 'normal';
           p.fragments = [];
           p.timer = 0;
@@ -313,7 +320,6 @@ export function MatchaParticleBackground() {
       resize();
     }
 
-    // Setup
     resize();
     requestAnimationFrame(frame);
 
