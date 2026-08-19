@@ -7,7 +7,6 @@ import { Mail, Lock, User, ArrowRight, Leaf, Check } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -39,7 +38,6 @@ export default function SignupPage() {
         display_name: username,
       };
 
-      // ✅ Fix: cast profileData to any to avoid TypeScript 'never' error
       const { error: profileError } = await supabase
         .from('user_profiles')
         .upsert(profileData as any, { onConflict: 'id' });
@@ -55,12 +53,11 @@ export default function SignupPage() {
     }
   }
 
-  // ... rest of the JSX remains the same (as in the previous version)
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-cream via-white to-matcha-light/20">
       <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
-        <DottedBackground />
+        {/* Removed DottedBackground */}
         <div className="absolute top-20 left-20 w-72 h-72 bg-matcha/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-20 right-20 w-96 h-96 bg-green-200/20 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: '1s' }} />
         <div className="absolute inset-0 opacity-[0.02]" style={{

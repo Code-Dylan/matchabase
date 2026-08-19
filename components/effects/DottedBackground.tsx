@@ -1,1 +1,0 @@
-export { FloralBackground as DottedBackground } from './FloralBackground';

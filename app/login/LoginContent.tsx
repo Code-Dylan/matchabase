@@ -7,7 +7,6 @@ import { Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { loginAction } from './actions';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 export default function LoginContent() {
   const searchParams = useSearchParams();
@@ -32,7 +31,6 @@ export default function LoginContent() {
         return;
       }
 
-      // Success – redirect with a small delay to allow cookie to set
       setTimeout(() => {
         window.location.href = redirectTo;
       }, 300);
@@ -46,7 +44,7 @@ export default function LoginContent() {
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-cream via-white to-matcha-light/20">
       <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
-        <DottedBackground />
+        {/* Removed DottedBackground */}
         <div className="absolute top-20 right-20 w-72 h-72 bg-matcha/10 rounded-full blur-3xl animate-pulse-soft" />
         <div className="absolute bottom-20 left-20 w-96 h-96 bg-green-200/20 rounded-full blur-3xl animate-pulse-soft" style={{ animationDelay: '1s' }} />
         <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%237FB069\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />

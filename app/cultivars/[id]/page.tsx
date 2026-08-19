@@ -6,7 +6,6 @@ import { Footer } from '@/components/layout/Footer';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 import { DeleteCultivarButton } from '@/components/ui/DeleteCultivarButton';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
@@ -166,7 +165,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream relative">
-      <DottedBackground />
+      {/* Removed DottedBackground */}
       <Navbar />
       <main className="flex-1 py-8 relative z-10">
         <div className="container-custom max-w-6xl mx-auto">

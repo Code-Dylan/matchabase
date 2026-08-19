@@ -7,7 +7,6 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars, type Cultivar } from '@/lib/constants/cultivars-data';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 const STATIC_CULTIVARS = getAllCultivars();
 
@@ -159,7 +158,7 @@ export default function CultivarsPage() {
       <Navbar />
       <main className="flex-1">
         <section className="relative py-20 px-4 overflow-hidden">
-          <DottedBackground />
+          {/* Removed DottedBackground */}
           <div className="absolute inset-0 opacity-[0.03]" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
           }} />
@@ -270,12 +269,10 @@ export default function CultivarsPage() {
                       </span>
                     </div>
 
-                    {/* ✅ Description with flex-1 so it takes up remaining space */}
                     <p className="text-gray-600 mb-4 line-clamp-3 flex-1">
                       {cultivar.description}
                     </p>
 
-                    {/* ✅ Flavor bars container – pushed to bottom with mt-auto */}
                     <div className="mt-auto">
                       <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
                         {(['umami', 'sweetness', 'vegetal', 'astringency'] as const).map((key) => (
