@@ -6,7 +6,6 @@ import { Footer } from '@/components/layout/Footer';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
-import { DottedBackground } from '@/components/effects/DottedBackground';
 
 interface PageProps {
   params: {
@@ -88,7 +87,7 @@ export default async function UserProfilePage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-cream via-white to-cream">
       <Navbar />
       <main className="flex-1 py-12 relative overflow-hidden">
-        <DottedBackground />
+        {/* Removed DottedBackground */}
         <div className="container-custom max-w-5xl relative z-10">
           {/* Profile Header */}
           <div className="content-box bg-gradient-to-br from-white via-white to-matcha-light/10 rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100 relative overflow-hidden">
@@ -190,7 +189,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             )}
           </div>
 
-          {/* ✅ Collection Section */}
+          {/* Collection Section */}
           <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Collection</h2>
             {collectionMatchas.length > 0 ? (
