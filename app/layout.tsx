@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
-import { CursorTrail } from '@/components/effects/CursorTrail';
-import { FloralBackground } from '@/components/effects/FloralBackground';
+import { MatchaParticleBackground } from '@/components/effects/MatchaParticleBackground';
 
 const inter = Inter({ subsets: ['latin'] });
 const heading = Cormorant_Garamond({
@@ -24,8 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${heading.variable}`}>
       <body className={`${inter.className} antialiased relative min-h-screen`}>
-        <CursorTrail />
-        <FloralBackground />
+        <MatchaParticleBackground />
         <div className="relative z-10">{children}</div>
       </body>
     </html>
