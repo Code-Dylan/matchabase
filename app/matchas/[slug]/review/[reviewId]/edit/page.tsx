@@ -1,6 +1,4 @@
 import { notFound, redirect } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { EditReviewForm } from '@/components/reviews/EditReviewForm';
 
@@ -54,7 +52,6 @@ export default async function EditReviewPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main className="flex-1 bg-cream py-12">
         <div className="container-custom max-w-3xl">
@@ -77,7 +74,6 @@ export default async function EditReviewPage({ params }: PageProps) {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

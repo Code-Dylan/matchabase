@@ -1,10 +1,7 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 
 export default function CommunityGuidelinesPage() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main className="flex-1 bg-cream py-16">
         <div className="container-custom max-w-4xl">
@@ -86,7 +83,6 @@ export default function CommunityGuidelinesPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

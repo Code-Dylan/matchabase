@@ -1,8 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { EditCultivarForm } from '@/components/cultivars/EditCultivarForm';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 
@@ -90,7 +88,6 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
 
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <Navbar />
       <main className="flex-1 py-12">
         <div className="container-custom max-w-4xl">
           <h1 className="text-4xl font-bold text-matcha-dark mb-8">Edit Cultivar</h1>
@@ -99,7 +96,6 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

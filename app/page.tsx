@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, TrendingUp, Users, Sparkles } from 'lucide-react';
+import { Search, TrendingUp, Users } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { SearchBar } from '@/components/ui/SearchBar';
+import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
-// Helper to format numbers
 function formatCompactNumber(num: number): string {
   if (num < 1000) return num.toString();
   if (num < 1000000) return (num / 1000).toFixed(1) + 'k';
@@ -39,93 +39,122 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="space-y-12">
-      <section className="text-center">
-        <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold mb-4 leading-tight animate-fadeInUp">
-          The Matcha Encyclopedia
-        </h1>
-        <p className="text-xl md:text-2xl text-white/60 mb-6 max-w-3xl mx-auto animate-fadeInUp">
-          Discover, review, and compare matcha products from around the world.
-        </p>
+    <div>
+      {/* ============================================
+          HERO – Dark with pink blobs (behind content)
+          ============================================ */}
+      <section className="hero-section section-dark">
+        <PinkBlobs />
+        <div className="container-custom max-w-5xl relative z-10">
+          <h1 className="hero-title animate-fadeInUp">
+            The Matcha<br />Encyclopedia
+          </h1>
+          <p className="hero-subtitle animate-fadeInUp">
+            Discover, review, and compare matcha products from around the world.
+          </p>
 
-        <div className="max-w-2xl mx-auto mb-8 animate-fadeInUp">
-          <SearchBar />
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center mb-10 animate-fadeInUp">
-          <Link href="/matchas" className="btn-primary text-base px-6 py-3 shadow-md">
-            Browse Matchas
-          </Link>
-          <Link href="/cultivars" className="btn-secondary text-base px-6 py-3">
-            Explore Cultivars
-          </Link>
-        </div>
-
-        {!loadingStats ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
-            <div className="glass-card text-center">
-              <div className="text-3xl mb-2">🍵</div>
-              <div className="text-2xl font-bold text-white mb-1">
-                {formatCompactNumber(matchaCount)}
-              </div>
-              <div className="text-sm text-white/60">Matchas</div>
-            </div>
-            <div className="glass-card text-center">
-              <div className="text-3xl mb-2">⭐</div>
-              <div className="text-2xl font-bold text-white mb-1">
-                {formatCompactNumber(reviewCount)}
-              </div>
-              <div className="text-sm text-white/60">Reviews</div>
-            </div>
-            <div className="glass-card text-center">
-              <div className="text-3xl mb-2">🌿</div>
-              <div className="text-2xl font-bold text-white mb-1">
-                {formatCompactNumber(cultivarCount)}
-              </div>
-              <div className="text-sm text-white/60">Cultivars</div>
-            </div>
+          <div className="max-w-2xl mx-auto mb-10 animate-fadeInUp">
+            <SearchBar />
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto animate-pulse">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="glass-card h-24"></div>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp">
+            <Link href="/matchas" className="btn-primary-dark text-base px-8 py-4">
+              Browse Matchas
+            </Link>
+            <Link href="/cultivars" className="btn-secondary-ivory text-base px-8 py-4">
+              Explore Cultivars
+            </Link>
+          </div>
+
+          {!loadingStats ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-14">
+              <div className="frosted-card text-center">
+                <div className="text-3xl mb-2">🍵</div>
+                <div className="text-2xl font-bold text-ivory mb-1">
+                  {formatCompactNumber(matchaCount)}
+                </div>
+                <div className="text-sm text-ivory/50">Matchas</div>
+              </div>
+              <div className="frosted-card text-center">
+                <div className="text-3xl mb-2">⭐</div>
+                <div className="text-2xl font-bold text-ivory mb-1">
+                  {formatCompactNumber(reviewCount)}
+                </div>
+                <div className="text-sm text-ivory/50">Reviews</div>
+              </div>
+              <div className="frosted-card text-center">
+                <div className="text-3xl mb-2">🌿</div>
+                <div className="text-2xl font-bold text-ivory mb-1">
+                  {formatCompactNumber(cultivarCount)}
+                </div>
+                <div className="text-sm text-ivory/50">Cultivars</div>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-14 animate-pulse">
+              {[1, 2, 3].map(i => (
+                <div key={i} className="frosted-card h-24" />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ============================================
+          BEIGE JOURNEY – with pink blobs
+          ============================================ */}
+      <section className="section-beige py-20 px-4 relative overflow-hidden">
+        <PinkBlobs />
+        <div className="absolute inset-x-0 top-0 h-32 sakura-gradient-top pointer-events-none" />
+        <div className="container-custom max-w-5xl relative z-10">
+          <div className="text-center mb-16">
+            <span className="text-sm font-medium text-sakura tracking-widest uppercase">How It Works</span>
+            <h2 className="text-4xl md:text-5xl font-bold text-dark mt-3">
+              Your Matcha Journey
+            </h2>
+            <p className="text-dark-muted text-lg max-w-2xl mx-auto mt-4">
+              From discovery to tasting notes – everything you need to explore the world of matcha.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { icon: Search, title: 'Discover', desc: 'Browse our extensive database of matcha products from premium brands worldwide.' },
+              { icon: TrendingUp, title: 'Review', desc: 'Share your tasting notes and experiences with the community.' },
+              { icon: Users, title: 'Connect', desc: 'Join thousands of matcha enthusiasts exploring together.' },
+            ].map((item, i) => (
+              <div key={i} className="beige-card text-center">
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl sakura-icon-bg text-sakura mb-5`}>
+                  <item.icon className="h-8 w-8" />
+                </div>
+                <h3 className="text-xl font-bold text-dark mb-3">{item.title}</h3>
+                <p className="text-dark-muted text-sm leading-relaxed">{item.desc}</p>
+              </div>
             ))}
           </div>
-        )}
-      </section>
 
-      <section className="glass-card p-8 text-center">
-        <h2 className="text-3xl font-bold text-white mb-4">How Matchabase Works</h2>
-        <div className="grid md:grid-cols-3 gap-8 mt-8">
-          {[
-            { icon: Search, title: 'Discover', desc: 'Browse our extensive database of matcha products.' },
-            { icon: TrendingUp, title: 'Review', desc: 'Share your tasting notes and experiences.' },
-            { icon: Users, title: 'Connect', desc: 'Join a community of matcha enthusiasts.' },
-          ].map(f => (
-            <div key={f.title} className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 glass rounded-2xl mb-4">
-                <f.icon className="h-8 w-8 text-matcha" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">{f.title}</h3>
-              <p className="text-white/60">{f.desc}</p>
+          <div className="flex items-center justify-center gap-4 my-16">
+            <div className="h-px w-16 sakura-border opacity-40" />
+            <span className="text-sm text-dark-muted font-medium tracking-widest sakura-text opacity-60">Community Driven</span>
+            <div className="h-px w-16 sakura-border opacity-40" />
+          </div>
+
+          <div className="beige-card text-center max-w-3xl mx-auto">
+            <h3 className="text-2xl font-bold text-dark mb-4">Ready to Explore?</h3>
+            <p className="text-dark-muted mb-8 max-w-lg mx-auto">
+              Join thousands of matcha lovers discovering and reviewing their favorite products.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <Link href="/signup" className="btn-primary-light text-base px-8 py-4">
+                Join the Community
+              </Link>
+              <Link href="/matchas" className="btn-secondary-light text-base px-8 py-4">
+                Browse Matchas
+              </Link>
             </div>
-          ))}
+          </div>
         </div>
-      </section>
-
-      <section className="glass-card p-8 text-center">
-        <h2 className="text-3xl font-bold text-white mb-4">Ready to Explore?</h2>
-        <p className="text-lg text-white/60 mb-6">
-          Join thousands of matcha lovers discovering and reviewing their favorite products.
-        </p>
-        <div className="flex flex-col sm:flex-row justify-center gap-3">
-          <Link href="/signup" className="btn-primary text-base px-6 py-3">
-            Join the Community
-          </Link>
-          <Link href="/matchas" className="btn-secondary text-base px-6 py-3">
-            Browse Matchas
-          </Link>
-        </div>
+        <div className="absolute inset-x-0 bottom-0 h-32 sakura-gradient-bottom pointer-events-none" />
       </section>
     </div>
   );

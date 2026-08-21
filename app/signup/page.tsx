@@ -4,8 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, User, ArrowRight, Leaf, Check } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
 
 export default function SignupPage() {
@@ -55,7 +53,6 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
         {/* Removed DottedBackground */}
         <div className="absolute top-20 left-20 w-72 h-72 bg-matcha/10 rounded-full blur-3xl animate-pulse-soft" />
@@ -206,7 +203,6 @@ export default function SignupPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

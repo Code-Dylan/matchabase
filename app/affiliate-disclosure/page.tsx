@@ -1,10 +1,7 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 
 export default function AffiliateDisclosurePage() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main className="flex-1 bg-cream py-16">
         <div className="container-custom max-w-4xl">
@@ -106,7 +103,6 @@ export default function AffiliateDisclosurePage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

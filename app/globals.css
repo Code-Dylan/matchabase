@@ -3,34 +3,38 @@
 @tailwind utilities;
 
 /* ============================================
-   DESIGN TOKENS – based on your glass template
+   DESIGN TOKENS – Beige + Cherry Blossom Pink
    ============================================ */
 
 :root {
-  /* Background */
-  --glass-bg-start: rgba(52, 75, 53, 0.68);
-  --glass-bg-end: rgba(14, 27, 17, 0.70);
-  --glass-border: rgba(210, 230, 200, 0.15);
-  --glass-border-hover: rgba(165, 210, 135, 0.32);
+  /* Dark Matcha – deep forest green (for dark sections) */
+  --matcha-deep: #1a2a1a;
+  --matcha-forest: #1f2e1f;
+  --matcha-sage: #4a6b4a;
 
-  /* Glow */
-  --glass-glow-color: rgba(130, 195, 100, 0.12);
-  --glass-glow-hover: rgba(100, 170, 75, 0.08);
+  /* Beige / Cream base */
+  --beige: #f5efe6;
+  --beige-warm: #ede4d8;
+  --beige-pale: #faf6f0;
+  --beige-light: #fdfaf5;
 
-  /* Text */
-  --glass-text-primary: #eee;
-  --glass-text-secondary: rgba(235, 240, 230, 0.57);
-  --glass-text-muted: rgba(235, 240, 230, 0.42);
+  /* Cherry Blossom Pink – subtle */
+  --sakura: #e8c8c8;
+  --sakura-soft: rgba(232, 200, 200, 0.15);
+  --sakura-glow: rgba(232, 200, 200, 0.08);
 
-  /* Inputs */
-  --glass-input-bg: rgba(5, 18, 10, 0.35);
-  --glass-input-border: rgba(220, 235, 215, 0.14);
-  --glass-input-border-hover: rgba(145, 200, 115, 0.4);
-
-  /* Accents */
+  /* Accent Greens */
   --matcha-green: #7FB069;
   --matcha-dark: #5a8049;
-  --matcha-glow: rgba(100, 170, 75, 0.08);
+
+  /* Text */
+  --text-ivory: #f5efe6;
+  --text-ivory-muted: rgba(245, 239, 230, 0.6);
+  --text-dark: #2a2420;
+  --text-dark-muted: rgba(42, 36, 32, 0.6);
+
+  /* Font */
+  --font-heading: 'Cormorant Garamond', serif;
 }
 
 /* ============================================
@@ -39,12 +43,11 @@
 
 @layer base {
   body {
-    @apply text-gray-800;
     font-feature-settings: 'kern' 1, 'liga' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: #101910;
-    color: var(--glass-text-primary);
+    background: var(--matcha-deep);
+    color: var(--text-ivory);
     min-height: 100vh;
   }
 
@@ -52,277 +55,338 @@
     font-family: var(--font-heading), serif !important;
     font-weight: 600;
     letter-spacing: 0.02em;
-    color: var(--glass-text-primary);
   }
 
   h1 { @apply text-4xl md:text-5xl; }
   h2 { @apply text-3xl md:text-4xl; }
   h3 { @apply text-2xl md:text-3xl; }
-
-  p {
-    color: var(--glass-text-secondary);
-  }
-
-  a {
-    color: var(--matcha-green);
-    transition: color 0.3s ease;
-  }
-  a:hover {
-    color: var(--matcha-dark);
-  }
 }
 
 /* ============================================
-   GLASS COMPONENT – from your template
+   SECTIONS – Dark & Beige
    ============================================ */
 
-@layer components {
-  .glass {
-    position: relative;
-    overflow: hidden;
-    border-radius: 25px;
-    background: linear-gradient(
-      140deg,
-      var(--glass-bg-start),
-      var(--glass-bg-end)
-    );
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(22px) saturate(120%);
-    -webkit-backdrop-filter: blur(22px) saturate(120%);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 30px 90px rgba(0, 0, 0, 0.3);
-    transition:
-      border-color 1s ease,
-      box-shadow 1.2s ease;
-  }
-
-  .glass:hover {
-    border-color: var(--glass-border-hover);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 35px 100px rgba(0, 0, 0, 0.38),
-      0 0 70px var(--matcha-glow);
-  }
-
-  /* Glass glow effect */
-  .glass-glow {
-    position: absolute;
-    width: 280px;
-    height: 280px;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      var(--glass-glow-color),
-      transparent 70%
-    );
-    left: 45%;
-    top: 45%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    transition:
-      left 1.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-      top 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .glass:hover .glass-glow {
-    left: 72%;
-    top: 27%;
-  }
-
-  /* Glass botanical engraving */
-  .glass-engraving {
-    position: absolute;
-    inset: -20%;
-    opacity: 0.075;
-    pointer-events: none;
-    transition: opacity 1.2s ease;
-  }
-
-  .glass:hover .glass-engraving {
-    opacity: 0.17;
-  }
-
-  .glass-engraving svg {
-    width: 100%;
-    height: 100%;
-    animation: slowBotanical 30s ease-in-out infinite alternate;
-  }
-
-  @keyframes slowBotanical {
-    0% {
-      transform: translate(-1%, 1%) rotate(-1deg) scale(1);
-    }
-    100% {
-      transform: translate(1%, -1%) rotate(1deg) scale(1.025);
-    }
-  }
-
-  /* Glass content wrapper */
-  .glass-content {
-    position: relative;
-    z-index: 3;
-    padding: 60px;
-  }
-
-  /* Glass input / search */
-  .glass-input {
-    display: flex;
-    align-items: center;
-    height: 55px;
-    padding: 0 9px 0 18px;
-    border: 1px solid var(--glass-input-border);
-    border-radius: 15px;
-    background: var(--glass-input-bg);
-    transition:
-      border-color 0.7s ease,
-      box-shadow 0.8s ease,
-      background 0.7s ease;
-  }
-
-  .glass-input:focus-within,
-  .glass:hover .glass-input {
-    border-color: var(--glass-input-border-hover);
-    background: rgba(7, 23, 12, 0.48);
-    box-shadow: 0 0 40px var(--matcha-glow);
-  }
-
-  .glass-input input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--glass-text-primary);
-    font-size: 13px;
-    padding: 0;
-  }
-
-  .glass-input input::placeholder {
-    color: var(--glass-text-muted);
-  }
-
-  .glass-input button {
-    margin-left: auto;
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: rgba(102, 153, 81, 0.8);
-    font-size: 18px;
-    border: none;
-    color: white;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-
-  .glass-input button:hover {
-    background: rgba(102, 153, 81, 1);
-  }
-
-  /* Glass card – lighter variant for content */
-  .glass-card {
-    @apply glass;
-    padding: 24px;
-    border-radius: 16px;
-  }
-
-  .glass-card .glass-glow {
-    width: 180px;
-    height: 180px;
-  }
-
-  /* Glass modal overlay */
-  .glass-modal {
-    background: rgba(16, 25, 16, 0.85);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
+.section-dark {
+  background: transparent;
+  color: var(--text-ivory);
 }
+
+.section-beige {
+  background: var(--beige);
+  color: var(--text-dark);
+}
+
+.section-beige h1,
+.section-beige h2,
+.section-beige h3 {
+  color: var(--text-dark);
+}
+
+.section-beige p {
+  color: var(--text-dark-muted);
+}
+
+/* ============================================
+   HERO SECTION – Fixed with z-index
+   ============================================ */
+
+.hero-section {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 20px 60px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-title {
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 600;
+  color: var(--text-ivory);
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 60px rgba(232, 200, 200, 0.08), 0 0 120px rgba(232, 200, 200, 0.04);
+}
+
+.hero-subtitle {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  color: var(--text-ivory-muted);
+  max-width: 640px;
+  margin: 0 auto 32px;
+}
+
+/* ============================================
+   FROSTED GLASS (on dark)
+   ============================================ */
+
+.frosted {
+  background: rgba(253, 248, 240, 0.06);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+}
+
+.frosted-search {
+  background: rgba(253, 248, 240, 0.08);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+.frosted-search:focus-within {
+  border-color: rgba(232, 200, 200, 0.25);
+  box-shadow: 0 0 40px rgba(232, 200, 200, 0.05);
+}
+
+.frosted-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-ivory);
+  font-size: 15px;
+  padding: 18px 0 18px 20px;
+  width: 100%;
+}
+
+.frosted-search input::placeholder {
+  color: var(--text-ivory-muted);
+}
+
+.frosted-search button {
+  background: var(--matcha-dark);
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  margin-right: 6px;
+}
+
+.frosted-search button:hover {
+  background: var(--matcha-sage);
+}
+
+/* Frosted card on dark */
+.frosted-card {
+  background: rgba(253, 248, 240, 0.05);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color 0.5s ease, transform 0.3s ease;
+}
+
+.frosted-card:hover {
+  border-color: rgba(232, 200, 200, 0.12);
+  transform: translateY(-4px);
+}
+
+/* ============================================
+   BEIGE CARDS (light section)
+   ============================================ */
+
+.beige-card {
+  background: var(--beige-pale);
+  border: 1px solid rgba(42, 36, 32, 0.04);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 4px 24px rgba(42, 36, 32, 0.04);
+  transition: box-shadow 0.4s ease, transform 0.3s ease;
+}
+
+.beige-card:hover {
+  box-shadow: 0 8px 40px rgba(232, 200, 200, 0.06);
+  transform: translateY(-2px);
+}
+
+.beige-card h3 {
+  color: var(--text-dark);
+}
+
+.beige-card p {
+  color: var(--text-dark-muted);
+}
+
+/* ============================================
+   PINK ATMOSPHERIC BLOBS – FIXED
+   ============================================ */
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(65px);
+  z-index: 0;
+}
+
+.blob.one {
+  width: 520px;
+  height: 440px;
+  left: -170px;
+  top: -130px;
+  background: rgba(214, 157, 157, 0.45);
+  animation: blobOne 29s ease-in-out infinite;
+}
+
+.blob.two {
+  width: 580px;
+  height: 480px;
+  right: -190px;
+  top: 10%;
+  background: rgba(225, 176, 163, 0.35);
+  animation: blobTwo 34s ease-in-out infinite;
+}
+
+.blob.three {
+  width: 460px;
+  height: 400px;
+  left: 37%;
+  bottom: -230px;
+  background: rgba(203, 150, 157, 0.30);
+  animation: blobThree 31s ease-in-out infinite;
+}
+
+@keyframes blobOne {
+  0% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(35px,-18px) scale(1.07); }
+  50% { transform: translate(15px,30px) scale(.95); }
+  75% { transform: translate(-28px,10px) scale(1.04); }
+  100% { transform: translate(0,0) scale(1); }
+}
+
+@keyframes blobTwo {
+  0% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(-30px,20px) scale(.94); }
+  50% { transform: translate(-10px,-28px) scale(1.06); }
+  75% { transform: translate(30px,-5px) scale(.98); }
+  100% { transform: translate(0,0) scale(1); }
+}
+
+@keyframes blobThree {
+  0% { transform: translate(0,0) scale(1); }
+  30% { transform: translate(-25px,-25px) scale(1.08); }
+  60% { transform: translate(30px,-5px) scale(.94); }
+  100% { transform: translate(0,0) scale(1); }
+}
+
+/* ============================================
+   SAKURA ACCENTS – Color only
+   ============================================ */
+
+.sakura-bg { background: var(--sakura-soft); }
+.sakura-border { border-color: var(--sakura); }
+.sakura-text { color: var(--sakura); }
+.sakura-gradient-top { background: linear-gradient(to bottom, var(--sakura-soft), transparent 40%); }
+.sakura-gradient-bottom { background: linear-gradient(to top, var(--sakura-soft), transparent 40%); }
+.sakura-icon-bg { background: rgba(232, 200, 200, 0.10); color: var(--sakura); }
 
 /* ============================================
    BUTTONS
    ============================================ */
 
-@layer components {
-  .btn-primary {
-    @apply px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
-    background: var(--matcha-dark);
-    color: white;
-    border: none;
-  }
-  .btn-primary:hover {
-    background: #4a6f3a;
-  }
+.btn-primary-dark {
+  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
+  background: var(--matcha-dark);
+  color: white;
+  border: none;
+}
 
-  .btn-secondary {
-    @apply px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--glass-text-primary);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.15);
-  }
+.btn-primary-dark:hover {
+  background: #4a6f3a;
+}
+
+.btn-secondary-ivory {
+  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
+  background: rgba(245, 239, 230, 0.08);
+  color: var(--text-ivory);
+  border: 1px solid rgba(245, 239, 230, 0.12);
+}
+
+.btn-secondary-ivory:hover {
+  background: rgba(245, 239, 230, 0.15);
+}
+
+.btn-primary-light {
+  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
+  background: var(--matcha-dark);
+  color: white;
+  border: none;
+}
+
+.btn-primary-light:hover {
+  background: #4a6f3a;
+}
+
+.btn-secondary-light {
+  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
+  background: rgba(42, 36, 32, 0.04);
+  color: var(--text-dark);
+  border: 1px solid rgba(42, 36, 32, 0.08);
+}
+
+.btn-secondary-light:hover {
+  background: rgba(42, 36, 32, 0.08);
+}
+
+/* ============================================
+   NAVBAR & FOOTER
+   ============================================ */
+
+.navbar-beige {
+  background: rgba(245, 239, 230, 0.92);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid rgba(232, 200, 200, 0.15);
+  box-shadow: 0 2px 20px rgba(232, 200, 200, 0.04);
+}
+
+.footer-dark {
+  background: var(--matcha-forest);
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 /* ============================================
    UTILITIES
    ============================================ */
 
-@layer utilities {
-  .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
-  }
+.container-custom {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
 
-  .text-matcha {
-    color: var(--matcha-green);
-  }
-  .text-matcha-dark {
-    color: var(--matcha-dark);
-  }
-  .bg-matcha {
-    background: var(--matcha-green);
-  }
-  .bg-matcha-dark {
-    background: var(--matcha-dark);
-  }
-  .bg-matcha-light {
-    background: rgba(127, 176, 105, 0.15);
-  }
+.text-beige { color: var(--beige); }
+.text-sakura { color: var(--sakura); }
 
-  .animate-fadeInUp {
-    animation: fadeInUp 0.8s ease-out;
-  }
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
 
-  .animate-pulse-soft {
-    animation: pulse-soft 2s ease-in-out infinite;
-  }
-  @keyframes pulse-soft {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--matcha-deep); }
+::-webkit-scrollbar-thumb { background: var(--matcha-sage); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--matcha-dark); }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-track { background: #101910; }
-  ::-webkit-scrollbar-thumb { background: var(--matcha-dark); border-radius: 6px; border: 3px solid #101910; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--matcha-green); }
-
-  /* Reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.01ms !important; }
-  }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; }
 }

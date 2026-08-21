@@ -2,8 +2,6 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { verifyAdminPassword } from './actions';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
@@ -47,7 +45,6 @@ export default function AdminLoginContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8">
           <h1 className="text-3xl font-bold text-matcha-dark text-center mb-6">Admin Access</h1>
@@ -90,7 +87,6 @@ export default function AdminLoginContent() {
           </form>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

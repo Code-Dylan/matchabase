@@ -1,12 +1,9 @@
 import { Suspense } from 'react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import BrowseContent from './BrowseContent';
 
 export default function BrowseMatchasPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
         {/* Removed DottedBackground */}
         <Suspense fallback={
@@ -20,7 +17,6 @@ export default function BrowseMatchasPage() {
           <BrowseContent />
         </Suspense>
       </main>
-      <Footer />
     </div>
   );
 }

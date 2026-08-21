@@ -3,10 +3,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Search, Plus } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars, type Cultivar } from '@/lib/constants/cultivars-data';
+import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
 const STATIC_CULTIVARS = getAllCultivars();
 
@@ -79,7 +78,6 @@ export default function CultivarsPage() {
 
       const merged: CombinedCultivar[] = [];
 
-      // Add DB cultivars
       for (const c of dbData) {
         merged.push({
           id: c.id,
@@ -100,7 +98,6 @@ export default function CultivarsPage() {
         });
       }
 
-      // Add static cultivars not already in DB
       for (const c of STATIC_CULTIVARS) {
         if (!dbIdSet.has(c.id)) {
           merged.push({
@@ -120,9 +117,7 @@ export default function CultivarsPage() {
         }
       }
 
-      // Sort alphabetically by name
       merged.sort((a, b) => a.name.localeCompare(b.name));
-
       setCultivars(merged);
       setLoading(false);
     }
@@ -155,10 +150,12 @@ export default function CultivarsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1">
+        {/* ============================================
+            HERO SECTION – with pink blobs
+            ============================================ */}
         <section className="relative py-20 px-4 overflow-hidden">
-          {/* Removed DottedBackground */}
+          <PinkBlobs />
           <div className="absolute inset-0 opacity-[0.03]" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
           }} />
@@ -222,6 +219,9 @@ export default function CultivarsPage() {
           </div>
         </section>
 
+        {/* ============================================
+            CULTIVARS GRID
+            ============================================ */}
         <section className="py-12 px-4">
           <div className="container-custom max-w-7xl">
             {loading ? (
@@ -332,7 +332,6 @@ export default function CultivarsPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { MatchaFilters } from '@/components/matchas/MatchaFilters';
 import { createClient } from '@/lib/supabase/client';
+import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
 export default function BrowseContent() {
   const router = useRouter();
@@ -38,7 +39,6 @@ export default function BrowseContent() {
         .select('*', { count: 'exact' })
         .eq('status', 'approved');
 
-      // ✅ Search only brand, product, and origin country (safe for Supabase)
       if (currentFilters.search) {
         const searchTerm = currentFilters.search.trim();
         query = query.or(
@@ -111,25 +111,38 @@ export default function BrowseContent() {
         <p className="text-xl text-gray-600">Discover and compare matcha products from premium brands worldwide</p>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        {/* ============================================
+            FILTERS – with pink blobs behind
+            ============================================ */}
         <div className="lg:col-span-1">
-          <div className="sticky top-4">
-            <MatchaFilters currentFilters={currentFilters} onFilterChange={handleFilterChange} />
+          <div className="sticky top-4 relative overflow-hidden rounded-2xl">
+            <PinkBlobs />
+            <div className="relative z-10">
+              <MatchaFilters currentFilters={currentFilters} onFilterChange={handleFilterChange} />
+            </div>
           </div>
         </div>
+
         <div className="lg:col-span-3">
+          {/* ============================================
+              RESULTS COUNT – with pink blobs behind
+              ============================================ */}
           {!loading && (
-            <div className="mb-6 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="text-gray-700">
-                  Showing <span className="font-bold text-matcha-dark">{matchas.length}</span> of{' '}
-                  <span className="font-bold text-matcha-dark">{totalCount}</span> matchas
-                  {hasFilters && <span className="ml-2 text-matcha font-semibold">(filtered)</span>}
+            <div className="mb-6 relative overflow-hidden rounded-xl">
+              <PinkBlobs />
+              <div className="relative z-10 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <div className="text-gray-700">
+                    Showing <span className="font-bold text-matcha-dark">{matchas.length}</span> of{' '}
+                    <span className="font-bold text-matcha-dark">{totalCount}</span> matchas
+                    {hasFilters && <span className="ml-2 text-matcha font-semibold">(filtered)</span>}
+                  </div>
+                  {hasFilters && (
+                    <button onClick={() => router.push('/matchas')} className="text-sm text-matcha hover:text-matcha-dark font-semibold">
+                      Clear All Filters
+                    </button>
+                  )}
                 </div>
-                {hasFilters && (
-                  <button onClick={() => router.push('/matchas')} className="text-sm text-matcha hover:text-matcha-dark font-semibold">
-                    Clear All Filters
-                  </button>
-                )}
               </div>
             </div>
           )}

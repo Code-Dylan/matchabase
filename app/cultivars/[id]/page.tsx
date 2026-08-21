@@ -1,8 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Leaf, Sparkles, Award, Edit } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
@@ -166,7 +164,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
   return (
     <div className="min-h-screen flex flex-col bg-transparent relative">
       {/* Removed DottedBackground */}
-      <Navbar />
       <main className="flex-1 py-8 relative z-10">
         <div className="container-custom max-w-6xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -303,7 +300,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

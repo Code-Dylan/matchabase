@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
+import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
 interface PageProps {
   params: {
@@ -18,7 +19,6 @@ export default async function UserProfilePage({ params }: PageProps) {
 
   const { data: { user: currentUser } } = await supabase.auth.getUser();
 
-  // Fetch user profile – cast to any
   const { data: profileRaw, error } = await supabase
     .from('user_profiles')
     .select('*')
@@ -31,7 +31,6 @@ export default async function UserProfilePage({ params }: PageProps) {
 
   const profile = profileRaw as any;
 
-  // Fetch user's reviews
   const { data: reviewsData } = await supabase
     .from('reviews')
     .select('*')
@@ -54,7 +53,6 @@ export default async function UserProfilePage({ params }: PageProps) {
     user_profiles: profile
   }));
 
-  // Fetch user's collection
   const collectionIds: string[] = profile.collection || [];
   let collectionMatchas: any[] = [];
   if (collectionIds.length > 0) {
@@ -87,48 +85,52 @@ export default async function UserProfilePage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col bg-transparent">
       <Navbar />
       <main className="flex-1 py-12 relative overflow-hidden">
-        {/* Removed DottedBackground */}
         <div className="container-custom max-w-5xl relative z-10">
-          {/* Profile Header */}
-          <div className="content-box bg-gradient-to-br from-white via-white to-matcha-light/10 rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-matcha/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            <div className="relative z-10">
-              <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-                <div className="flex-shrink-0">
-                  <div className="w-32 h-32 bg-gradient-to-br from-matcha to-green-600 rounded-3xl flex items-center justify-center text-white text-5xl font-bold shadow-lg shadow-matcha/30">
-                    {profile.username.charAt(0).toUpperCase()}
-                  </div>
-                </div>
-                <div className="flex-1 text-center md:text-left">
-                  <h1 className="text-4xl md:text-5xl font-bold text-matcha-dark mb-3">
-                    {profile.username}
-                  </h1>
-                  {profile.bio && <p className="text-xl text-gray-600 mb-6 max-w-2xl">{profile.bio}</p>}
-                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-gray-600">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-5 w-5 text-matcha" />
-                      <span>Joined {joinDate}</span>
+          {/* ============================================
+              PROFILE HEADER – with pink blobs behind
+              ============================================ */}
+          <div className="relative mb-8">
+            <PinkBlobs />
+            <div className="relative z-10 content-box bg-gradient-to-br from-white via-white to-matcha-light/10 rounded-3xl shadow-xl p-8 md:p-12 border border-gray-100 overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-matcha/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+              <div className="relative z-10">
+                <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
+                  <div className="flex-shrink-0">
+                    <div className="w-32 h-32 bg-gradient-to-br from-matcha to-green-600 rounded-3xl flex items-center justify-center text-white text-5xl font-bold shadow-lg shadow-matcha/30">
+                      {profile.username.charAt(0).toUpperCase()}
                     </div>
-                    {profile.location && (
+                  </div>
+                  <div className="flex-1 text-center md:text-left">
+                    <h1 className="text-4xl md:text-5xl font-bold text-matcha-dark mb-3">
+                      {profile.username}
+                    </h1>
+                    {profile.bio && <p className="text-xl text-gray-600 mb-6 max-w-2xl">{profile.bio}</p>}
+                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-gray-600">
                       <div className="flex items-center gap-2">
-                        <span>📍</span>
-                        <span>{profile.location}</span>
+                        <Calendar className="h-5 w-5 text-matcha" />
+                        <span>Joined {joinDate}</span>
+                      </div>
+                      {profile.location && (
+                        <div className="flex items-center gap-2">
+                          <span>📍</span>
+                          <span>{profile.location}</span>
+                        </div>
+                      )}
+                    </div>
+                    {isOwnProfile && (
+                      <div className="mt-6">
+                        <Link href="/settings" className="btn-secondary inline-flex items-center gap-2">
+                          Edit Profile
+                        </Link>
                       </div>
                     )}
                   </div>
-                  {isOwnProfile && (
-                    <div className="mt-6">
-                      <Link href="/settings" className="btn-secondary inline-flex items-center gap-2">
-                        Edit Profile
-                      </Link>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Stats Cards */}
+          {/* Stats Cards – no blobs, keep clean */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
             {[
               { icon: MessageSquare, label: 'Reviews', value: totalReviews, color: 'bg-blue-100 text-blue-600' },
@@ -145,7 +147,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             ))}
           </div>
 
-          {/* Reviews Section */}
+          {/* Reviews Section – no blobs */}
           <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100 mb-8">
             <div className="flex items-center justify-between mb-8">
               <div>
@@ -189,7 +191,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             )}
           </div>
 
-          {/* Collection Section */}
+          {/* Collection Section – no blobs */}
           <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Collection</h2>
             {collectionMatchas.length > 0 ? (

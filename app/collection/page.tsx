@@ -1,7 +1,5 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
 
@@ -51,7 +49,6 @@ export default async function CollectionPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1 py-12">
         <div className="container-custom max-w-7xl">
           <h1 className="text-5xl font-bold text-matcha-dark mb-8">My Collection</h1>
@@ -86,7 +83,6 @@ export default async function CollectionPage() {
           )}
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

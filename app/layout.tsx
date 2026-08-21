@@ -28,15 +28,8 @@ export default function RootLayout({
         <MatchaParticleBackground />
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
-          <main className="flex-1 py-12 px-4 relative">
-            <div className="container-custom max-w-7xl relative z-10">
-              {/* Glass wrapper around page content */}
-              <div className="glass">
-                <div className="glass-content">
-                  {children}
-                </div>
-              </div>
-            </div>
+          <main className="flex-1">
+            {children}
           </main>
           <Footer />
         </div>

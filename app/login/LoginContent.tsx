@@ -4,8 +4,6 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail, Lock, ArrowRight, Leaf } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { loginAction } from './actions';
 
 export default function LoginContent() {
@@ -42,7 +40,6 @@ export default function LoginContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-cream via-white to-matcha-light/20">
-      <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4 relative overflow-hidden">
         {/* Removed DottedBackground */}
         <div className="absolute top-20 right-20 w-72 h-72 bg-matcha/10 rounded-full blur-3xl animate-pulse-soft" />
@@ -139,7 +136,6 @@ export default function LoginContent() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

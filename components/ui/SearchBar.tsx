@@ -10,7 +10,7 @@ interface Suggestion {
   id: string;
   label: string;
   type: 'matcha' | 'cultivar' | 'origin';
-  slug?: string; // for matcha redirect
+  slug?: string;
 }
 
 export function SearchBar() {
@@ -21,7 +21,6 @@ export function SearchBar() {
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Close suggestions on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
@@ -32,7 +31,6 @@ export function SearchBar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch suggestions with debounce
   useEffect(() => {
     const timer = setTimeout(() => {
       if (query.trim().length > 0) {
@@ -42,7 +40,6 @@ export function SearchBar() {
         setIsOpen(false);
       }
     }, 300);
-
     return () => clearTimeout(timer);
   }, [query]);
 
@@ -52,7 +49,6 @@ export function SearchBar() {
       const supabase = createClient();
       const results: Suggestion[] = [];
 
-      // 1. Matchas (brand and product) – include slug
       const { data: matchas } = await (supabase
         .from('matchas')
         .select('id, slug, brand_name, product_name')
@@ -71,7 +67,6 @@ export function SearchBar() {
         });
       }
 
-      // 2. Cultivars (from cultivars table)
       const { data: cultivars } = await (supabase
         .from('cultivars')
         .select('id, name')
@@ -88,7 +83,6 @@ export function SearchBar() {
         });
       }
 
-      // 3. Origins (static list)
       const matchedOrigins = ALL_COUNTRIES
         .filter(c => c.label.toLowerCase().includes(searchTerm.toLowerCase()))
         .slice(0, 3)
@@ -99,8 +93,6 @@ export function SearchBar() {
         }));
 
       results.push(...matchedOrigins);
-
-      // Limit total suggestions
       setSuggestions(results.slice(0, 10));
       setIsOpen(results.length > 0);
     } catch (err) {
@@ -113,8 +105,6 @@ export function SearchBar() {
   function handleSelect(suggestion: Suggestion) {
     setQuery(suggestion.label);
     setIsOpen(false);
-
-    // Redirect based on type
     if (suggestion.type === 'matcha' && suggestion.slug) {
       router.push(`/matchas/${suggestion.slug}`);
     } else if (suggestion.type === 'cultivar') {
@@ -122,7 +112,6 @@ export function SearchBar() {
     } else if (suggestion.type === 'origin') {
       router.push(`/matchas?origin=${suggestion.id}`);
     } else {
-      // Fallback: search
       router.push(`/matchas?search=${encodeURIComponent(suggestion.label)}`);
     }
   }
@@ -142,52 +131,47 @@ export function SearchBar() {
   }
 
   return (
-    <div ref={wrapperRef} className="relative w-full max-w-2xl mx-auto">
-      <form onSubmit={handleSubmit} className="relative group">
+    <div ref={wrapperRef} className="relative w-full">
+      <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full">
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.trim().length > 0 && suggestions.length > 0 && setIsOpen(true)}
-          placeholder="Search for matcha by brand, cultivar, or origin..."
-          className="w-full px-6 py-5 pr-16 text-lg border-2 border-gray-200 rounded-2xl 
-                   focus:outline-none focus:ring-2 focus:ring-matcha focus:border-transparent 
-                   shadow-lg shadow-matcha/5 transition-all duration-300
-                   bg-white/90 backdrop-blur-sm"
+          placeholder="Search matcha by brand, cultivar, or origin..."
+          className="w-full"
         />
         {query && (
           <button
             type="button"
             onClick={clearQuery}
-            className="absolute right-14 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="text-washi/40 hover:text-washi/70 transition-colors p-2"
           >
             <X className="h-5 w-5" />
           </button>
         )}
-        <button
-          type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 bg-matcha hover:bg-matcha-dark text-white p-3 rounded-xl transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center"
-        >
-          <Search className="h-6 w-6" />
+        <button type="submit" className="flex items-center gap-2 px-6 py-3 bg-matcha-dark hover:bg-matcha-sage text-white rounded-xl font-medium transition-colors">
+          <Search className="h-5 w-5" />
+          <span className="hidden sm:inline">Search</span>
         </button>
       </form>
 
       {isOpen && suggestions.length > 0 && (
-        <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden z-50">
+        <div className="absolute left-0 right-0 mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
           <ul className="py-2 max-h-80 overflow-y-auto">
             {suggestions.map((suggestion) => (
               <li
                 key={`${suggestion.type}-${suggestion.id}`}
                 onClick={() => handleSelect(suggestion)}
-                className="px-6 py-3 hover:bg-matcha-light/50 cursor-pointer transition-colors flex items-center gap-3"
+                className="px-5 py-3 hover:bg-washi/5 cursor-pointer transition-colors flex items-center gap-3"
               >
-                <span className="text-sm font-medium text-gray-600">
+                <span className="text-sm text-washi/40">
                   {suggestion.type === 'matcha' && '🍵 '}
                   {suggestion.type === 'cultivar' && '🌿 '}
                   {suggestion.type === 'origin' && '📍 '}
                 </span>
-                <span className="text-gray-800">{suggestion.label}</span>
-                <span className="ml-auto text-xs text-gray-400 capitalize">
+                <span className="text-washi/80">{suggestion.label}</span>
+                <span className="ml-auto text-xs text-washi/30 capitalize">
                   {suggestion.type}
                 </span>
               </li>

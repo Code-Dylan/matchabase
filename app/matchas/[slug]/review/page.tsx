@@ -1,6 +1,4 @@
 import { notFound } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { ReviewForm } from '@/components/reviews/ReviewForm';
 import { Star, AlertCircle, Pen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
@@ -49,7 +47,6 @@ export default async function WriteReviewPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
         {/* Removed DottedBackground */}
@@ -176,7 +173,6 @@ export default async function WriteReviewPage({ params }: PageProps) {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

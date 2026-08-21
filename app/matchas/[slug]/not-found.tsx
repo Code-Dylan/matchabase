@@ -1,11 +1,8 @@
 import Link from 'next/link';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 
 export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
       
       <main className="flex-1 bg-cream flex items-center justify-center py-16">
         <div className="text-center px-4">
@@ -28,7 +25,6 @@ export default function NotFound() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

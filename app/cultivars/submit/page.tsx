@@ -4,6 +4,7 @@ import { SubmitCultivarForm } from '@/components/cultivars/SubmitCultivarForm';
 import { Leaf, Plus, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
 export default async function SubmitCultivarPage() {
   const supabase = await createClient();
@@ -21,7 +22,6 @@ export default async function SubmitCultivarPage() {
       <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
-        {/* Removed DottedBackground */}
         <div className="container-custom max-w-4xl relative z-10">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
@@ -50,16 +50,22 @@ export default async function SubmitCultivarPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
-            <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200">
-              <div className="flex items-center gap-3">
-                <Leaf className="h-6 w-6 text-matcha-dark" />
-                <h2 className="text-2xl font-bold text-matcha-dark">Cultivar Information</h2>
+          {/* ============================================
+              FORM – with pink blobs behind
+              ============================================ */}
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden relative">
+            <PinkBlobs />
+            <div className="relative z-10">
+              <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200">
+                <div className="flex items-center gap-3">
+                  <Leaf className="h-6 w-6 text-matcha-dark" />
+                  <h2 className="text-2xl font-bold text-matcha-dark">Cultivar Information</h2>
+                </div>
+                <p className="text-gray-600 mt-2">Fill in the details about the tea cultivar you'd like to submit.</p>
               </div>
-              <p className="text-gray-600 mt-2">Fill in the details about the tea cultivar you'd like to submit.</p>
-            </div>
-            <div className="p-8 md:p-12">
-              <SubmitCultivarForm userId={user.id} />
+              <div className="p-8 md:p-12">
+                <SubmitCultivarForm userId={user.id} />
+              </div>
             </div>
           </div>
 

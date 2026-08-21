@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { ProfileSettings } from '@/components/settings/ProfileSettings';
 import { AccountSettings } from '@/components/settings/AccountSettings';
 import { SecuritySettings } from '@/components/settings/SecuritySettings';
@@ -27,7 +25,6 @@ export default async function SettingsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
         {/* Removed DottedBackground */}
@@ -133,7 +130,6 @@ export default async function SettingsPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

@@ -1,8 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Star, ExternalLink, ShoppingCart, MapPin, Edit } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { createClient } from '@/lib/supabase/server';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { FlavorProfileDisplay } from '@/components/matchas/FlavorProfileDisplay';
@@ -112,7 +110,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1 py-8 relative overflow-hidden">
         {/* Removed DottedBackground */}
         <div className="container-custom max-w-6xl relative z-10">
@@ -244,7 +241,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

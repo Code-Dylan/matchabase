@@ -1,11 +1,8 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { ResetPasswordForm } from '@/components/auth/ResetPasswordForm';
 
 export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main className="flex-1 bg-cream flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
@@ -25,7 +22,6 @@ export default function ResetPasswordPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

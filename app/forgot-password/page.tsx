@@ -1,11 +1,8 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 
 export default function ForgotPasswordPage() {
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar />
 
       <main className="flex-1 bg-cream flex items-center justify-center py-12 px-4">
         <div className="w-full max-w-md">
@@ -34,7 +31,6 @@ export default function ForgotPasswordPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

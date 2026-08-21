@@ -75,64 +75,95 @@ export function Navbar() {
   }
 
   return (
-    <nav className="glass rounded-none border-x-0 border-t-0 z-50">
+    <nav className="navbar-beige z-50 sticky top-0">
       <div className="container-custom">
-        <div className="flex items-center justify-between h-24 py-2">
-          <Link href="/" className="flex items-center gap-4 group">
-            <div className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
+        <div className="flex items-center justify-between h-20">
+          <Link href="/" className="flex items-center gap-3 group logo-glow">
+            <div className="flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
               <Image
                 src="/logo.png"
                 alt="Matchabase Logo"
-                width={80}
-                height={80}
+                width={50}
+                height={50}
                 className="object-contain"
                 style={{ width: 'auto', height: 'auto' }}
                 priority
               />
             </div>
-            <span className="text-2xl font-bold text-white group-hover:text-matcha transition-colors">
+            <span className="text-xl font-bold text-dark group-hover:text-sakura transition-colors duration-500">
               Matchabase
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/matchas" className={`font-medium transition-colors ${isActive('/matchas') ? 'text-matcha' : 'text-white/80 hover:text-white'}`}>
+          <div className="hidden md:flex items-center gap-6">
+            <Link 
+              href="/matchas" 
+              className={`font-medium transition-colors ${isActive('/matchas') ? 'text-sakura' : 'text-dark/60 hover:text-dark'}`}
+            >
               Browse
             </Link>
-            <Link href="/cultivars" className={`font-medium transition-colors ${isActive('/cultivars') ? 'text-matcha' : 'text-white/80 hover:text-white'}`}>
+            <Link 
+              href="/cultivars" 
+              className={`font-medium transition-colors ${isActive('/cultivars') ? 'text-sakura' : 'text-dark/60 hover:text-dark'}`}
+            >
               Cultivars
             </Link>
-            <Link href="/matchas/add" className={`font-medium transition-colors ${isActive('/matchas/add') ? 'text-matcha' : 'text-white/80 hover:text-white'}`}>
+            <Link 
+              href="/matchas/add" 
+              className={`font-medium transition-colors ${isActive('/matchas/add') ? 'text-sakura' : 'text-dark/60 hover:text-dark'}`}
+            >
               Add Matcha
             </Link>
 
             {user ? (
               <div className="relative">
-                <button onClick={() => setShowDropdown(!showDropdown)} className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">
-                  <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
+                <button 
+                  onClick={() => setShowDropdown(!showDropdown)} 
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-sakura-soft transition-colors"
+                >
+                  <div className="w-8 h-8 bg-sakura text-dark rounded-full flex items-center justify-center font-semibold text-sm">
                     {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
                   </div>
-                  <span className="font-medium text-white/90">{displayName || 'User'}</span>
+                  <span className="font-medium text-dark/80">{displayName || 'User'}</span>
                 </button>
                 {showDropdown && (
-                  <div className="glass absolute right-0 mt-2 w-48 py-2" style={{ borderRadius: '12px', padding: '8px 0' }}>
+                  <div className="absolute right-0 mt-2 w-48 bg-beige-pale/95 backdrop-blur-xl rounded-xl border border-sakura/20 shadow-2xl py-2">
                     {username && (
-                      <Link href={`/users/${username}`} className="flex items-center gap-2 px-4 py-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors" onClick={() => setShowDropdown(false)}>
+                      <Link 
+                        href={`/users/${username}`} 
+                        className="flex items-center gap-2 px-4 py-2 text-dark/70 hover:text-dark hover:bg-sakura/5 transition-colors"
+                        onClick={() => setShowDropdown(false)}
+                      >
                         <User className="h-4 w-4" /><span>Profile</span>
                       </Link>
                     )}
-                    <Link href="/wishlist" className="flex items-center gap-2 px-4 py-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors" onClick={() => setShowDropdown(false)}>
+                    <Link 
+                      href="/wishlist" 
+                      className="flex items-center gap-2 px-4 py-2 text-dark/70 hover:text-dark hover:bg-sakura/5 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
                       <Heart className="h-4 w-4" /><span>Wishlist</span>
                     </Link>
-                    <Link href="/collection" className="flex items-center gap-2 px-4 py-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors" onClick={() => setShowDropdown(false)}>
+                    <Link 
+                      href="/collection" 
+                      className="flex items-center gap-2 px-4 py-2 text-dark/70 hover:text-dark hover:bg-sakura/5 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
                       <Bookmark className="h-4 w-4" /><span>Collection</span>
                     </Link>
-                    <Link href="/settings" className="flex items-center gap-2 px-4 py-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors" onClick={() => setShowDropdown(false)}>
+                    <Link 
+                      href="/settings" 
+                      className="flex items-center gap-2 px-4 py-2 text-dark/70 hover:text-dark hover:bg-sakura/5 transition-colors"
+                      onClick={() => setShowDropdown(false)}
+                    >
                       <Settings className="h-4 w-4" /><span>Settings</span>
                     </Link>
-                    <hr className="my-2 border-white/10" />
-                    <button onClick={() => { setShowDropdown(false); handleLogout(); }} className="w-full flex items-center gap-2 px-4 py-2 text-red-400 hover:text-red-300 hover:bg-white/10 transition-colors">
+                    <hr className="my-2 border-sakura/20" />
+                    <button 
+                      onClick={() => { setShowDropdown(false); handleLogout(); }} 
+                      className="w-full flex items-center gap-2 px-4 py-2 text-sakura hover:text-sakura/80 hover:bg-sakura/5 transition-colors"
+                    >
                       <LogOut className="h-4 w-4" /><span>Logout</span>
                     </button>
                   </div>
@@ -140,24 +171,27 @@ export function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-3">
-                <Link href="/login" className="font-medium text-white/80 hover:text-white transition-colors">Login</Link>
-                <Link href="/signup" className="btn-primary px-4 py-2">Sign Up</Link>
+                <Link href="/login" className="font-medium text-dark/60 hover:text-dark transition-colors">Login</Link>
+                <Link href="/signup" className="px-4 py-2 bg-matcha-dark text-white rounded-xl font-medium hover:bg-matcha-sage transition-colors">Sign Up</Link>
               </div>
             )}
           </div>
 
-          {/* Mobile Hamburger */}
+          {/* Mobile */}
           <div className="md:hidden flex items-center gap-2">
             {user ? (
               <Link href={`/users/${username}`}>
-                <div className="w-8 h-8 bg-matcha rounded-full flex items-center justify-center text-white font-semibold">
+                <div className="w-8 h-8 bg-sakura text-dark rounded-full flex items-center justify-center font-semibold text-sm">
                   {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
                 </div>
               </Link>
             ) : (
-              <Link href="/login" className="btn-primary px-4 py-2 text-sm">Login</Link>
+              <Link href="/login" className="px-4 py-2 bg-matcha-dark text-white rounded-xl text-sm font-medium">Login</Link>
             )}
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg hover:bg-white/10 transition-colors text-white/80">
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)} 
+              className="p-2 rounded-lg hover:bg-sakura/5 transition-colors text-dark/50"
+            >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 {mobileMenuOpen ? (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -169,23 +203,23 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu Dropdown */}
+        {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="glass md:hidden rounded-none border-x-0 border-b-0 py-4 px-4">
-            <div className="flex flex-col space-y-4">
-              <Link href="/matchas" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Browse</Link>
-              <Link href="/cultivars" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Cultivars</Link>
-              <Link href="/matchas/add" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Add Matcha</Link>
+          <div className="md:hidden bg-beige-pale/95 backdrop-blur-xl border-t border-sakura/20 py-4 px-4">
+            <div className="flex flex-col space-y-3">
+              <Link href="/matchas" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Browse</Link>
+              <Link href="/cultivars" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Cultivars</Link>
+              <Link href="/matchas/add" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Add Matcha</Link>
               {user ? (
                 <>
-                  <Link href={`/users/${username}`} onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Profile</Link>
-                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Wishlist</Link>
-                  <Link href="/collection" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Collection</Link>
-                  <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="text-white/80 hover:text-white transition-colors">Settings</Link>
-                  <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="text-red-400 text-left hover:text-red-300 transition-colors">Logout</button>
+                  <Link href={`/users/${username}`} onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Profile</Link>
+                  <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Wishlist</Link>
+                  <Link href="/collection" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Collection</Link>
+                  <Link href="/settings" onClick={() => setMobileMenuOpen(false)} className="text-dark/70 hover:text-dark transition-colors">Settings</Link>
+                  <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="text-sakura text-left hover:text-sakura/80 transition-colors">Logout</button>
                 </>
               ) : (
-                <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="btn-primary text-center">Sign Up</Link>
+                <Link href="/signup" onClick={() => setMobileMenuOpen(false)} className="px-4 py-2 bg-matcha-dark text-white rounded-xl text-center font-medium">Sign Up</Link>
               )}
             </div>
           </div>

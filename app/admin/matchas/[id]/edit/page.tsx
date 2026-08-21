@@ -1,8 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { EditMatchaForm } from '@/components/matchas/EditMatchaForm';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +31,6 @@ export default async function EditMatchaPage({ params }: { params: { id: string 
 
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <Navbar />
       <main className="flex-1 py-12">
         <div className="container-custom max-w-4xl">
           <h1 className="text-4xl font-bold text-matcha-dark mb-8">Edit Matcha</h1>
@@ -42,7 +39,6 @@ export default async function EditMatchaPage({ params }: { params: { id: string 
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }
