@@ -30,7 +30,12 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1 py-12 px-4 relative">
             <div className="container-custom max-w-7xl relative z-10">
-              {children}
+              {/* Glass wrapper around page content */}
+              <div className="glass">
+                <div className="glass-content">
+                  {children}
+                </div>
+              </div>
             </div>
           </main>
           <Footer />
