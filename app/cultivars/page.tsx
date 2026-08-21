@@ -152,14 +152,13 @@ export default function CultivarsPage() {
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1">
         {/* ============================================
-            HERO SECTION – with pink blobs
+            HERO SECTION – SOLID BEIGE with PINK BLOBS
             ============================================ */}
-        <section className="relative py-20 px-4 overflow-hidden">
+        <section className="relative py-20 px-4 overflow-hidden" style={{ background: 'var(--beige)' }}>
           <PinkBlobs />
           <div className="absolute inset-0 opacity-[0.03]" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
           }} />
-          <div className="absolute inset-0 bg-gradient-to-br from-matcha-light/20 via-transparent to-cream/30" />
 
           <div className="container-custom max-w-5xl mx-auto text-center relative z-10">
             <h1 className="text-5xl md:text-6xl font-bold text-matcha-dark mb-6 animate-fadeInUp">
@@ -236,67 +235,72 @@ export default function CultivarsPage() {
                   <Link
                     key={cultivar.id}
                     href={`/cultivars/${cultivar.id}`}
-                    className="group bg-white rounded-2xl shadow-lg border border-gray-200 p-6 hover:shadow-xl hover:border-matcha/30 hover:-translate-y-2 transition-all duration-500 flex flex-col h-full"
+                    className="group rounded-2xl shadow-lg border border-gray-200/50 hover:shadow-xl hover:border-matcha/30 hover:-translate-y-2 transition-all duration-500 flex flex-col h-full overflow-hidden"
+                    style={{
+                      background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                    }}
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-2xl font-bold text-matcha-dark mb-1 group-hover:text-matcha transition-colors">
-                          {cultivar.name}
-                        </h3>
-                        {cultivar.name_japanese && (
-                          <p className="text-sm text-gray-500">{cultivar.name_japanese}</p>
-                        )}
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        cultivar.tier === 'common' ? 'bg-gray-100 text-gray-700' :
-                        cultivar.tier === 'premium' ? 'bg-purple-100 text-purple-700' :
-                        cultivar.tier === 'heritage' ? 'bg-amber-100 text-amber-700' :
-                        'bg-blue-100 text-blue-700'
-                      }`}>
-                        {cultivar.tier ? cultivar.tier.charAt(0).toUpperCase() + cultivar.tier.slice(1) : 'Common'}
-                      </span>
-                    </div>
-
-                    <div className="mb-3">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        cultivar.rarity === 'very-common' ? 'bg-gray-100 text-gray-700' :
-                        cultivar.rarity === 'common' ? 'bg-green-100 text-green-700' :
-                        cultivar.rarity === 'uncommon' ? 'bg-blue-100 text-blue-700' :
-                        cultivar.rarity === 'rare' ? 'bg-purple-100 text-purple-700' :
-                        'bg-rose-100 text-rose-700'
-                      }`}>
-                        {cultivar.rarity ? cultivar.rarity.split('-').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Unknown'}
-                      </span>
-                    </div>
-
-                    <p className="text-gray-600 mb-4 line-clamp-3 flex-1">
-                      {cultivar.description}
-                    </p>
-
-                    <div className="mt-auto">
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
-                        {(['umami', 'sweetness', 'vegetal', 'astringency'] as const).map((key) => (
-                          <div key={key}>
-                            <div className="flex justify-between text-xs text-gray-600 mb-1 capitalize">{key}</div>
-                            <div className="flex gap-1">
-                              {[...Array(5)].map((_, i) => (
-                                <div
-                                  key={i}
-                                  className={`flex-1 h-1.5 rounded-full ${
-                                    i < getFlavor(cultivar, key) ? 'bg-matcha' : 'bg-gray-200'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="pt-4 border-t border-gray-100">
-                        <span className="text-matcha font-semibold group-hover:gap-3 flex items-center gap-2 transition-all">
-                          View Details
-                          <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+                    <div className="p-6 flex flex-col h-full">
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h3 className="text-2xl font-bold text-matcha-dark mb-1 group-hover:text-matcha transition-colors">
+                            {cultivar.name}
+                          </h3>
+                          {cultivar.name_japanese && (
+                            <p className="text-sm text-gray-500">{cultivar.name_japanese}</p>
+                          )}
+                        </div>
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          cultivar.tier === 'common' ? 'bg-gray-100 text-gray-700' :
+                          cultivar.tier === 'premium' ? 'bg-purple-100 text-purple-700' :
+                          cultivar.tier === 'heritage' ? 'bg-amber-100 text-amber-700' :
+                          'bg-blue-100 text-blue-700'
+                        }`}>
+                          {cultivar.tier ? cultivar.tier.charAt(0).toUpperCase() + cultivar.tier.slice(1) : 'Common'}
                         </span>
+                      </div>
+
+                      <div className="mb-3">
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                          cultivar.rarity === 'very-common' ? 'bg-gray-100 text-gray-700' :
+                          cultivar.rarity === 'common' ? 'bg-green-100 text-green-700' :
+                          cultivar.rarity === 'uncommon' ? 'bg-blue-100 text-blue-700' :
+                          cultivar.rarity === 'rare' ? 'bg-purple-100 text-purple-700' :
+                          'bg-rose-100 text-rose-700'
+                        }`}>
+                          {cultivar.rarity ? cultivar.rarity.split('-').map((word: string) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Unknown'}
+                        </span>
+                      </div>
+
+                      <p className="text-gray-600 mb-4 line-clamp-3 flex-1">
+                        {cultivar.description}
+                      </p>
+
+                      <div className="mt-auto">
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-2 mb-4">
+                          {(['umami', 'sweetness', 'vegetal', 'astringency'] as const).map((key) => (
+                            <div key={key}>
+                              <div className="flex justify-between text-xs text-gray-600 mb-1 capitalize">{key}</div>
+                              <div className="flex gap-1">
+                                {[...Array(5)].map((_, i) => (
+                                  <div
+                                    key={i}
+                                    className={`flex-1 h-1.5 rounded-full ${
+                                      i < getFlavor(cultivar, key) ? 'bg-matcha' : 'bg-gray-200'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-200/50">
+                          <span className="text-matcha font-semibold group-hover:gap-3 flex items-center gap-2 transition-all">
+                            View Details
+                            <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </Link>

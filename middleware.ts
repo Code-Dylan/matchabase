@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { redis } from '@/lib/upstash/client';
 
-// In-memory rate limiter (per instance – works locally, not across Vercel instances)
-const ipMap = new Map<string, { count: number; reset: number }>();
+// Rate limit configuration
+const RATE_LIMIT = 60; // requests per minute
+const WINDOW = 60; // seconds
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -16,37 +18,66 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Get IP
   const ip = request.ip ?? request.headers.get('x-forwarded-for') ?? 'anonymous';
-  console.log('Middleware - IP:', ip);
+  
+  try {
+    // Use Upstash Redis for shared rate limiting
+    const key = `rate_limit:${ip}`;
+    const current = await redis.get<number>(key) ?? 0;
+    
+    if (current >= RATE_LIMIT) {
+      console.log(`Rate limit exceeded for IP: ${ip}`);
+      return new NextResponse('Too Many Requests', {
+        status: 429,
+        headers: {
+          'X-RateLimit-Limit': RATE_LIMIT.toString(),
+          'X-RateLimit-Remaining': '0',
+          'X-RateLimit-Reset': new Date(Date.now() + WINDOW * 1000).toISOString(),
+        },
+      });
+    }
 
-  // Simple in-memory rate limiter (60 requests per minute)
+    // Increment the counter with TTL
+    await redis.set(key, current + 1, { ex: WINDOW });
+
+    const response = NextResponse.next();
+    const remaining = Math.max(0, RATE_LIMIT - (current + 1));
+    
+    response.headers.set('X-RateLimit-Limit', RATE_LIMIT.toString());
+    response.headers.set('X-RateLimit-Remaining', remaining.toString());
+    response.headers.set(
+      'X-RateLimit-Reset',
+      new Date(Date.now() + WINDOW * 1000).toISOString()
+    );
+
+    return response;
+  } catch (error) {
+    // Fallback to in-memory if Redis fails
+    console.warn('Upstash Redis unavailable, using in-memory fallback');
+    return handleInMemoryRateLimit(request);
+  }
+}
+
+// In-memory fallback (same as before)
+const ipMap = new Map<string, { count: number; reset: number }>();
+
+function handleInMemoryRateLimit(request: NextRequest) {
+  const ip = request.ip ?? request.headers.get('x-forwarded-for') ?? 'anonymous';
   const now = Date.now();
-  const window = 60000; // 1 minute
+  const windowMs = 60000; // 1 minute
   const limit = 60;
 
   if (!ipMap.has(ip)) {
-    ipMap.set(ip, { count: 1, reset: now + window });
-    console.log('New IP, count: 1');
+    ipMap.set(ip, { count: 1, reset: now + windowMs });
   } else {
     const record = ipMap.get(ip)!;
     if (now > record.reset) {
       record.count = 1;
-      record.reset = now + window;
-      console.log('Reset window, count: 1');
+      record.reset = now + windowMs;
     } else if (record.count >= limit) {
-      console.log('Rate limit exceeded for IP:', ip, 'count:', record.count);
-      return new NextResponse('Too Many Requests', {
-        status: 429,
-        headers: {
-          'X-RateLimit-Limit': limit.toString(),
-          'X-RateLimit-Remaining': '0',
-          'X-RateLimit-Reset': new Date(record.reset).toISOString(),
-        },
-      });
+      return new NextResponse('Too Many Requests', { status: 429 });
     } else {
       record.count++;
-      console.log('Increment count:', record.count);
     }
   }
 
@@ -63,7 +94,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|logo.png).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|logo.png).*)'],
 };

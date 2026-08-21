@@ -163,7 +163,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent relative">
-      {/* Removed DottedBackground */}
       <main className="flex-1 py-8 relative z-10">
         <div className="container-custom max-w-6xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
@@ -188,8 +187,11 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             )}
           </div>
 
-          {/* Header */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
+          {/* Header – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <div className="flex items-start gap-6">
               <div className="flex-shrink-0">
                 <div className="w-20 h-20 bg-gradient-to-br from-matcha to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
@@ -212,20 +214,29 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Color & Aroma */}
+          {/* Color & Aroma – Pink-Beige */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+            <div className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
+                 style={{
+                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                 }}>
               <h2 className="text-xl font-bold text-matcha-dark mb-3 flex items-center gap-2"><Sparkles className="h-5 w-5 text-matcha" /> Color</h2>
               <p className="text-gray-700">{cultivar.color}</p>
             </div>
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6">
+            <div className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
+                 style={{
+                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                 }}>
               <h2 className="text-xl font-bold text-matcha-dark mb-3 flex items-center gap-2"><Sparkles className="h-5 w-5 text-matcha" /> Aroma</h2>
               <p className="text-gray-700">{cultivar.aroma}</p>
             </div>
           </div>
 
-          {/* Flavor Profile */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
+          {/* Flavor Profile – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Flavor Profile</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.entries(cultivar.flavorProfile).map(([key, value]) => {
@@ -245,8 +256,11 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Characteristics */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
+          {/* Characteristics – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <h2 className="text-2xl font-bold text-matcha-dark mb-4">Characteristics</h2>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {cultivar.characteristics.map((char: string, idx: number) => (
@@ -255,14 +269,20 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </ul>
           </div>
 
-          {/* History */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
+          {/* History – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <h2 className="text-2xl font-bold text-matcha-dark mb-4">History</h2>
             <p className="text-gray-700 leading-relaxed">{cultivar.history}</p>
           </div>
 
-          {/* Best For */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8 mb-8">
+          {/* Best For – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <h2 className="text-2xl font-bold text-matcha-dark mb-4 flex items-center gap-2"><Award className="h-6 w-6 text-matcha" /> Best For</h2>
             <div className="flex flex-wrap gap-2">
               {cultivar.bestFor.map((use: string, idx: number) => (
@@ -271,8 +291,11 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Matchas Using This Cultivar */}
-          <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-8">
+          {/* Matchas Using This Cultivar – Pink-Beige */}
+          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8"
+               style={{
+                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+               }}>
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Matchas Using {cultivar.name}</h2>
             {matchasList.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

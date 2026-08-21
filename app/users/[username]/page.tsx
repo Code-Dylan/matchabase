@@ -1,8 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Star, Calendar, Award, MessageSquare } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { ReviewCard } from '@/components/reviews/ReviewCard';
 import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { createClient } from '@/lib/supabase/server';
@@ -83,7 +81,6 @@ export default async function UserProfilePage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
       <main className="flex-1 py-12 relative overflow-hidden">
         <div className="container-custom max-w-5xl relative z-10">
           {/* ============================================
@@ -130,7 +127,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Stats Cards – no blobs, keep clean */}
+          {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
             {[
               { icon: MessageSquare, label: 'Reviews', value: totalReviews, color: 'bg-blue-100 text-blue-600' },
@@ -147,7 +144,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             ))}
           </div>
 
-          {/* Reviews Section – no blobs */}
+          {/* Reviews Section */}
           <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100 mb-8">
             <div className="flex items-center justify-between mb-8">
               <div>
@@ -191,7 +188,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             )}
           </div>
 
-          {/* Collection Section – no blobs */}
+          {/* Collection Section */}
           <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Collection</h2>
             {collectionMatchas.length > 0 ? (
@@ -229,7 +226,6 @@ export default async function UserProfilePage({ params }: PageProps) {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

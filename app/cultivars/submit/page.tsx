@@ -1,5 +1,3 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { SubmitCultivarForm } from '@/components/cultivars/SubmitCultivarForm';
 import { Leaf, Plus, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
@@ -8,10 +6,7 @@ import { PinkBlobs } from '@/components/ui/PinkBlobs';
 
 export default async function SubmitCultivarPage() {
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
     redirect('/login');
@@ -19,16 +14,15 @@ export default async function SubmitCultivarPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
-      <Navbar />
-
       <main className="flex-1 py-12 relative overflow-hidden">
         <div className="container-custom max-w-4xl relative z-10">
-          <div className="text-center mb-8">
+          {/* Title Section – Frosted Glass */}
+          <div className="text-center mb-8 p-6 rounded-2xl frosted">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
               <Plus className="h-8 w-8 text-white" />
             </div>
-            <h1 className="text-4xl font-bold text-matcha-dark mb-4">Submit a Cultivar</h1>
-            <p className="text-gray-600 max-w-2xl mx-auto">
+            <h1 className="text-4xl font-bold text-white mb-4">Submit a Cultivar</h1>
+            <p className="text-white/80 max-w-2xl mx-auto">
               Help expand our cultivar database by submitting information about tea plant varieties.
               Your submission will be reviewed before being published.
             </p>
@@ -50,10 +44,7 @@ export default async function SubmitCultivarPage() {
             </div>
           </div>
 
-          {/* ============================================
-              FORM – with pink blobs behind
-              ============================================ */}
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden relative">
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden relative isolate">
             <PinkBlobs />
             <div className="relative z-10">
               <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200">
@@ -81,8 +72,6 @@ export default async function SubmitCultivarPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

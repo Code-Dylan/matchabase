@@ -106,16 +106,19 @@ export default function BrowseContent() {
 
   return (
     <div className="container-custom max-w-7xl relative z-10">
-      <div className="mb-8">
-        <h1 className="text-5xl font-bold text-matcha-dark mb-3">Browse Matchas</h1>
-        <p className="text-xl text-gray-600">Discover and compare matcha products from premium brands worldwide</p>
+      {/* Title Section – Frosted Glass for readability */}
+      <div className="mb-8 p-6 rounded-2xl frosted">
+        <h1 className="text-5xl font-bold text-white mb-3">
+          Browse Matchas
+        </h1>
+        <p className="text-xl text-white/80">
+          Discover and compare matcha products from premium brands worldwide
+        </p>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* ============================================
-            FILTERS – with pink blobs behind
-            ============================================ */}
+        {/* Filters with blobs */}
         <div className="lg:col-span-1">
-          <div className="sticky top-4 relative overflow-hidden rounded-2xl">
+          <div className="sticky top-4 relative overflow-hidden rounded-2xl isolate">
             <PinkBlobs />
             <div className="relative z-10">
               <MatchaFilters currentFilters={currentFilters} onFilterChange={handleFilterChange} />
@@ -124,11 +127,9 @@ export default function BrowseContent() {
         </div>
 
         <div className="lg:col-span-3">
-          {/* ============================================
-              RESULTS COUNT – with pink blobs behind
-              ============================================ */}
+          {/* Results count with blobs */}
           {!loading && (
-            <div className="mb-6 relative overflow-hidden rounded-xl">
+            <div className="mb-6 relative overflow-hidden rounded-xl isolate">
               <PinkBlobs />
               <div className="relative z-10 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
                 <div className="flex items-center justify-between">
@@ -146,6 +147,7 @@ export default function BrowseContent() {
               </div>
             </div>
           )}
+
           {error && (
             <div className="bg-red-50 border-2 border-red-200 text-red-700 px-6 py-4 rounded-2xl mb-6 shadow-md">
               <p className="font-semibold">⚠️ {error}</p>

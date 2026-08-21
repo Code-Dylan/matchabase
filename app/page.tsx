@@ -41,10 +41,9 @@ export default function HomePage() {
   return (
     <div>
       {/* ============================================
-          HERO – Dark with pink blobs (behind content)
+          HERO – Dark (NO PINK BLOBS)
           ============================================ */}
       <section className="hero-section section-dark">
-        <PinkBlobs />
         <div className="container-custom max-w-5xl relative z-10">
           <h1 className="hero-title animate-fadeInUp">
             The Matcha<br />Encyclopedia
@@ -101,9 +100,9 @@ export default function HomePage() {
       </section>
 
       {/* ============================================
-          BEIGE JOURNEY – with pink blobs
+          BEIGE JOURNEY – WITH pink blobs
           ============================================ */}
-      <section className="section-beige py-20 px-4 relative overflow-hidden">
+      <section className="section-beige py-20 px-4 relative overflow-hidden isolate">
         <PinkBlobs />
         <div className="absolute inset-x-0 top-0 h-32 sakura-gradient-top pointer-events-none" />
         <div className="container-custom max-w-5xl relative z-10">
