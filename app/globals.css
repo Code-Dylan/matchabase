@@ -2,14 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================
+   DESIGN TOKENS – based on your glass template
+   ============================================ */
+
 :root {
-  --matcha: #7FB069;
+  /* Background */
+  --glass-bg-start: rgba(52, 75, 53, 0.68);
+  --glass-bg-end: rgba(14, 27, 17, 0.70);
+  --glass-border: rgba(210, 230, 200, 0.15);
+  --glass-border-hover: rgba(165, 210, 135, 0.32);
+
+  /* Glow */
+  --glass-glow-color: rgba(130, 195, 100, 0.12);
+  --glass-glow-hover: rgba(100, 170, 75, 0.08);
+
+  /* Text */
+  --glass-text-primary: #eee;
+  --glass-text-secondary: rgba(235, 240, 230, 0.57);
+  --glass-text-muted: rgba(235, 240, 230, 0.42);
+
+  /* Inputs */
+  --glass-input-bg: rgba(5, 18, 10, 0.35);
+  --glass-input-border: rgba(220, 235, 215, 0.14);
+  --glass-input-border-hover: rgba(145, 200, 115, 0.4);
+
+  /* Accents */
+  --matcha-green: #7FB069;
   --matcha-dark: #5a8049;
-  --matcha-light: #e8f3e8;
-  --cream: #FFF8E7;
-  --gold: #F59E0B;
-  --font-heading: 'Cormorant Garamond', serif;
+  --matcha-glow: rgba(100, 170, 75, 0.08);
 }
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
 
 @layer base {
   body {
@@ -17,82 +43,286 @@
     font-feature-settings: 'kern' 1, 'liga' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    background: #101910;
+    color: var(--glass-text-primary);
+    min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading), serif !important;
     font-weight: 600;
     letter-spacing: 0.02em;
+    color: var(--glass-text-primary);
   }
 
   h1 { @apply text-4xl md:text-5xl; }
   h2 { @apply text-3xl md:text-4xl; }
   h3 { @apply text-2xl md:text-3xl; }
+
+  p {
+    color: var(--glass-text-secondary);
+  }
+
+  a {
+    color: var(--matcha-green);
+    transition: color 0.3s ease;
+  }
+  a:hover {
+    color: var(--matcha-dark);
+  }
 }
+
+/* ============================================
+   GLASS COMPONENT – from your template
+   ============================================ */
+
+@layer components {
+  .glass {
+    position: relative;
+    overflow: hidden;
+    border-radius: 25px;
+    background: linear-gradient(
+      140deg,
+      var(--glass-bg-start),
+      var(--glass-bg-end)
+    );
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px) saturate(120%);
+    -webkit-backdrop-filter: blur(22px) saturate(120%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.07),
+      0 30px 90px rgba(0, 0, 0, 0.3);
+    transition:
+      border-color 1s ease,
+      box-shadow 1.2s ease;
+  }
+
+  .glass:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 35px 100px rgba(0, 0, 0, 0.38),
+      0 0 70px var(--matcha-glow);
+  }
+
+  /* Glass glow effect */
+  .glass-glow {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--glass-glow-color),
+      transparent 70%
+    );
+    left: 45%;
+    top: 45%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition:
+      left 1.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .glass:hover .glass-glow {
+    left: 72%;
+    top: 27%;
+  }
+
+  /* Glass botanical engraving */
+  .glass-engraving {
+    position: absolute;
+    inset: -20%;
+    opacity: 0.075;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+
+  .glass:hover .glass-engraving {
+    opacity: 0.17;
+  }
+
+  .glass-engraving svg {
+    width: 100%;
+    height: 100%;
+    animation: slowBotanical 30s ease-in-out infinite alternate;
+  }
+
+  @keyframes slowBotanical {
+    0% {
+      transform: translate(-1%, 1%) rotate(-1deg) scale(1);
+    }
+    100% {
+      transform: translate(1%, -1%) rotate(1deg) scale(1.025);
+    }
+  }
+
+  /* Glass content wrapper */
+  .glass-content {
+    position: relative;
+    z-index: 3;
+    padding: 60px;
+  }
+
+  /* Glass input / search */
+  .glass-input {
+    display: flex;
+    align-items: center;
+    height: 55px;
+    padding: 0 9px 0 18px;
+    border: 1px solid var(--glass-input-border);
+    border-radius: 15px;
+    background: var(--glass-input-bg);
+    transition:
+      border-color 0.7s ease,
+      box-shadow 0.8s ease,
+      background 0.7s ease;
+  }
+
+  .glass-input:focus-within,
+  .glass:hover .glass-input {
+    border-color: var(--glass-input-border-hover);
+    background: rgba(7, 23, 12, 0.48);
+    box-shadow: 0 0 40px var(--matcha-glow);
+  }
+
+  .glass-input input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--glass-text-primary);
+    font-size: 13px;
+    padding: 0;
+  }
+
+  .glass-input input::placeholder {
+    color: var(--glass-text-muted);
+  }
+
+  .glass-input button {
+    margin-left: auto;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(102, 153, 81, 0.8);
+    font-size: 18px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  .glass-input button:hover {
+    background: rgba(102, 153, 81, 1);
+  }
+
+  /* Glass card – lighter variant for content */
+  .glass-card {
+    @apply glass;
+    padding: 24px;
+    border-radius: 16px;
+  }
+
+  .glass-card .glass-glow {
+    width: 180px;
+    height: 180px;
+  }
+
+  /* Glass modal overlay */
+  .glass-modal {
+    background: rgba(16, 25, 16, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
 
 @layer components {
   .btn-primary {
-    @apply px-6 py-3 bg-matcha hover:bg-matcha-dark text-white font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
+    @apply px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
+    background: var(--matcha-dark);
+    color: white;
+    border: none;
   }
+  .btn-primary:hover {
+    background: #4a6f3a;
+  }
+
   .btn-secondary {
-    @apply px-6 py-3 bg-white hover:bg-matcha-light text-matcha-dark font-semibold rounded-xl transition-all duration-300 border-2 border-matcha/20 hover:border-matcha shadow-sm hover:shadow-md hover:-translate-y-0.5;
+    @apply px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--glass-text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.12);
   }
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+}
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+
+@layer utilities {
   .container-custom {
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
-}
 
-@layer utilities {
-  .glass {
-    @apply bg-white/80 backdrop-blur-md border border-white/20;
+  .text-matcha {
+    color: var(--matcha-green);
   }
-}
+  .text-matcha-dark {
+    color: var(--matcha-dark);
+  }
+  .bg-matcha {
+    background: var(--matcha-green);
+  }
+  .bg-matcha-dark {
+    background: var(--matcha-dark);
+  }
+  .bg-matcha-light {
+    background: rgba(127, 176, 105, 0.15);
+  }
 
-/* ✅ Cursor Trail – working version */
-.cursor-trail {
-  position: fixed;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(80, 200, 120, 0.6) 0%, rgba(80, 200, 120, 0.2) 40%, rgba(80, 200, 120, 0) 70%);
-  pointer-events: none;
-  filter: blur(12px);
-  z-index: 9999;
-  animation: cursorFade 2.5s ease-out forwards;
-}
+  .animate-fadeInUp {
+    animation: fadeInUp 0.8s ease-out;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-@keyframes cursorFade {
-  0% { opacity: 0.8; transform: scale(0.6); }
-  100% { opacity: 0; transform: scale(1.8); }
-}
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
 
-/* ✅ Animations */
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fadeInUp { animation: fadeInUp 0.8s ease-out; }
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-.animate-float { animation: float 3s ease-in-out infinite; }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: #101910; }
+  ::-webkit-scrollbar-thumb { background: var(--matcha-dark); border-radius: 6px; border: 3px solid #101910; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--matcha-green); }
 
-@keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-.animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
-
-/* ✅ Scrollbar */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--cream); }
-::-webkit-scrollbar-thumb { background: var(--matcha); border-radius: 6px; border: 3px solid var(--cream); }
-::-webkit-scrollbar-thumb:hover { background: var(--matcha-dark); }
-
-/* ✅ Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; }
-  .cursor-trail { display: none; }
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; }
+  }
 }
