@@ -11,14 +11,12 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, nameJapanese, description, source, tier, rarity, characteristics, history, bestForTags } = body;
+    const { name, nameJapanese, description, source, tier, rarity, characteristics, history, bestForTags, color, aroma } = body;
 
-    // Validation
     if (!name || !description) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // ✅ Map form fields to database column names
     const insertData = {
       cultivar_name: name,
       japanese_name: nameJapanese || null,
@@ -29,6 +27,8 @@ export async function POST(request: Request) {
       characteristics: characteristics || [],
       history: history || '',
       best_for_tags: bestForTags || [],
+      color: color || null,
+      aroma: aroma || null,
       submitted_by: user.id,
       status: 'pending',
     };

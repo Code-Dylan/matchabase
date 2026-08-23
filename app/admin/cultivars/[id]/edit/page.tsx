@@ -50,8 +50,8 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
         characteristics: sub.characteristics || [],
         history: sub.history || '',
         best_for: sub.best_for_tags || [],
-        color: 'To be added',
-        aroma: 'To be added',
+        color: sub.color || 'To be added',
+        aroma: sub.aroma || 'To be added',
         _source: 'submission',
         _status: sub.status,
       };
@@ -81,17 +81,21 @@ export default async function EditCultivarPage({ params }: { params: { id: strin
     }
   }
 
-  // If still null, not found
   if (!cultivar) {
     notFound();
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
+    <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-12">
         <div className="container-custom max-w-4xl">
-          <h1 className="text-4xl font-bold text-matcha-dark mb-8">Edit Cultivar</h1>
-          <div className="bg-white rounded-2xl shadow-lg p-8">
+          <h1 className="text-4xl font-bold text-white mb-8">Edit Cultivar</h1>
+          <div
+            className="rounded-2xl shadow-lg border border-gray-200/50 p-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <EditCultivarForm cultivar={cultivar} />
           </div>
         </div>

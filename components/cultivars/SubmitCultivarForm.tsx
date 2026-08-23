@@ -19,6 +19,8 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
   const [tier, setTier] = useState('common');
   const [rarity, setRarity] = useState('common');
   const [history, setHistory] = useState('');
+  const [color, setColor] = useState('');
+  const [aroma, setAroma] = useState('');
 
   // Characteristics – multi-select with search
   const [characteristics, setCharacteristics] = useState<string[]>([]);
@@ -82,6 +84,8 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
           characteristics,
           history: history.trim(),
           bestForTags,
+          color: color.trim(),
+          aroma: aroma.trim(),
         }),
       });
 
@@ -178,6 +182,32 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
         />
       </div>
 
+      {/* ✅ New: Color Field */}
+      <div>
+        <label className="block text-sm font-medium text-gray-800 mb-1">Color (Optional)</label>
+        <input
+          type="text"
+          value={color}
+          onChange={e => setColor(e.target.value)}
+          placeholder="e.g., Bright green, Deep emerald"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
+        <p className="mt-1 text-xs text-gray-600">Describe the color of the tea leaves or powder</p>
+      </div>
+
+      {/* ✅ New: Aroma Field */}
+      <div>
+        <label className="block text-sm font-medium text-gray-800 mb-1">Aroma (Optional)</label>
+        <input
+          type="text"
+          value={aroma}
+          onChange={e => setAroma(e.target.value)}
+          placeholder="e.g., Floral, grassy, sweet"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
+        <p className="mt-1 text-xs text-gray-600">Describe the aroma of the tea</p>
+      </div>
+
       <div>
         <label className="block text-sm font-medium text-gray-800 mb-1">Characteristics (max 6) *</label>
         <div className="relative mb-2">
@@ -269,7 +299,6 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
         />
       </div>
 
-      {/* ✅ Submit Button – Explicit green background */}
       <button
         type="submit"
         disabled={loading}
