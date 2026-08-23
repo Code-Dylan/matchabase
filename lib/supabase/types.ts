@@ -24,12 +24,12 @@ export interface Database {
           package_size: number
           price_per_gram: number
           origin_country: string | null
-          origin_region: string | null
+          origin_region: string[] | null // ✅ Now an array
           cultivars: string[]
           shade_grown: 'yes' | 'no' | 'unknown'
           organic_certified: 'yes' | 'no' | 'unknown'
           grind_type: 'stone' | 'industrial' | 'unknown'
-          harvest: string[] | null // ✅ NEW FIELD
+          harvest: string[] | null
           brand_website_link: string | null
           amazon_affiliate_link: string | null
           other_buy_links: string | null
@@ -52,12 +52,12 @@ export interface Database {
           price: number
           package_size: number
           origin_country?: string | null
-          origin_region?: string | null
+          origin_region?: string[] | null // ✅ Array
           cultivars?: string[]
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'
           grind_type?: 'stone' | 'industrial' | 'unknown'
-          harvest?: string[] | null // ✅ NEW FIELD
+          harvest?: string[] | null
           brand_website_link?: string | null
           amazon_affiliate_link?: string | null
           other_buy_links?: string | null
@@ -79,12 +79,12 @@ export interface Database {
           price?: number
           package_size?: number
           origin_country?: string | null
-          origin_region?: string | null
+          origin_region?: string[] | null // ✅ Array
           cultivars?: string[]
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'
           grind_type?: 'stone' | 'industrial' | 'unknown'
-          harvest?: string[] | null // ✅ NEW FIELD
+          harvest?: string[] | null
           brand_website_link?: string | null
           amazon_affiliate_link?: string | null
           other_buy_links?: string | null

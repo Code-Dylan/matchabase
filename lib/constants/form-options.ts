@@ -18,7 +18,7 @@ export const CHARACTERISTICS_OPTIONS = [
   // Japanese tea-growing regions
   export const JAPAN_REGIONS = [
     'Uji (Kyoto)', 'Nishio (Aichi)', 'Shizuoka', 'Kagoshima', 
-    'Mie', 'Fukuoka', 'Miyazaki', 'Saitama', 'Gifu', 'Kumamoto',
+    'Mie', 'Yame (Fukuoka)', 'Miyazaki', 'Saitama', 'Gifu', 'Kumamoto',
     'Yamaguchi', 'Okayama', 'Wakayama', 'Nara', 'Saga', 'Oita',
     'Nagasaki', 'Ehime', 'Kochi', 'Tokushima', 'Hyogo', 'Osaka'
   ];

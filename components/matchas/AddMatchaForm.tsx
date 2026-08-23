@@ -27,7 +27,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
   const [selectedCultivars, setSelectedCultivars] = useState<string[]>([]);
   const [cultivarSearch, setCultivarSearch] = useState('');
   const [originCountry, setOriginCountry] = useState('japan');
-  const [originRegion, setOriginRegion] = useState('');
+  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [regionSearch, setRegionSearch] = useState('');
   const [shadeGrown, setShadeGrown] = useState<'yes' | 'no' | 'unknown'>('unknown');
   const [organicCertified, setOrganicCertified] = useState<'yes' | 'no' | 'unknown'>('unknown');
@@ -65,21 +65,24 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
     );
   };
 
+  const toggleRegion = (region: string) => {
+    setSelectedRegions(prev =>
+      prev.includes(region) ? prev.filter(r => r !== region) : [...prev, region]
+    );
+  };
+
   const toggleHarvest = (harvest: string) => {
     if (harvestUnknown) {
-      // If unknown is checked, clear it and the selection
       setHarvestUnknown(false);
       setSelectedHarvests(prev =>
         prev.includes(harvest) ? prev.filter(h => h !== harvest) : [...prev, harvest]
       );
       return;
     }
-
     setSelectedHarvests(prev => {
       if (prev.includes(harvest)) {
         return prev.filter(h => h !== harvest);
       } else {
-        // If selecting a specific harvest, keep the selection
         return [...prev, harvest];
       }
     });
@@ -112,7 +115,6 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
     if (!packageSize || parseFloat(packageSize) <= 0) { setError('Valid package size required'); setLoading(false); return; }
     if (!originCountry) { setError('Select origin country'); setLoading(false); return; }
 
-    // Build harvest data
     let harvestData: string[] | null = null;
     if (harvestUnknown) {
       harvestData = ['unknown'];
@@ -144,7 +146,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         package_size: parseFloat(packageSize),
         cultivars: selectedCultivars.length > 0 ? selectedCultivars : null,
         origin_country: originCountry,
-        origin_region: originRegion.trim() || null,
+        origin_region: selectedRegions.length > 0 ? selectedRegions : null, // ✅ multiple regions
         shade_grown: shadeGrown,
         organic_certified: organicCertified,
         grind_type: grindType,
@@ -250,7 +252,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
                 required
                 className="w-full px-4 pr-12 py-2 border border-gray-300 rounded-lg [appearance:textfield] text-gray-800 bg-white"
               />
-              <span className="absolute right-3 top-2 text-gray-600 pointer-events-none">g</span>
+              <span className="absolute right-3 top-2 text-gray-600">g</span>
             </div>
           </div>
           <div>
@@ -323,7 +325,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
             <label className="block text-sm font-medium text-gray-800 mb-1">Country *</label>
             <select
               value={originCountry}
-              onChange={e => { setOriginCountry(e.target.value); setOriginRegion(''); setRegionSearch(''); }}
+              onChange={e => { setOriginCountry(e.target.value); setSelectedRegions([]); setRegionSearch(''); }}
               required
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
             >
@@ -333,38 +335,49 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-800 mb-1">Region (Optional)</label>
+            <label className="block text-sm font-medium text-gray-800 mb-1">Regions (Optional)</label>
+            <p className="text-xs text-gray-500 mb-2">Select all regions that apply</p>
+            <div className="relative mb-2">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
+              <input
+                type="text"
+                value={regionSearch}
+                onChange={e => setRegionSearch(e.target.value)}
+                placeholder="Search regions..."
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+              />
+            </div>
             {availableRegions.length > 0 ? (
-              <div>
-                <div className="relative mb-2">
-                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-                  <input
-                    type="text"
-                    value={regionSearch}
-                    onChange={e => setRegionSearch(e.target.value)}
-                    placeholder="Search regions..."
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
-                  />
-                </div>
-                <select
-                  value={originRegion}
-                  onChange={e => setOriginRegion(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
-                >
-                  <option value="">Select a region</option>
+              <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto bg-white">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {filteredRegions.map(region => (
-                    <option key={region} value={region}>{region}</option>
+                    <label key={region} className="flex items-center p-2 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 text-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={selectedRegions.includes(region)}
+                        onChange={() => toggleRegion(region)}
+                        className="mr-2 text-matcha focus:ring-matcha"
+                      />
+                      <span className="text-sm">{region}</span>
+                    </label>
                   ))}
-                </select>
+                </div>
               </div>
             ) : (
               <input
                 type="text"
-                value={originRegion}
-                onChange={e => setOriginRegion(e.target.value)}
+                value={regionSearch}
+                onChange={e => setRegionSearch(e.target.value)}
                 placeholder="Enter region manually"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
               />
+            )}
+            {selectedRegions.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {selectedRegions.map(r => (
+                  <span key={r} className="px-2 py-0.5 bg-matcha/20 text-matcha-dark text-xs rounded-full">{r}</span>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -428,8 +441,6 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
               ))}
             </div>
           </div>
-
-          {/* ✅ Harvest Selection */}
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-2">Harvest (Optional)</label>
             <p className="text-xs text-gray-500 mb-2">Select all harvests that apply</p>

@@ -25,7 +25,7 @@ interface Matcha {
   package_size: number | null;
   price_per_gram: number | null;
   origin_country: string;
-  origin_region: string | null;
+  origin_region: string[] | null; // ✅ array
   cultivars: string[];
   shade_grown: 'yes' | 'no' | 'unknown';
   organic_certified: 'yes' | 'no' | 'unknown';
@@ -108,11 +108,17 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
+  // Format harvest for display
   const harvestDisplay = matcha.harvest && matcha.harvest.length > 0
     ? matcha.harvest.includes('unknown')
       ? 'Unknown'
       : matcha.harvest.join(', ')
     : 'Not specified';
+
+  // Format regions for display
+  const regionDisplay = matcha.origin_region && matcha.origin_region.length > 0
+    ? matcha.origin_region.join(', ')
+    : '';
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
@@ -164,7 +170,9 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
                 <div className="mb-6 flex items-center gap-2 text-gray-700">
                   <MapPin className="h-5 w-5 text-matcha" />
-                  <span className="text-lg">{matcha.origin_region ? `${matcha.origin_region}, ` : ''}{matcha.origin_country?.charAt(0).toUpperCase() + matcha.origin_country?.slice(1)}</span>
+                  <span className="text-lg">
+                    {regionDisplay}{regionDisplay && ', '}{matcha.origin_country?.charAt(0).toUpperCase() + matcha.origin_country?.slice(1)}
+                  </span>
                 </div>
                 {cultivarData.length > 0 && (
                   <div className="mb-8">
@@ -210,7 +218,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             }}
           >
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Production Details</h2>
-            {/* ✅ 5-column grid: 2 on mobile, 3 on tablet, 5 on desktop */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
               {[
                 { label: 'Shade Grown', value: matcha.shade_grown },
