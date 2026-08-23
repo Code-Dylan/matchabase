@@ -18,7 +18,7 @@ interface Matcha {
   package_size: number | null;
   price_per_gram: number | null;
   origin_country: string;
-  origin_region: string[] | null; // ✅ array
+  origin_region: string | null; // ✅ string
   cultivars: string[];
   shade_grown: 'yes' | 'no' | 'unknown';
   organic_certified: 'yes' | 'no' | 'unknown';
@@ -44,7 +44,10 @@ export function EditMatchaForm({ matcha }: { matcha: Matcha }) {
   const [selectedCultivars, setSelectedCultivars] = useState<string[]>(matcha.cultivars || []);
   const [cultivarSearch, setCultivarSearch] = useState('');
   const [originCountry, setOriginCountry] = useState(matcha.origin_country || 'japan');
-  const [selectedRegions, setSelectedRegions] = useState<string[]>(matcha.origin_region || []);
+  // ✅ split stored string into array for checkboxes
+  const [selectedRegions, setSelectedRegions] = useState<string[]>(
+    matcha.origin_region ? matcha.origin_region.split(', ').filter(Boolean) : []
+  );
   const [regionSearch, setRegionSearch] = useState('');
   const [shadeGrown, setShadeGrown] = useState<'yes' | 'no' | 'unknown'>(matcha.shade_grown || 'unknown');
   const [organicCertified, setOrganicCertified] = useState<'yes' | 'no' | 'unknown'>(matcha.organic_certified || 'unknown');
@@ -140,7 +143,8 @@ export function EditMatchaForm({ matcha }: { matcha: Matcha }) {
         package_size: parseFloat(packageSize),
         cultivars: selectedCultivars.length > 0 ? selectedCultivars : [],
         origin_country: originCountry,
-        origin_region: selectedRegions.length > 0 ? selectedRegions : null,
+        // ✅ join regions to comma-separated string
+        origin_region: selectedRegions.length > 0 ? selectedRegions.join(', ') : null,
         shade_grown: shadeGrown,
         organic_certified: organicCertified,
         grind_type: grindType,

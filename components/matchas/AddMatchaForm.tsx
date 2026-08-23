@@ -146,7 +146,8 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         package_size: parseFloat(packageSize),
         cultivars: selectedCultivars.length > 0 ? selectedCultivars : null,
         origin_country: originCountry,
-        origin_region: selectedRegions.length > 0 ? selectedRegions : null, // ✅ multiple regions
+        // ✅ store as comma-separated string
+        origin_region: selectedRegions.length > 0 ? selectedRegions.join(', ') : null,
         shade_grown: shadeGrown,
         organic_certified: organicCertified,
         grind_type: grindType,

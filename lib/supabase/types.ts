@@ -24,7 +24,7 @@ export interface Database {
           package_size: number
           price_per_gram: number
           origin_country: string | null
-          origin_region: string[] | null // ✅ Now an array
+          origin_region: string | null // ✅ string, not array
           cultivars: string[]
           shade_grown: 'yes' | 'no' | 'unknown'
           organic_certified: 'yes' | 'no' | 'unknown'
@@ -52,7 +52,7 @@ export interface Database {
           price: number
           package_size: number
           origin_country?: string | null
-          origin_region?: string[] | null // ✅ Array
+          origin_region?: string | null // ✅ string
           cultivars?: string[]
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'
@@ -79,7 +79,7 @@ export interface Database {
           price?: number
           package_size?: number
           origin_country?: string | null
-          origin_region?: string[] | null // ✅ Array
+          origin_region?: string | null // ✅ string
           cultivars?: string[]
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'

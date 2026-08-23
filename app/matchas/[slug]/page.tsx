@@ -25,7 +25,7 @@ interface Matcha {
   package_size: number | null;
   price_per_gram: number | null;
   origin_country: string;
-  origin_region: string[] | null; // ✅ array
+  origin_region: string | null; // ✅ string
   cultivars: string[];
   shade_grown: 'yes' | 'no' | 'unknown';
   organic_certified: 'yes' | 'no' | 'unknown';
@@ -108,17 +108,14 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
-  // Format harvest for display
   const harvestDisplay = matcha.harvest && matcha.harvest.length > 0
     ? matcha.harvest.includes('unknown')
       ? 'Unknown'
       : matcha.harvest.join(', ')
     : 'Not specified';
 
-  // Format regions for display
-  const regionDisplay = matcha.origin_region && matcha.origin_region.length > 0
-    ? matcha.origin_region.join(', ')
-    : '';
+  // ✅ split stored string into array for display
+  const regionDisplay = matcha.origin_region ? matcha.origin_region.split(', ').filter(Boolean).join(', ') : '';
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
