@@ -82,60 +82,71 @@ export default async function UserProfilePage({ params }: PageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-12 relative overflow-hidden">
+        {/* Dotted background behind everything */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+        }} />
+
         <div className="container-custom max-w-5xl relative z-10">
-          {/* ============================================
-              PROFILE HEADER – with pink blobs behind
-              ============================================ */}
+          {/* Profile Header – with pink blobs and beige-pink gradient */}
           <div className="relative mb-8">
             <PinkBlobs />
-            <div className="relative z-10 content-box bg-gradient-to-br from-white via-white to-matcha-light/10 rounded-3xl shadow-xl p-8 md:p-12 border border-gray-100 overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-matcha/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-              <div className="relative z-10">
-                <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
-                  <div className="flex-shrink-0">
-                    <div className="w-32 h-32 bg-gradient-to-br from-matcha to-green-600 rounded-3xl flex items-center justify-center text-white text-5xl font-bold shadow-lg shadow-matcha/30">
-                      {profile.username.charAt(0).toUpperCase()}
-                    </div>
+            <div
+              className="beige-pink-bg relative z-10 rounded-3xl shadow-xl border border-gray-100/50 p-8 md:p-12"
+              style={{
+                background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+              }}
+            >
+              <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
+                <div className="flex-shrink-0">
+                  <div className="w-32 h-32 bg-gradient-to-br from-matcha to-green-600 rounded-3xl flex items-center justify-center text-white text-5xl font-bold shadow-lg shadow-matcha/30">
+                    {profile.username.charAt(0).toUpperCase()}
                   </div>
-                  <div className="flex-1 text-center md:text-left">
-                    <h1 className="text-4xl md:text-5xl font-bold text-matcha-dark mb-3">
-                      {profile.username}
-                    </h1>
-                    {profile.bio && <p className="text-xl text-gray-600 mb-6 max-w-2xl">{profile.bio}</p>}
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-gray-600">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-5 w-5 text-matcha" />
-                        <span>Joined {joinDate}</span>
-                      </div>
-                      {profile.location && (
-                        <div className="flex items-center gap-2">
-                          <span>📍</span>
-                          <span>{profile.location}</span>
-                        </div>
-                      )}
+                </div>
+                <div className="flex-1 text-center md:text-left">
+                  <h1 className="text-4xl md:text-5xl font-bold text-matcha-dark mb-3">
+                    {profile.username}
+                  </h1>
+                  {profile.bio && <p className="text-xl text-gray-600 mb-6 max-w-2xl">{profile.bio}</p>}
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-5 w-5 text-matcha" />
+                      <span>Joined {joinDate}</span>
                     </div>
-                    {isOwnProfile && (
-                      <div className="mt-6">
-                        <Link href="/settings" className="btn-secondary inline-flex items-center gap-2">
-                          Edit Profile
-                        </Link>
+                    {profile.location && (
+                      <div className="flex items-center gap-2">
+                        <span>📍</span>
+                        <span>{profile.location}</span>
                       </div>
                     )}
                   </div>
+                  {isOwnProfile && (
+                    <div className="mt-6">
+                      <Link href="/settings" className="btn-secondary inline-flex items-center gap-2">
+                        Edit Profile
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Stats Cards */}
+          {/* Stats Cards – beige-pink gradient */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
             {[
-              { icon: MessageSquare, label: 'Reviews', value: totalReviews, color: 'bg-blue-100 text-blue-600' },
-              { icon: Star, label: 'Avg Rating', value: averageRating > 0 ? averageRating.toFixed(1) : 'N/A', color: 'bg-gold/20 text-gold' },
-              { icon: Award, label: 'Contributions', value: totalReviews, color: 'bg-matcha/20 text-matcha' }
+              { icon: MessageSquare, label: 'Reviews', value: totalReviews, color: 'text-matcha' },
+              { icon: Star, label: 'Avg Rating', value: averageRating > 0 ? averageRating.toFixed(1) : 'N/A', color: 'text-gold' },
+              { icon: Award, label: 'Contributions', value: totalReviews, color: 'text-matcha' }
             ].map((stat, idx) => (
-              <div key={stat.label} className="content-box bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                <div className={`inline-flex items-center justify-center w-12 h-12 ${stat.color} rounded-xl mb-4`}>
+              <div
+                key={stat.label}
+                className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                style={{
+                  background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                }}
+              >
+                <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl bg-matcha/10 ${stat.color} mb-4`}>
                   <stat.icon className="h-6 w-6" />
                 </div>
                 <div className="text-3xl font-bold text-matcha-dark mb-1">{stat.value}</div>
@@ -144,8 +155,13 @@ export default async function UserProfilePage({ params }: PageProps) {
             ))}
           </div>
 
-          {/* Reviews Section */}
-          <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100 mb-8">
+          {/* Reviews Section – beige-pink gradient */}
+          <div
+            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h2 className="text-3xl font-bold text-matcha-dark mb-2">Reviews</h2>
@@ -157,7 +173,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                 {reviews.map((review: any, index: number) => (
                   <div key={review.id}>
                     {review.matchas && (
-                      <div className="mb-4 pb-4 border-b border-gray-100">
+                      <div className="mb-4 pb-4 border-b border-gray-200/50">
                         <Link href={`/matchas/${review.matchas.slug}`} className="group inline-flex items-center gap-3 hover:bg-matcha-light/20 p-3 -m-3 rounded-xl transition-all">
                           <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
                             {review.matchas.image_url ? (
@@ -188,8 +204,13 @@ export default async function UserProfilePage({ params }: PageProps) {
             )}
           </div>
 
-          {/* Collection Section */}
-          <div className="content-box bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+          {/* Collection Section – beige-pink gradient */}
+          <div
+            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Collection</h2>
             {collectionMatchas.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

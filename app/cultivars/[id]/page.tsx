@@ -8,7 +8,6 @@ import { DeleteCultivarButton } from '@/components/ui/DeleteCultivarButton';
 
 const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
-// Types for cultivar data
 interface StaticCultivar {
   id: string;
   name: string;
@@ -57,6 +56,7 @@ interface Matcha {
   price_usd: number;
   package_size_g: number;
   cultivars: string[] | null;
+  image_url: string | null;
   amazon_link: string | null;
   website_link: string | null;
   average_rating: number | null;
@@ -88,7 +88,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
   let cultivar: any = null;
   let fromDb = false;
 
-  // 1. Try to fetch from database
   const { data: dbData, error: dbError } = await supabase
     .from('cultivars')
     .select('*')
@@ -118,7 +117,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
       bestFor: c.best_for || [],
     };
   } else {
-    // 2. Fallback to static constants
     const staticCultivars = getAllCultivars();
     const match = staticCultivars.find(c => c.id === cultivarId);
     if (match) {
@@ -131,7 +129,6 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
     notFound();
   }
 
-  // Fetch matchas using this cultivar
   const { data: matchasData, error: matchasError } = await supabase
     .from('matchas')
     .select('*')
@@ -140,6 +137,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
 
   if (matchasError) console.error(matchasError);
 
+  // ✅ Include image_url in the mapping
   const matchasList: Matcha[] = (matchasData || []).map((m: any) => ({
     id: m.id,
     slug: m.slug,
@@ -150,6 +148,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
     price_usd: m.price,
     package_size_g: m.package_size,
     cultivars: m.cultivars || [],
+    image_url: m.image_url,
     amazon_link: m.amazon_affiliate_link,
     website_link: m.brand_website_link,
     average_rating: m.average_rating,
@@ -187,11 +186,13 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             )}
           </div>
 
-          {/* Header – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Header – Beige-Pink */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <div className="flex items-start gap-6">
               <div className="flex-shrink-0">
                 <div className="w-20 h-20 bg-gradient-to-br from-matcha to-green-600 rounded-2xl flex items-center justify-center shadow-lg">
@@ -214,29 +215,35 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Color & Aroma – Pink-Beige */}
+          {/* Color & Aroma */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
-                 style={{
-                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                 }}>
+            <div
+              className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
+              style={{
+                background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+              }}
+            >
               <h2 className="text-xl font-bold text-matcha-dark mb-3 flex items-center gap-2"><Sparkles className="h-5 w-5 text-matcha" /> Color</h2>
               <p className="text-gray-700">{cultivar.color}</p>
             </div>
-            <div className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
-                 style={{
-                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                 }}>
+            <div
+              className="rounded-2xl shadow-lg border border-gray-100/50 p-6"
+              style={{
+                background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+              }}
+            >
               <h2 className="text-xl font-bold text-matcha-dark mb-3 flex items-center gap-2"><Sparkles className="h-5 w-5 text-matcha" /> Aroma</h2>
               <p className="text-gray-700">{cultivar.aroma}</p>
             </div>
           </div>
 
-          {/* Flavor Profile – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Flavor Profile */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Flavor Profile</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.entries(cultivar.flavorProfile).map(([key, value]) => {
@@ -256,11 +263,13 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Characteristics – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Characteristics */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-2xl font-bold text-matcha-dark mb-4">Characteristics</h2>
             <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {cultivar.characteristics.map((char: string, idx: number) => (
@@ -269,20 +278,24 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </ul>
           </div>
 
-          {/* History – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* History */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-2xl font-bold text-matcha-dark mb-4">History</h2>
             <p className="text-gray-700 leading-relaxed">{cultivar.history}</p>
           </div>
 
-          {/* Best For – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Best For */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8 mb-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-2xl font-bold text-matcha-dark mb-4 flex items-center gap-2"><Award className="h-6 w-6 text-matcha" /> Best For</h2>
             <div className="flex flex-wrap gap-2">
               {cultivar.bestFor.map((use: string, idx: number) => (
@@ -291,11 +304,13 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
             </div>
           </div>
 
-          {/* Matchas Using This Cultivar – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg border border-gray-100/50 p-8"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Matchas Using This Cultivar */}
+          <div
+            className="rounded-2xl shadow-lg border border-gray-100/50 p-8"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-2xl font-bold text-matcha-dark mb-6">Matchas Using {cultivar.name}</h2>
             {matchasList.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -312,6 +327,7 @@ export default async function CultivarDetailPage({ params }: { params: { id: str
                     packageSizeG={matcha.package_size_g}
                     pricePerGram={pricePerGram(matcha.price_usd, matcha.package_size_g)}
                     cultivars={matcha.cultivars || []}
+                    imageUrl={matcha.image_url} // ✅ pass imageUrl
                     averageRating={matcha.average_rating}
                     reviewCount={matcha.review_count}
                   />

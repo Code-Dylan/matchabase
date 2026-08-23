@@ -106,34 +106,43 @@ export default function BrowseContent() {
 
   return (
     <div className="container-custom max-w-7xl relative z-10">
-      {/* Title Section – Frosted Glass for readability */}
+      {/* Title Section – Frosted Glass */}
       <div className="mb-8 p-6 rounded-2xl frosted">
-        <h1 className="text-5xl font-bold text-white mb-3">
-          Browse Matchas
-        </h1>
+        <h1 className="text-5xl font-bold text-white mb-3">Browse Matchas</h1>
         <p className="text-xl text-white/80">
           Discover and compare matcha products from premium brands worldwide
         </p>
       </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Filters with blobs */}
+        {/* ============================================
+            FILTERS – with pink blobs and black text
+            ============================================ */}
         <div className="lg:col-span-1">
-          <div className="sticky top-4 relative overflow-hidden rounded-2xl isolate">
+          <div
+            className="sticky top-4 relative overflow-hidden rounded-2xl isolate"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <PinkBlobs />
-            <div className="relative z-10">
+            <div className="relative z-10 [&_*:not(.btn-primary)]:text-black [&_.btn-primary]:text-white [&_.btn-primary]:bg-matcha-dark [&_.btn-primary]:hover:bg-matcha-sage [&_.btn-primary]:shadow-md [&_.btn-primary]:hover:shadow-lg [&_.btn-primary]:px-6 [&_.btn-primary]:py-3 [&_.btn-primary]:rounded-xl [&_.btn-primary]:font-semibold [&_.btn-primary]:transition-all [&_.btn-primary]:border-none [&_.btn-primary]:hover:-translate-y-0.5">
               <MatchaFilters currentFilters={currentFilters} onFilterChange={handleFilterChange} />
             </div>
           </div>
         </div>
 
         <div className="lg:col-span-3">
-          {/* Results count with blobs */}
+          {/* Results count */}
           {!loading && (
-            <div className="mb-6 relative overflow-hidden rounded-xl isolate">
+            <div className="mb-6 relative overflow-hidden rounded-xl isolate"
+                 style={{
+                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                 }}>
               <PinkBlobs />
-              <div className="relative z-10 p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+              <div className="relative z-10 p-4 bg-white rounded-xl border border-gray-100 shadow-sm [&_*]:text-black">
                 <div className="flex items-center justify-between">
-                  <div className="text-gray-700">
+                  <div>
                     Showing <span className="font-bold text-matcha-dark">{matchas.length}</span> of{' '}
                     <span className="font-bold text-matcha-dark">{totalCount}</span> matchas
                     {hasFilters && <span className="ml-2 text-matcha font-semibold">(filtered)</span>}

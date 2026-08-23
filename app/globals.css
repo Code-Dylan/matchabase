@@ -7,39 +7,24 @@
    ============================================ */
 
 :root {
-  /* Dark Matcha – deep forest green (for dark sections) */
   --matcha-deep: #1a2a1a;
   --matcha-forest: #1f2e1f;
   --matcha-sage: #4a6b4a;
-
-  /* Beige / Cream base */
   --beige: #f5efe6;
   --beige-warm: #ede4d8;
   --beige-pale: #faf6f0;
   --beige-light: #fdfaf5;
-
-  /* Cherry Blossom Pink – subtle */
   --sakura: #e8c8c8;
   --sakura-soft: rgba(232, 200, 200, 0.15);
   --sakura-glow: rgba(232, 200, 200, 0.08);
-
-  /* Accent Greens */
   --matcha-green: #7FB069;
   --matcha-dark: #5a8049;
-
-  /* Text */
   --text-ivory: #f5efe6;
   --text-ivory-muted: rgba(245, 239, 230, 0.6);
   --text-dark: #2a2420;
   --text-dark-muted: rgba(42, 36, 32, 0.6);
-
-  /* Font */
   --font-heading: 'Cormorant Garamond', serif;
 }
-
-/* ============================================
-   BASE STYLES
-   ============================================ */
 
 @layer base {
   body {
@@ -55,11 +40,24 @@
     font-family: var(--font-heading), serif !important;
     font-weight: 600;
     letter-spacing: 0.02em;
+    color: var(--text-ivory);
   }
 
   h1 { @apply text-4xl md:text-5xl; }
   h2 { @apply text-3xl md:text-4xl; }
   h3 { @apply text-2xl md:text-3xl; }
+
+  p {
+    color: var(--text-ivory-muted);
+  }
+
+  a {
+    color: var(--matcha-green);
+    transition: color 0.3s ease;
+  }
+  a:hover {
+    color: #8cc07a;
+  }
 }
 
 /* ============================================
@@ -87,7 +85,7 @@
 }
 
 /* ============================================
-   HERO SECTION – Fixed with z-index
+   HERO SECTION
    ============================================ */
 
 .hero-section {
@@ -124,7 +122,7 @@
    ============================================ */
 
 .frosted {
-  background: rgba(253, 248, 240, 0.06);
+  background: rgba(253, 248, 240, 0.08);
   backdrop-filter: blur(18px) saturate(130%);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -134,7 +132,6 @@
 .frosted-search {
   background: rgba(253, 248, 240, 0.08);
   backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 20px;
   transition: border-color 0.5s ease, box-shadow 0.5s ease;
@@ -175,11 +172,9 @@
   background: var(--matcha-sage);
 }
 
-/* Frosted card on dark */
 .frosted-card {
   background: rgba(253, 248, 240, 0.05);
   backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
   border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 16px;
   padding: 24px;
@@ -189,6 +184,10 @@
 .frosted-card:hover {
   border-color: rgba(232, 200, 200, 0.12);
   transform: translateY(-4px);
+}
+
+.frosted-card * {
+  color: var(--text-ivory);
 }
 
 /* ============================================
@@ -218,7 +217,7 @@
 }
 
 /* ============================================
-   PINK ATMOSPHERIC BLOBS – Properly Contained
+   PINK ATMOSPHERIC BLOBS
    ============================================ */
 
 .blob {
@@ -281,7 +280,7 @@
 }
 
 /* ============================================
-   SAKURA ACCENTS – Color only
+   SAKURA ACCENTS
    ============================================ */
 
 .sakura-bg { background: var(--sakura-soft); }
@@ -301,7 +300,6 @@
   color: white;
   border: none;
 }
-
 .btn-primary-dark:hover {
   background: #4a6f3a;
 }
@@ -312,7 +310,6 @@
   color: var(--text-ivory);
   border: 1px solid rgba(245, 239, 230, 0.12);
 }
-
 .btn-secondary-ivory:hover {
   background: rgba(245, 239, 230, 0.15);
 }
@@ -323,7 +320,6 @@
   color: white;
   border: none;
 }
-
 .btn-primary-light:hover {
   background: #4a6f3a;
 }
@@ -334,7 +330,6 @@
   color: var(--text-dark);
   border: 1px solid rgba(42, 36, 32, 0.08);
 }
-
 .btn-secondary-light:hover {
   background: rgba(42, 36, 32, 0.08);
 }
@@ -346,9 +341,15 @@
 .navbar-beige {
   background: rgba(245, 239, 230, 0.92);
   backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-bottom: 1px solid rgba(232, 200, 200, 0.15);
   box-shadow: 0 2px 20px rgba(232, 200, 200, 0.04);
+}
+
+.navbar-beige a {
+  color: var(--matcha-dark);
+}
+.navbar-beige a:hover {
+  color: var(--matcha);
 }
 
 .footer-dark {

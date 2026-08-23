@@ -18,7 +18,6 @@ export function SecuritySettings() {
     setSuccess(false);
     setLoading(true);
 
-    // Validation
     if (newPassword.length < 8) {
       setError('New password must be at least 8 characters');
       setLoading(false);
@@ -74,7 +73,7 @@ export function SecuritySettings() {
 
       <form onSubmit={handlePasswordChange} className="space-y-4">
         <div>
-          <label htmlFor="currentPassword" className="block text-sm font-medium text-matcha-dark mb-2">
+          <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-800 mb-2">
             Current Password
           </label>
           <input
@@ -84,12 +83,12 @@ export function SecuritySettings() {
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Enter current password"
             required
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-gray-800 bg-white"
           />
         </div>
 
         <div>
-          <label htmlFor="newPassword" className="block text-sm font-medium text-matcha-dark mb-2">
+          <label htmlFor="newPassword" className="block text-sm font-medium text-gray-800 mb-2">
             New Password
           </label>
           <input
@@ -100,15 +99,15 @@ export function SecuritySettings() {
             placeholder="Enter new password"
             required
             minLength={8}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-gray-800 bg-white"
           />
-          <p className="mt-1 text-xs text-text-secondary">
+          <p className="mt-1 text-xs text-gray-600">
             Must be at least 8 characters
           </p>
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-matcha-dark mb-2">
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-800 mb-2">
             Confirm New Password
           </label>
           <input
@@ -119,14 +118,15 @@ export function SecuritySettings() {
             placeholder="Confirm new password"
             required
             minLength={8}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-gray-800 bg-white"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ background: 'var(--matcha-dark)', border: 'none' }}
         >
           {loading ? 'Updating...' : 'Update Password'}
         </button>

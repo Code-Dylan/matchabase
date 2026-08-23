@@ -100,47 +100,63 @@ export default function HomePage() {
       </section>
 
       {/* ============================================
-          BEIGE JOURNEY – WITH pink blobs
+          BEIGE JOURNEY – WITH pink blobs (working)
           ============================================ */}
       <section className="section-beige py-20 px-4 relative overflow-hidden isolate">
         <PinkBlobs />
         <div className="absolute inset-x-0 top-0 h-32 sakura-gradient-top pointer-events-none" />
         <div className="container-custom max-w-5xl relative z-10">
           <div className="text-center mb-16">
-            <span className="text-sm font-medium text-sakura tracking-widest uppercase">How It Works</span>
-            <h2 className="text-4xl md:text-5xl font-bold text-dark mt-3">
+            <span className="text-sm font-medium text-matcha-dark tracking-widest uppercase">
+              How It Works
+            </span>
+            <h2 className="text-4xl md:text-5xl font-bold text-matcha-dark mt-3">
               Your Matcha Journey
             </h2>
-            <p className="text-dark-muted text-lg max-w-2xl mx-auto mt-4">
-              From discovery to tasting notes – everything you need to explore the world of matcha.
+            <p className="text-matcha text-lg max-w-2xl mx-auto mt-4">
+              From discovery to tasting notes there is everything you need to explore the world of matcha.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Search, title: 'Discover', desc: 'Browse our extensive database of matcha products from premium brands worldwide.' },
-              { icon: TrendingUp, title: 'Review', desc: 'Share your tasting notes and experiences with the community.' },
-              { icon: Users, title: 'Connect', desc: 'Join thousands of matcha enthusiasts exploring together.' },
+              {
+                icon: Search,
+                title: 'Discover',
+                desc: 'Browse our extensive database of matcha products from premium brands worldwide.',
+              },
+              {
+                icon: TrendingUp,
+                title: 'Review',
+                desc: 'Share your tasting notes and experiences with the community.',
+              },
+              {
+                icon: Users,
+                title: 'Connect',
+                desc: 'Join thousands of matcha enthusiasts exploring together.',
+              },
             ].map((item, i) => (
               <div key={i} className="beige-card text-center">
-                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl sakura-icon-bg text-sakura mb-5`}>
-                  <item.icon className="h-8 w-8" />
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-matcha/10 text-matcha-dark mb-5">
+                  <item.icon className="h-8 w-8 stroke-2" />
                 </div>
-                <h3 className="text-xl font-bold text-dark mb-3">{item.title}</h3>
-                <p className="text-dark-muted text-sm leading-relaxed">{item.desc}</p>
+                <h3 className="text-xl font-bold text-matcha-dark mb-3">{item.title}</h3>
+                <p className="text-matcha text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
 
           <div className="flex items-center justify-center gap-4 my-16">
-            <div className="h-px w-16 sakura-border opacity-40" />
-            <span className="text-sm text-dark-muted font-medium tracking-widest sakura-text opacity-60">Community Driven</span>
-            <div className="h-px w-16 sakura-border opacity-40" />
+            <div className="h-px w-16 bg-matcha/30" />
+            <span className="text-sm text-matcha-dark font-medium tracking-widest opacity-80">
+              Community Driven
+            </span>
+            <div className="h-px w-16 bg-matcha/30" />
           </div>
 
           <div className="beige-card text-center max-w-3xl mx-auto">
-            <h3 className="text-2xl font-bold text-dark mb-4">Ready to Explore?</h3>
-            <p className="text-dark-muted mb-8 max-w-lg mx-auto">
+            <h3 className="text-2xl font-bold text-matcha-dark mb-4">Ready to Explore?</h3>
+            <p className="text-matcha mb-8 max-w-lg mx-auto">
               Join thousands of matcha lovers discovering and reviewing their favorite products.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">

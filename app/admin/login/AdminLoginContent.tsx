@@ -34,7 +34,7 @@ export default function AdminLoginContent() {
         return;
       }
 
-      document.cookie = 'admin_session=true; path=/; max-age=3600';
+      document.cookie = 'admin_session=true; path=/; max-age=1800';
       window.location.href = redirectTo;
     } catch (err) {
       setError('An error occurred. Please try again.');

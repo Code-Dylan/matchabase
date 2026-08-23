@@ -1,3 +1,5 @@
+import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { ProfileSettings } from '@/components/settings/ProfileSettings';
 import { AccountSettings } from '@/components/settings/AccountSettings';
 import { SecuritySettings } from '@/components/settings/SecuritySettings';
@@ -14,7 +16,6 @@ export default async function SettingsPage() {
     redirect('/login');
   }
 
-  // Fetch profile – cast to any to avoid 'never' type
   const { data: profileRaw } = await supabase
     .from('user_profiles')
     .select('*')
@@ -25,18 +26,18 @@ export default async function SettingsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
+      <Navbar />
 
       <main className="flex-1 py-12 relative overflow-hidden">
-        {/* Removed DottedBackground */}
         <div className="container-custom max-w-4xl relative z-10">
           <div className="mb-12 text-center animate-fadeInUp">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
               <SettingsIcon className="h-8 w-8 text-white" />
             </div>
-            <h1 className="text-5xl font-bold text-matcha-dark mb-4">
+            <h1 className="text-5xl font-bold text-white mb-4">
               Account Settings
             </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-xl text-white/80 max-w-2xl mx-auto">
               Manage your profile, account preferences, and security settings
             </p>
           </div>
@@ -130,6 +131,7 @@ export default async function SettingsPage() {
         </div>
       </main>
 
+      <Footer />
     </div>
   );
 }

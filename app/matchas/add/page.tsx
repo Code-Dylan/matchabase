@@ -16,7 +16,6 @@ export default async function AddMatchaPage() {
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-12 relative overflow-hidden">
         <div className="container-custom max-w-4xl relative z-10">
-          {/* Title Section – Frosted Glass */}
           <div className="text-center mb-8 p-6 rounded-2xl frosted">
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-matcha to-green-600 rounded-2xl mb-6 shadow-lg shadow-matcha/30">
               <Plus className="h-8 w-8 text-white" />
@@ -44,10 +43,15 @@ export default async function AddMatchaPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden relative isolate">
+          <div
+            className="beige-pink-bg rounded-2xl shadow-xl border border-gray-200/50 overflow-hidden relative isolate"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <PinkBlobs />
             <div className="relative z-10">
-              <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200">
+              <div className="bg-gradient-to-r from-matcha-light to-matcha-light/50 px-8 py-6 border-b border-gray-200/50">
                 <div className="flex items-center gap-3">
                   <Leaf className="h-6 w-6 text-matcha-dark" />
                   <h2 className="text-2xl font-bold text-matcha-dark">Matcha Information</h2>

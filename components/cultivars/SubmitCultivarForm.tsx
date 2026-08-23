@@ -61,7 +61,6 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
     setError('');
     setLoading(true);
 
-    // Basic validation
     if (!name.trim()) { setError('Cultivar name required'); setLoading(false); return; }
     if (!description.trim()) { setError('Description required'); setLoading(false); return; }
     if (characteristics.length === 0) { setError('Select at least one characteristic'); setLoading(false); return; }
@@ -72,7 +71,7 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
       const res = await fetch('/api/cultivars/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // ✅ sends cookies so the API can authenticate
+        credentials: 'include',
         body: JSON.stringify({
           name: name.trim(),
           nameJapanese: nameJapanese.trim(),
@@ -87,7 +86,6 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
       });
 
       if (res.status === 401) {
-        // Not logged in – redirect to login with return URL
         router.push(`/login?redirect=${encodeURIComponent('/cultivars/submit')}`);
         return;
       }
@@ -120,18 +118,33 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
       {error && <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg">{error}</div>}
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Cultivar Name (English) *</label>
-        <input type="text" value={name} onChange={e => setName(e.target.value)} required className="w-full px-4 py-2 border rounded-lg focus:ring-matcha" />
+        <label className="block text-sm font-medium text-gray-800 mb-1">Cultivar Name (English) *</label>
+        <input
+          type="text"
+          value={name}
+          onChange={e => setName(e.target.value)}
+          required
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Traditional Name (Optional)</label>
-        <input type="text" value={nameJapanese} onChange={e => setNameJapanese(e.target.value)} className="w-full px-4 py-2 border rounded-lg" />
+        <label className="block text-sm font-medium text-gray-800 mb-1">Traditional Name (Optional)</label>
+        <input
+          type="text"
+          value={nameJapanese}
+          onChange={e => setNameJapanese(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Tier *</label>
-        <select value={tier} onChange={e => setTier(e.target.value)} className="w-full px-4 py-2 border rounded-lg">
+        <label className="block text-sm font-medium text-gray-800 mb-1">Tier *</label>
+        <select
+          value={tier}
+          onChange={e => setTier(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        >
           <option value="common">Common</option>
           <option value="premium">Premium</option>
           <option value="heritage">Heritage</option>
@@ -140,8 +153,12 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Rarity *</label>
-        <select value={rarity} onChange={e => setRarity(e.target.value)} className="w-full px-4 py-2 border rounded-lg">
+        <label className="block text-sm font-medium text-gray-800 mb-1">Rarity *</label>
+        <select
+          value={rarity}
+          onChange={e => setRarity(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        >
           <option value="very-common">Very Common</option>
           <option value="common">Common</option>
           <option value="uncommon">Uncommon</option>
@@ -151,77 +168,114 @@ export function SubmitCultivarForm({ userId }: { userId: string }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Description *</label>
-        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} required className="w-full px-4 py-2 border rounded-lg" />
+        <label className="block text-sm font-medium text-gray-800 mb-1">Description *</label>
+        <textarea
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+          rows={4}
+          required
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Characteristics (max 6) *</label>
+        <label className="block text-sm font-medium text-gray-800 mb-1">Characteristics (max 6) *</label>
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
           <input
             type="text"
             value={charSearch}
             onChange={e => setCharSearch(e.target.value)}
             placeholder="Search characteristics..."
-            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-matcha"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
           />
           {charSearch && (
             <button type="button" onClick={() => setCharSearch('')} className="absolute right-3 top-2.5">
-              <X className="h-4 w-4 text-gray-400" />
+              <X className="h-4 w-4 text-gray-500" />
             </button>
           )}
         </div>
-        <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
-          {filteredChars.map(opt => (
-            <label key={opt} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
-              <input type="checkbox" checked={characteristics.includes(opt)} onChange={() => toggleChar(opt)} className="text-matcha" />
-              <span className="text-sm">{opt}</span>
-            </label>
-          ))}
+        <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto bg-white">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            {filteredChars.map(opt => (
+              <label key={opt} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded text-gray-800">
+                <input
+                  type="checkbox"
+                  checked={characteristics.includes(opt)}
+                  onChange={() => toggleChar(opt)}
+                  className="text-matcha"
+                />
+                <span className="text-sm">{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
-        <p className="text-xs text-gray-500 mt-1">Selected: {characteristics.length}/6</p>
+        <p className="text-xs text-gray-600 mt-1">Selected: {characteristics.length}/6</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">History *</label>
-        <textarea value={history} onChange={e => setHistory(e.target.value)} rows={3} required className="w-full px-4 py-2 border rounded-lg" />
+        <label className="block text-sm font-medium text-gray-800 mb-1">History *</label>
+        <textarea
+          value={history}
+          onChange={e => setHistory(e.target.value)}
+          rows={3}
+          required
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Best For Tags (max 5) *</label>
+        <label className="block text-sm font-medium text-gray-800 mb-1">Best For Tags (max 5) *</label>
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
           <input
             type="text"
             value={bestForSearch}
             onChange={e => setBestForSearch(e.target.value)}
             placeholder="Search best for tags..."
-            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-matcha"
+            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
           />
           {bestForSearch && (
             <button type="button" onClick={() => setBestForSearch('')} className="absolute right-3 top-2.5">
-              <X className="h-4 w-4 text-gray-400" />
+              <X className="h-4 w-4 text-gray-500" />
             </button>
           )}
         </div>
-        <div className="border rounded-lg p-3 max-h-48 overflow-y-auto grid grid-cols-2 md:grid-cols-3 gap-2">
-          {filteredBestFor.map(tag => (
-            <label key={tag} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded">
-              <input type="checkbox" checked={bestForTags.includes(tag)} onChange={() => toggleBestFor(tag)} className="text-matcha" />
-              <span className="text-sm">{tag}</span>
-            </label>
-          ))}
+        <div className="border border-gray-300 rounded-lg p-3 max-h-48 overflow-y-auto bg-white">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            {filteredBestFor.map(tag => (
+              <label key={tag} className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1 rounded text-gray-800">
+                <input
+                  type="checkbox"
+                  checked={bestForTags.includes(tag)}
+                  onChange={() => toggleBestFor(tag)}
+                  className="text-matcha"
+                />
+                <span className="text-sm">{tag}</span>
+              </label>
+            ))}
+          </div>
         </div>
-        <p className="text-xs text-gray-500 mt-1">Selected: {bestForTags.length}/5</p>
+        <p className="text-xs text-gray-600 mt-1">Selected: {bestForTags.length}/5</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-matcha-dark mb-1">Source/Reference (Optional)</label>
-        <input type="url" value={source} onChange={e => setSource(e.target.value)} className="w-full px-4 py-2 border rounded-lg" />
+        <label className="block text-sm font-medium text-gray-800 mb-1">Source/Reference (Optional)</label>
+        <input
+          type="url"
+          value={source}
+          onChange={e => setSource(e.target.value)}
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800 bg-white"
+        />
       </div>
 
-      <button type="submit" disabled={loading} className="w-full btn-primary py-3 disabled:opacity-50">
+      {/* ✅ Submit Button – Explicit green background */}
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full text-lg py-4 disabled:opacity-50 text-white font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5"
+        style={{ background: 'var(--matcha-dark)', border: 'none' }}
+      >
         {loading ? 'Submitting...' : 'Submit Cultivar'}
       </button>
     </form>

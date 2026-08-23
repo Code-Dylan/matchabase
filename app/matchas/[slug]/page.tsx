@@ -111,11 +111,13 @@ export default async function MatchaDetailPage({ params }: PageProps) {
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-8 relative overflow-hidden">
         <div className="container-custom max-w-6xl relative z-10">
-          {/* Pink-Beige Card Background */}
-          <div className="rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100/50"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Main Card – Beige-Pink */}
+          <div
+            className="beige-pink-bg rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100/50"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <div className="order-1">
                 <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl overflow-hidden shadow-lg">
@@ -193,11 +195,13 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Production Details – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg p-8 mb-8 border border-gray-100/50"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Production Details – Beige-Pink */}
+          <div
+            className="beige-pink-bg rounded-2xl shadow-lg p-8 mb-8 border border-gray-100/50"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Production Details</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
@@ -214,37 +218,45 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Flavor & Color Profiles – Pink-Beige */}
+          {/* Flavor & Color Profiles – Beige-Pink */}
           {reviews.length > 0 && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                     style={{
-                       background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                     }}>
+                <div
+                  className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                  style={{
+                    background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                  }}
+                >
                   <FlavorProfileDisplay {...{ avgUmami, avgSweetness, avgVegetal, avgCreaminess, avgAstringency, avgBitterness, reviewCount: reviews.length }} />
                 </div>
-                <div className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                     style={{
-                       background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                     }}>
+                <div
+                  className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                  style={{
+                    background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                  }}
+                >
                   <ColorProfileDisplay {...{ avgDryPowder, avgWhisked, avgLatte, reviewCount: reviews.length }} />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 {avgPowderFineness > 0 && (
-                  <div className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                       style={{
-                         background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                       }}>
+                  <div
+                    className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                    style={{
+                      background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                    }}
+                  >
                     <PowderQualityDisplay avgFineness={avgPowderFineness} reviewCount={reviews.length} />
                   </div>
                 )}
                 {bestForData.length > 0 && (
-                  <div className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                       style={{
-                         background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                       }}>
+                  <div
+                    className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                    style={{
+                      background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+                    }}
+                  >
                     <BestForDisplay bestForData={bestForData} reviewCount={reviews.length} />
                   </div>
                 )}
@@ -252,11 +264,13 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             </>
           )}
 
-          {/* Reviews Section – Pink-Beige */}
-          <div className="rounded-2xl shadow-lg p-8 border border-gray-100/50"
-               style={{
-                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-               }}>
+          {/* Reviews Section – Beige-Pink */}
+          <div
+            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
             <div className="flex items-center justify-between mb-8">
               <div><h2 className="text-3xl font-bold text-matcha-dark mb-2">Community Reviews</h2><p className="text-gray-600">{reviews.length} reviews</p></div>
               {user && <Link href={`/matchas/${params.slug}/review`} className="btn-primary">Write a Review</Link>}

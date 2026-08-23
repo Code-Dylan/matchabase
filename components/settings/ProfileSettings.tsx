@@ -51,7 +51,6 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
         return;
       }
 
-      // ✅ Force a full page reload to update the UI with the new profile data
       window.location.reload();
     } catch (err: any) {
       console.error('Profile update error:', err);
@@ -76,7 +75,7 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
       )}
 
       <div>
-        <label htmlFor="displayName" className="block text-sm font-medium text-matcha-dark mb-2">
+        <label htmlFor="displayName" className="block text-sm font-medium text-gray-800 mb-2">
           Display Name *
         </label>
         <input
@@ -87,15 +86,15 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
           placeholder="Your name"
           required
           maxLength={50}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-gray-800 bg-white"
         />
-        <p className="mt-1 text-xs text-text-secondary">
+        <p className="mt-1 text-xs text-gray-600">
           This is how your name will appear on reviews and comments
         </p>
       </div>
 
       <div>
-        <label htmlFor="bio" className="block text-sm font-medium text-matcha-dark mb-2">
+        <label htmlFor="bio" className="block text-sm font-medium text-gray-800 mb-2">
           Bio (Optional)
         </label>
         <textarea
@@ -105,15 +104,16 @@ export function ProfileSettings({ profile, userId }: ProfileSettingsProps) {
           placeholder="Tell us about yourself..."
           rows={4}
           maxLength={500}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha resize-none"
+          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-gray-800 bg-white resize-none"
         />
-        <p className="mt-1 text-xs text-text-secondary">{bio.length}/500 characters</p>
+        <p className="mt-1 text-xs text-gray-600">{bio.length}/500 characters</p>
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+        className="px-6 py-3 font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+        style={{ background: 'var(--matcha-dark)', border: 'none' }}
       >
         {loading ? 'Saving...' : 'Save Changes'}
       </button>
