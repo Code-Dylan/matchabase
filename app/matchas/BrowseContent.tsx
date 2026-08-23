@@ -6,6 +6,7 @@ import { MatchaCard } from '@/components/matchas/MatchaCard';
 import { MatchaFilters } from '@/components/matchas/MatchaFilters';
 import { createClient } from '@/lib/supabase/client';
 import { PinkBlobs } from '@/components/ui/PinkBlobs';
+import { Filter, X } from 'lucide-react';
 
 export default function BrowseContent() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function BrowseContent() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const currentFilters = {
     search: searchParams.get('search') || '',
@@ -100,24 +102,69 @@ export default function BrowseContent() {
     if (newFilters.minPrice) params.set('minPrice', newFilters.minPrice);
     if (newFilters.maxPrice) params.set('maxPrice', newFilters.maxPrice);
     router.push(`/matchas?${params.toString()}`);
+    setShowFilters(false);
   }
 
   const hasFilters = !!(currentFilters.search || currentFilters.cultivars.length || currentFilters.origin || currentFilters.minPrice || currentFilters.maxPrice);
 
   return (
     <div className="container-custom max-w-7xl relative z-10">
-      {/* Title Section – Frosted Glass */}
-      <div className="mb-8 p-6 rounded-2xl frosted">
-        <h1 className="text-5xl font-bold text-white mb-3">Browse Matchas</h1>
-        <p className="text-xl text-white/80">
-          Discover and compare matcha products from premium brands worldwide
-        </p>
+      {/* Title */}
+      <div className="mb-6 p-4 rounded-2xl frosted">
+        <h1 className="text-3xl md:text-5xl font-bold text-white mb-2">Browse Matchas</h1>
+        <p className="text-sm md:text-xl text-white/80">Discover and compare matcha products from premium brands worldwide</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* ============================================
-            FILTERS – with pink blobs and black text
-            ============================================ */}
+      {/* Mobile Filter Toggle */}
+      <div className="lg:hidden mb-4 flex items-center justify-between">
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-xl text-white border border-white/20 hover:bg-white/20 transition-colors"
+        >
+          <Filter className="h-5 w-5" />
+          <span>Filters</span>
+          {hasFilters && <span className="ml-1 text-xs bg-matcha text-white rounded-full px-2 py-0.5">•</span>}
+        </button>
+        {hasFilters && (
+          <button
+            onClick={() => {
+              router.push('/matchas');
+              setShowFilters(false);
+            }}
+            className="text-sm text-white/60 hover:text-white transition-colors"
+          >
+            Clear All
+          </button>
+        )}
+      </div>
+
+      {/* Mobile Filters Dropdown */}
+      {showFilters && (
+        <div className="lg:hidden relative mb-4">
+          <div className="absolute right-0 top-0 z-20">
+            <button
+              onClick={() => setShowFilters(false)}
+              className="p-2 text-white/70 hover:text-white transition-colors"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div
+            className="relative rounded-2xl overflow-hidden isolate"
+            style={{
+              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+            }}
+          >
+            <PinkBlobs />
+            <div className="relative z-10 p-4 [&_*:not(.btn-primary)]:text-black [&_.btn-primary]:text-white [&_.btn-primary]:bg-matcha-dark [&_.btn-primary]:hover:bg-matcha-sage [&_.btn-primary]:shadow-md [&_.btn-primary]:hover:shadow-lg [&_.btn-primary]:px-6 [&_.btn-primary]:py-3 [&_.btn-primary]:rounded-xl [&_.btn-primary]:font-semibold [&_.btn-primary]:transition-all [&_.btn-primary]:border-none [&_.btn-primary]:hover:-translate-y-0.5">
+              <MatchaFilters currentFilters={currentFilters} onFilterChange={handleFilterChange} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Filters Sidebar */}
+      <div className="hidden lg:grid lg:grid-cols-4 gap-8">
         <div className="lg:col-span-1">
           <div
             className="sticky top-4 relative overflow-hidden rounded-2xl isolate"
@@ -135,10 +182,12 @@ export default function BrowseContent() {
         <div className="lg:col-span-3">
           {/* Results count */}
           {!loading && (
-            <div className="mb-6 relative overflow-hidden rounded-xl isolate"
-                 style={{
-                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                 }}>
+            <div
+              className="mb-6 relative overflow-hidden rounded-xl isolate"
+              style={{
+                background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
+              }}
+            >
               <PinkBlobs />
               <div className="relative z-10 p-4 bg-white rounded-xl border border-gray-100 shadow-sm [&_*]:text-black">
                 <div className="flex items-center justify-between">
@@ -148,7 +197,10 @@ export default function BrowseContent() {
                     {hasFilters && <span className="ml-2 text-matcha font-semibold">(filtered)</span>}
                   </div>
                   {hasFilters && (
-                    <button onClick={() => router.push('/matchas')} className="text-sm text-matcha hover:text-matcha-dark font-semibold">
+                    <button
+                      onClick={() => router.push('/matchas')}
+                      className="text-sm text-matcha hover:text-matcha-dark font-semibold"
+                    >
                       Clear All Filters
                     </button>
                   )}
@@ -169,7 +221,7 @@ export default function BrowseContent() {
             </div>
           )}
           {!loading && matchas.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
               {matchas.map((matcha) => {
                 const pricePerGram = matcha.price_per_gram || (matcha.price / matcha.package_size);
                 return (
@@ -204,6 +256,45 @@ export default function BrowseContent() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* On mobile, the results grid is outside the desktop grid */}
+      <div className="lg:hidden">
+        {!loading && matchas.length > 0 && (
+          <div className="grid grid-cols-2 gap-3">
+            {matchas.map((matcha) => {
+              const pricePerGram = matcha.price_per_gram || (matcha.price / matcha.package_size);
+              return (
+                <MatchaCard
+                  key={matcha.id}
+                  id={matcha.id}
+                  slug={matcha.slug}
+                  brandName={matcha.brand_name}
+                  productName={matcha.product_name}
+                  imageUrl={matcha.image_url}
+                  priceUsd={Number(matcha.price)}
+                  packageSizeG={Number(matcha.package_size)}
+                  pricePerGram={Number(pricePerGram)}
+                  averageRating={matcha.average_rating}
+                  reviewCount={matcha.review_count}
+                  cultivars={matcha.cultivars || []}
+                  originCountry={matcha.origin_country}
+                  originRegion={matcha.origin_region}
+                />
+              );
+            })}
+          </div>
+        )}
+        {!loading && matchas.length === 0 && (
+          <div className="text-center py-20 bg-white rounded-3xl shadow-lg border border-gray-100">
+            <div className="text-9xl mb-6 animate-float">🔍</div>
+            <h3 className="text-3xl font-bold text-matcha-dark mb-4">No matchas found</h3>
+            <p className="text-xl text-gray-600 mb-8 max-w-md mx-auto">Try adjusting your filters or search terms to discover more matchas</p>
+            <button onClick={() => router.push('/matchas')} className="btn-primary text-lg px-8 py-4 shadow-xl">
+              Clear All Filters
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
