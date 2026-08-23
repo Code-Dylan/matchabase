@@ -6,9 +6,11 @@ export function MatchaParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // ✅ Use `!` to assert that these are definitely not null
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext('2d', { alpha: false })!;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
 
     let W = 0,
       H = 0,
@@ -19,10 +21,12 @@ export function MatchaParticleBackground() {
     let animationFrame: number;
 
     const CONFIG = {
-      spacing: 14,
-      jitter: 3,
-      interactionRadius: 200,
-      explosionTrigger: 60,
+      spacing: 18,
+      jitter: 4.5,
+      interactionRadius: 125,
+      explosionRadius: 85,
+      baseSizeMin: 0.55,
+      baseSizeMax: 1.65,
     };
 
     const COLORS = [
@@ -43,12 +47,12 @@ export function MatchaParticleBackground() {
       W = window.innerWidth;
       H = window.innerHeight;
 
-      canvas.width = W * DPR;
-      canvas.height = H * DPR;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
+      canvas!.width = W * DPR;
+      canvas!.height = H * DPR;
+      canvas!.style.width = W + 'px';
+      canvas!.style.height = H + 'px';
 
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx!.setTransform(DPR, 0, 0, DPR, 0, 0);
       createField();
     }
 
@@ -58,6 +62,9 @@ export function MatchaParticleBackground() {
 
     function createField() {
       particles = [];
+      const cols = Math.ceil(W / CONFIG.spacing);
+      const rows = Math.ceil(H / CONFIG.spacing);
+
       for (let y = -CONFIG.spacing; y < H + CONFIG.spacing; y += CONFIG.spacing) {
         for (let x = -CONFIG.spacing; x < W + CONFIG.spacing; x += CONFIG.spacing) {
           if (Math.random() < 0.11) continue;
@@ -71,13 +78,22 @@ export function MatchaParticleBackground() {
             y: py,
             ox: px,
             oy: py,
-            size: random(0.55, 1.65),
+            vx: random(-0.04, 0.04),
+            vy: random(-0.04, 0.04),
+            size: random(CONFIG.baseSizeMin, CONFIG.baseSizeMax),
             baseSize: 0,
             color: c,
+            phase: random(0, Math.PI * 2),
+            seed: Math.random(),
             state: 'normal',
             timer: 0,
             fragments: [],
+            pulse: 0,
+            influence: 0,
           });
+
+          particles[particles.length - 1].baseSize =
+            particles[particles.length - 1].size;
         }
       }
     }
@@ -93,7 +109,8 @@ export function MatchaParticleBackground() {
 
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const distanceBias = Math.random() < 0.78 ? Math.pow(Math.random(), 1.8) : Math.random();
+        const distanceBias =
+          Math.random() < 0.78 ? Math.pow(Math.random(), 1.8) : Math.random();
         const speed = random(0.8, 3.8) * (0.55 + distanceBias);
 
         p.fragments.push({
@@ -115,13 +132,32 @@ export function MatchaParticleBackground() {
       const nearX = mouse.x - p.x;
       const nearY = mouse.y - p.y;
       const dist = Math.hypot(nearX, nearY);
+      const influence = mouse.active
+        ? Math.max(0, 1 - dist / CONFIG.interactionRadius)
+        : 0;
 
-      if (p.state === 'normal' && dist < CONFIG.explosionTrigger && mouse.active) {
-        spawnExplosion(p);
-      }
+      if (p.state === 'normal') {
+        p.x += p.vx * dt * 0.035;
+        p.y += p.vy * dt * 0.035;
 
-      if (p.state === 'exploding') {
+        p.x += Math.sin(time * 0.00045 + p.phase) * 0.0035 * dt;
+        p.y += Math.cos(time * 0.00038 + p.phase * 1.7) * 0.0035 * dt;
+
+        if (influence > 0) {
+          const push = influence * influence * 0.012 * dt;
+          p.x -= (nearX / Math.max(dist, 1)) * push;
+          p.y -= (nearY / Math.max(dist, 1)) * push;
+        }
+
+        p.x += (p.ox - p.x) * 0.0015 * dt;
+        p.y += (p.oy - p.y) * 0.0015 * dt;
+
+        if (dist < 7.5) {
+          spawnExplosion(p);
+        }
+      } else if (p.state === 'exploding') {
         p.timer += dt;
+
         for (const f of p.fragments) {
           f.x += f.vx * dt * 0.034;
           f.y += f.vy * dt * 0.034;
@@ -134,14 +170,20 @@ export function MatchaParticleBackground() {
 
           f.life -= FRAGMENT_LIFE_DECAY * dt;
         }
+
         if (p.timer > EXPLOSION_DURATION) {
           p.state = 'reforming';
           p.timer = 0;
         }
       } else if (p.state === 'reforming') {
         p.timer += dt;
+
         let allClose = true;
-        const strength = 0.0006 + Math.min(0.008, p.timer * 0.000003);
+
+        const baseStrength = 0.0006;
+        const maxStrength = 0.008;
+        const rampRate = 0.000003;
+        const strength = baseStrength + Math.min(maxStrength, p.timer * rampRate);
 
         for (const f of p.fragments) {
           const dx = p.ox - f.x;
@@ -150,10 +192,13 @@ export function MatchaParticleBackground() {
 
           f.vx += dx * strength * dt;
           f.vy += dy * strength * dt;
+
           f.vx *= Math.pow(0.9, dt * 0.045);
           f.vy *= Math.pow(0.9, dt * 0.045);
+
           f.x += f.vx * dt * 0.034;
           f.y += f.vy * dt * 0.034;
+
           f.life = Math.min(1, f.life + 0.0015 * dt);
 
           if (d > 6) allClose = false;
@@ -165,35 +210,68 @@ export function MatchaParticleBackground() {
           p.timer = 0;
         }
       }
+
+      p.pulse += dt * 0.004;
+      p.influence = influence;
     }
 
     function drawFragments(p: any) {
       for (const f of p.fragments) {
         const alpha = Math.max(0, Math.min(1, f.life));
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(118,205,59,${alpha * 0.72})`;
-        ctx.fill();
+        ctx!.beginPath();
+        ctx!.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx!.fillStyle = `rgba(118,205,59,${alpha * 0.72})`;
+        ctx!.fill();
       }
     }
 
-    function drawParticle(p: any) {
+    function drawParticle(p: any, time: number) {
+      const influence = p.influence || 0;
+
+      if (p.state === 'exploding' || p.state === 'reforming') {
+        drawFragments(p);
+      }
+
       if (p.state === 'normal') {
         const c = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
-        ctx.fill();
-      } else {
-        drawFragments(p);
+        const neon = [116, 255, 53];
+        const t = Math.pow(influence, 1.7);
+
+        const r = c[0] + (neon[0] - c[0]) * t;
+        const g = c[1] + (neon[1] - c[1]) * t;
+        const b = c[2] + (neon[2] - c[2]) * t;
+
+        const glow = Math.max(0, influence - 0.45);
+
+        if (glow > 0) {
+          ctx!.beginPath();
+          ctx!.arc(p.x, p.y, p.size + 2.8 * glow, 0, Math.PI * 2);
+          ctx!.fillStyle = `rgba(116,255,53,${0.06 * glow})`;
+          ctx!.fill();
+        }
+
+        ctx!.beginPath();
+        ctx!.arc(p.x, p.y, p.size * (1 + influence * 0.28), 0, Math.PI * 2);
+        ctx!.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`;
+        ctx!.fill();
+      }
+
+      if (p.state === 'reforming') {
+        const progress = Math.min(1, p.timer / 900);
+        const alpha = progress * 0.85;
+
+        ctx!.beginPath();
+        ctx!.arc(p.ox, p.oy, p.baseSize * (0.2 + progress * 0.8), 0, Math.PI * 2);
+        ctx!.fillStyle = `rgba(94,132,51,${alpha})`;
+        ctx!.fill();
       }
     }
 
     function drawBackground() {
-      ctx.fillStyle = '#101a13';
-      ctx.fillRect(0, 0, W, H);
+      ctx!.fillStyle = '#101a13';
+      ctx!.fillRect(0, 0, W, H);
 
-      const g = ctx.createRadialGradient(
+      const g = ctx!.createRadialGradient(
         W * 0.5,
         H * 0.45,
         0,
@@ -206,8 +284,8 @@ export function MatchaParticleBackground() {
       g.addColorStop(0.55, 'rgba(28,49,31,0.05)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
 
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      ctx!.fillStyle = g;
+      ctx!.fillRect(0, 0, W, H);
     }
 
     function frame(now: number) {
@@ -216,44 +294,16 @@ export function MatchaParticleBackground() {
 
       drawBackground();
 
+      ctx!.globalCompositeOperation = 'lighter';
+
       for (const p of particles) {
         updateParticle(p, dt, now);
-        drawParticle(p);
+        drawParticle(p, now);
       }
+
+      ctx!.globalCompositeOperation = 'source-over';
 
       animationFrame = requestAnimationFrame(frame);
-    }
-
-    // ========== TOUCH AND POINTER HANDLING ==========
-    let isTouching = false;
-
-    function onTouchStart(e: TouchEvent) {
-      const touch = e.touches[0];
-      if (touch) {
-        mouse.x = touch.clientX;
-        mouse.y = touch.clientY;
-        mouse.active = true;
-        isTouching = true;
-      }
-    }
-
-    function onTouchMove(e: TouchEvent) {
-      const touch = e.touches[0];
-      if (touch && isTouching) {
-        mouse.x = touch.clientX;
-        mouse.y = touch.clientY;
-        mouse.active = true;
-      }
-    }
-
-    function onTouchEnd() {
-      mouse.active = false;
-      isTouching = false;
-    }
-
-    function onTouchCancel() {
-      mouse.active = false;
-      isTouching = false;
     }
 
     function onPointerMove(e: PointerEvent) {
@@ -266,6 +316,19 @@ export function MatchaParticleBackground() {
       mouse.active = false;
     }
 
+    function onTouchMove(e: TouchEvent) {
+      const touch = e.touches[0];
+      if (touch) {
+        mouse.x = touch.clientX;
+        mouse.y = touch.clientY;
+        mouse.active = true;
+      }
+    }
+
+    function onTouchEnd() {
+      mouse.active = false;
+    }
+
     function onResize() {
       resize();
     }
@@ -273,21 +336,19 @@ export function MatchaParticleBackground() {
     resize();
     requestAnimationFrame(frame);
 
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('touchcancel', onTouchCancel, { passive: true });
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerleave', onPointerLeave);
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', onResize);
 
     return () => {
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('touchcancel', onTouchCancel);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onResize);
       cancelAnimationFrame(animationFrame);
     };
