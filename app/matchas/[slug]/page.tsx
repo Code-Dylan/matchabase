@@ -30,6 +30,7 @@ interface Matcha {
   shade_grown: 'yes' | 'no' | 'unknown';
   organic_certified: 'yes' | 'no' | 'unknown';
   grind_type: 'stone' | 'industrial' | 'unknown';
+  harvest: string[] | null;
   brand_website_link: string | null;
   amazon_affiliate_link: string | null;
   image_url: string | null;
@@ -107,13 +108,19 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
+  const harvestDisplay = matcha.harvest && matcha.harvest.length > 0
+    ? matcha.harvest.includes('unknown')
+      ? 'Unknown'
+      : matcha.harvest.join(', ')
+    : 'Not specified';
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-8 relative overflow-hidden">
         <div className="container-custom max-w-6xl relative z-10">
           {/* Main Card – Beige-Pink */}
           <div
-            className="beige-pink-bg rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100/50"
+            className="rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100/50"
             style={{
               background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
             }}
@@ -197,22 +204,24 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
           {/* Production Details – Beige-Pink */}
           <div
-            className="beige-pink-bg rounded-2xl shadow-lg p-8 mb-8 border border-gray-100/50"
+            className="rounded-2xl shadow-lg p-8 mb-8 border border-gray-100/50"
             style={{
               background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
             }}
           >
             <h2 className="text-3xl font-bold text-matcha-dark mb-6">Production Details</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {/* ✅ 5-column grid: 2 on mobile, 3 on tablet, 5 on desktop */}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
               {[
                 { label: 'Shade Grown', value: matcha.shade_grown },
                 { label: 'Organic', value: matcha.organic_certified },
                 { label: 'Grind Type', value: matcha.grind_type?.replace('_', ' ') || 'Unknown' },
-                { label: 'Avg Powder Fineness', value: avgPowderFineness > 0 ? `${avgPowderFineness.toFixed(1)}/5` : 'N/A' }
+                { label: 'Harvest', value: harvestDisplay },
+                { label: 'Powder Fineness', value: avgPowderFineness > 0 ? `${avgPowderFineness.toFixed(1)}/5` : 'N/A' }
               ].map(item => (
-                <div key={item.label} className="text-center p-4 rounded-xl bg-white/60">
-                  <p className="text-sm text-gray-600 mb-2">{item.label}</p>
-                  <p className="text-xl font-bold text-matcha-dark capitalize">{item.value}</p>
+                <div key={item.label} className="text-center p-3 md:p-4 rounded-xl bg-white/60">
+                  <p className="text-xs md:text-sm text-gray-600 mb-1 md:mb-2">{item.label}</p>
+                  <p className="text-base md:text-xl font-bold text-matcha-dark capitalize">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -223,7 +232,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 <div
-                  className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                  className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
                   style={{
                     background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
                   }}
@@ -231,7 +240,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   <FlavorProfileDisplay {...{ avgUmami, avgSweetness, avgVegetal, avgCreaminess, avgAstringency, avgBitterness, reviewCount: reviews.length }} />
                 </div>
                 <div
-                  className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                  className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
                   style={{
                     background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
                   }}
@@ -242,7 +251,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 {avgPowderFineness > 0 && (
                   <div
-                    className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                    className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
                     style={{
                       background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
                     }}
@@ -252,7 +261,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                 )}
                 {bestForData.length > 0 && (
                   <div
-                    className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50"
+                    className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
                     style={{
                       background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
                     }}
@@ -266,7 +275,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
           {/* Reviews Section – Beige-Pink */}
           <div
-            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50"
+            className="rounded-2xl shadow-lg p-8 border border-gray-100/50"
             style={{
               background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
             }}
