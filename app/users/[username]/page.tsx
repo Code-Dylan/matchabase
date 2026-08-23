@@ -79,10 +79,13 @@ export default async function UserProfilePage({ params }: PageProps) {
     return 0;
   };
 
+  // ✅ Display name or username (for heading and title)
+  const displayName = profile.display_name || profile.username;
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-12 relative overflow-hidden">
-        {/* Dotted background behind everything */}
+        {/* Dotted background */}
         <div className="absolute inset-0 opacity-[0.03]" style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%237FB069' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
         }} />
@@ -92,7 +95,7 @@ export default async function UserProfilePage({ params }: PageProps) {
           <div className="relative mb-8">
             <PinkBlobs />
             <div
-              className="beige-pink-bg relative z-10 rounded-3xl shadow-xl border border-gray-100/50 p-8 md:p-12"
+              className="relative z-10 rounded-3xl shadow-xl border border-gray-100/50 p-8 md:p-12"
               style={{
                 background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
               }}
@@ -100,13 +103,16 @@ export default async function UserProfilePage({ params }: PageProps) {
               <div className="flex flex-col md:flex-row items-center md:items-start gap-8">
                 <div className="flex-shrink-0">
                   <div className="w-32 h-32 bg-gradient-to-br from-matcha to-green-600 rounded-3xl flex items-center justify-center text-white text-5xl font-bold shadow-lg shadow-matcha/30">
-                    {profile.username.charAt(0).toUpperCase()}
+                    {displayName.charAt(0).toUpperCase()}
                   </div>
                 </div>
                 <div className="flex-1 text-center md:text-left">
+                  {/* ✅ Display name heading */}
                   <h1 className="text-4xl md:text-5xl font-bold text-matcha-dark mb-3">
-                    {profile.username}
+                    {displayName}
                   </h1>
+                  {/* Show username as a subtle detail */}
+                  <p className="text-sm text-gray-500 mb-2">@{profile.username}</p>
                   {profile.bio && <p className="text-xl text-gray-600 mb-6 max-w-2xl">{profile.bio}</p>}
                   <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 text-gray-600">
                     <div className="flex items-center gap-2">
@@ -141,7 +147,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             ].map((stat, idx) => (
               <div
                 key={stat.label}
-                className="beige-pink-bg rounded-2xl shadow-lg p-6 border border-gray-100/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                className="rounded-2xl shadow-lg p-6 border border-gray-100/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
                 style={{
                   background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
                 }}
@@ -157,7 +163,7 @@ export default async function UserProfilePage({ params }: PageProps) {
 
           {/* Reviews Section – beige-pink gradient */}
           <div
-            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50 mb-8"
+            className="rounded-2xl shadow-lg p-8 border border-gray-100/50 mb-8"
             style={{
               background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
             }}
@@ -165,7 +171,7 @@ export default async function UserProfilePage({ params }: PageProps) {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h2 className="text-3xl font-bold text-matcha-dark mb-2">Reviews</h2>
-                <p className="text-gray-600">{totalReviews} {totalReviews === 1 ? 'review' : 'reviews'} from {profile.username}</p>
+                <p className="text-gray-600">{totalReviews} {totalReviews === 1 ? 'review' : 'reviews'} from {displayName}</p>
               </div>
             </div>
             {reviews.length > 0 ? (
@@ -198,7 +204,7 @@ export default async function UserProfilePage({ params }: PageProps) {
                 <div className="text-8xl mb-6 animate-float">📝</div>
                 <h3 className="text-2xl font-bold text-matcha-dark mb-4">No reviews yet</h3>
                 <p className="text-xl text-gray-600 max-w-md mx-auto">
-                  {isOwnProfile ? "You haven't written any reviews yet." : `${profile.username} hasn't written any reviews yet.`}
+                  {isOwnProfile ? "You haven't written any reviews yet." : `${displayName} hasn't written any reviews yet.`}
                 </p>
               </div>
             )}
@@ -206,7 +212,7 @@ export default async function UserProfilePage({ params }: PageProps) {
 
           {/* Collection Section – beige-pink gradient */}
           <div
-            className="beige-pink-bg rounded-2xl shadow-lg p-8 border border-gray-100/50"
+            className="rounded-2xl shadow-lg p-8 border border-gray-100/50"
             style={{
               background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
             }}
@@ -237,7 +243,7 @@ export default async function UserProfilePage({ params }: PageProps) {
               <div className="text-center py-12">
                 <div className="text-6xl mb-4">📚</div>
                 <p className="text-gray-600">
-                  {isOwnProfile ? "You haven't added anything to your collection yet." : `${profile.username} has no matchas in their collection yet.`}
+                  {isOwnProfile ? "You haven't added anything to your collection yet." : `${displayName} has no matchas in their collection yet.`}
                 </p>
                 {isOwnProfile && (
                   <Link href="/matchas" className="btn-primary mt-4 inline-block">Browse Matchas</Link>

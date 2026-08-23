@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { ALL_COUNTRIES, getRegionsForCountry } from '@/lib/constants/form-options';
@@ -146,7 +146,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         package_size: parseFloat(packageSize),
         cultivars: selectedCultivars.length > 0 ? selectedCultivars : null,
         origin_country: originCountry,
-        // ✅ store as comma-separated string
+        // ✅ Store as comma-separated string
         origin_region: selectedRegions.length > 0 ? selectedRegions.join(', ') : null,
         shade_grown: shadeGrown,
         organic_certified: organicCertified,
@@ -166,11 +166,14 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         .from('matchas')
         .insert(insertData as any);
 
-      if (insertError) throw insertError;
+      if (insertError) {
+        console.error('Supabase insert error:', insertError);
+        throw insertError;
+      }
       setSuccess(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setError('Failed to submit matcha. Please try again.');
+      setError(err.message || 'Failed to submit matcha. Please try again.');
       setLoading(false);
     }
   };
