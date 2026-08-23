@@ -11,6 +11,8 @@ interface AddMatchaFormProps {
   userId: string;
 }
 
+const HARVEST_OPTIONS = ['1st Harvest', '2nd Harvest', '3rd Harvest', '4th Harvest', '5th Harvest'];
+
 export function AddMatchaForm({ userId }: AddMatchaFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -30,6 +32,8 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
   const [shadeGrown, setShadeGrown] = useState<'yes' | 'no' | 'unknown'>('unknown');
   const [organicCertified, setOrganicCertified] = useState<'yes' | 'no' | 'unknown'>('unknown');
   const [grindType, setGrindType] = useState<'stone' | 'industrial' | 'unknown'>('unknown');
+  const [selectedHarvests, setSelectedHarvests] = useState<string[]>([]);
+  const [harvestUnknown, setHarvestUnknown] = useState(false);
   const [imageUrl, setImageUrl] = useState('');
   const [brandWebsiteLink, setBrandWebsiteLink] = useState('');
   const [amazonLink, setAmazonLink] = useState('');
@@ -61,6 +65,35 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
     );
   };
 
+  const toggleHarvest = (harvest: string) => {
+    if (harvestUnknown) {
+      // If unknown is checked, clear it and the selection
+      setHarvestUnknown(false);
+      setSelectedHarvests(prev =>
+        prev.includes(harvest) ? prev.filter(h => h !== harvest) : [...prev, harvest]
+      );
+      return;
+    }
+
+    setSelectedHarvests(prev => {
+      if (prev.includes(harvest)) {
+        return prev.filter(h => h !== harvest);
+      } else {
+        // If selecting a specific harvest, keep the selection
+        return [...prev, harvest];
+      }
+    });
+  };
+
+  const toggleHarvestUnknown = () => {
+    if (!harvestUnknown) {
+      setHarvestUnknown(true);
+      setSelectedHarvests([]);
+    } else {
+      setHarvestUnknown(false);
+    }
+  };
+
   const generateSlug = (brand: string, product: string) => {
     return `${brand}-${product}`
       .toLowerCase()
@@ -78,6 +111,14 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
     if (!price || parseFloat(price) <= 0) { setError('Valid price required'); setLoading(false); return; }
     if (!packageSize || parseFloat(packageSize) <= 0) { setError('Valid package size required'); setLoading(false); return; }
     if (!originCountry) { setError('Select origin country'); setLoading(false); return; }
+
+    // Build harvest data
+    let harvestData: string[] | null = null;
+    if (harvestUnknown) {
+      harvestData = ['unknown'];
+    } else if (selectedHarvests.length > 0) {
+      harvestData = selectedHarvests;
+    }
 
     try {
       const supabase = createClient();
@@ -107,6 +148,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         shade_grown: shadeGrown,
         organic_certified: organicCertified,
         grind_type: grindType,
+        harvest: harvestData,
         image_url: imageUrl.trim() || null,
         brand_website_link: brandWebsiteLink.trim() || null,
         amazon_affiliate_link: amazonLink.trim() || null,
@@ -331,7 +373,7 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
       {/* Production Details */}
       <div>
         <h3 className="text-xl font-semibold text-matcha-dark mb-4">Production Details</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-800 mb-2">Shade Grown</label>
             <div className="space-y-2">
@@ -386,6 +428,44 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
               ))}
             </div>
           </div>
+
+          {/* ✅ Harvest Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-800 mb-2">Harvest (Optional)</label>
+            <p className="text-xs text-gray-500 mb-2">Select all harvests that apply</p>
+            <div className="space-y-2">
+              {HARVEST_OPTIONS.map(harvest => (
+                <label key={harvest} className="flex items-center text-gray-800">
+                  <input
+                    type="checkbox"
+                    checked={selectedHarvests.includes(harvest)}
+                    onChange={() => toggleHarvest(harvest)}
+                    disabled={harvestUnknown}
+                    className="mr-2 text-matcha focus:ring-matcha disabled:opacity-40"
+                  />
+                  <span className="text-sm">{harvest}</span>
+                </label>
+              ))}
+              <label className="flex items-center text-gray-800 border-t border-gray-200 pt-2 mt-1">
+                <input
+                  type="checkbox"
+                  checked={harvestUnknown}
+                  onChange={toggleHarvestUnknown}
+                  className="mr-2 text-matcha focus:ring-matcha"
+                />
+                <span className="text-sm font-medium">Unknown</span>
+              </label>
+            </div>
+            {selectedHarvests.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {selectedHarvests.map(h => (
+                  <span key={h} className="px-2 py-0.5 bg-matcha/20 text-matcha-dark text-xs rounded-full">
+                    {h}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -426,7 +506,6 @@ export function AddMatchaForm({ userId }: AddMatchaFormProps) {
         </div>
       </div>
 
-      {/* ✅ Submit Button – Explicit green background */}
       <button
         type="submit"
         disabled={loading}

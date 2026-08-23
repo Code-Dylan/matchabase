@@ -29,6 +29,7 @@ export interface Database {
           shade_grown: 'yes' | 'no' | 'unknown'
           organic_certified: 'yes' | 'no' | 'unknown'
           grind_type: 'stone' | 'industrial' | 'unknown'
+          harvest: string[] | null // ✅ NEW FIELD
           brand_website_link: string | null
           amazon_affiliate_link: string | null
           other_buy_links: string | null
@@ -56,6 +57,7 @@ export interface Database {
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'
           grind_type?: 'stone' | 'industrial' | 'unknown'
+          harvest?: string[] | null // ✅ NEW FIELD
           brand_website_link?: string | null
           amazon_affiliate_link?: string | null
           other_buy_links?: string | null
@@ -82,6 +84,7 @@ export interface Database {
           shade_grown?: 'yes' | 'no' | 'unknown'
           organic_certified?: 'yes' | 'no' | 'unknown'
           grind_type?: 'stone' | 'industrial' | 'unknown'
+          harvest?: string[] | null // ✅ NEW FIELD
           brand_website_link?: string | null
           amazon_affiliate_link?: string | null
           other_buy_links?: string | null
