@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { User, LogOut, Settings, Heart, Bookmark } from 'lucide-react';
@@ -75,21 +74,80 @@ export function Navbar() {
   }
 
   return (
-    <nav className="navbar-beige z-50 sticky top-0">
-      <div className="container-custom">
-        <div className="flex items-center justify-between h-20">
-          <Link href="/" className="flex items-center gap-3 group logo-glow">
-            <div className="flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-              <Image
-                src="/logo.png"
-                alt="Matchabase Logo"
-                width={50}
-                height={50}
-                className="object-contain"
-                style={{ width: 'auto', height: 'auto' }}
-                priority
+    <nav className="navbar-beige z-50 sticky top-0 relative overflow-visible">
+      <div className="container-custom relative">
+        {/* Pink Bookmark Ribbon – replaces the image, hangs down */}
+        <Link
+          href="/"
+          className="block absolute left-0 top-0 z-30 group"
+        >
+          <div
+            className="relative"
+            style={{
+              width: '28px',
+              height: '120px',
+              background: 'linear-gradient(180deg, #e8c8c8, #dbb5b5)',
+              borderRadius: '0 0 4px 4px',
+              boxShadow: '0 4px 16px rgba(232, 200, 200, 0.20), inset 0 1px 0 rgba(255,255,255,0.3)',
+              transition: 'transform 0.2s ease',
+            }}
+          >
+            {/* V-cut at bottom */}
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                width: '100%',
+                height: '14px',
+                background: 'transparent',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: 0,
+                  height: 0,
+                  borderLeft: '14px solid transparent',
+                  borderRight: '14px solid transparent',
+                  borderBottom: '14px solid #1a2a1a',
+                }}
               />
             </div>
+
+            {/* Subtle fold line */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '10px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '2px',
+                height: '35%',
+                background: 'rgba(255,255,255,0.15)',
+                borderRadius: '0 0 2px 2px',
+              }}
+            />
+
+            {/* Minimal hover effect */}
+            <div
+              className="group-hover:scale-105 transition-transform duration-200"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: '0 0 4px 4px',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
+        </Link>
+
+        <div className="flex items-center justify-between h-20 pl-12">
+          {/* Matchabase Text – now next to ribbon */}
+          <Link href="/" className="flex items-center group">
             <span className="text-xl font-bold text-matcha-dark group-hover:text-sakura transition-colors duration-500">
               Matchabase
             </span>
@@ -134,7 +192,6 @@ export function Navbar() {
                   onClick={() => setShowDropdown(!showDropdown)} 
                   className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-matcha-dark/5 transition-colors"
                 >
-                  {/* Profile Icon – Dark Green Circle with Beige-Pink Letter */}
                   <div className="w-8 h-8 bg-matcha-dark rounded-full flex items-center justify-center font-semibold text-sm text-sakura">
                     {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
                   </div>

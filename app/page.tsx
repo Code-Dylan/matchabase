@@ -41,14 +41,33 @@ export default function HomePage() {
   return (
     <div>
       {/* ============================================
-          HERO – Dark (NO PINK BLOBS)
+          HERO – Dark with comfortable spacing
           ============================================ */}
-      <section className="hero-section section-dark">
+      <section
+        className="hero-section section-dark"
+        style={{
+          minHeight: '76vh',
+          paddingTop: '60px',
+          paddingBottom: '40px',
+        }}
+      >
         <div className="container-custom max-w-5xl relative z-10">
-          <h1 className="hero-title animate-fadeInUp">
+          <h1
+            className="hero-title animate-fadeInUp"
+            style={{
+              fontSize: 'clamp(3rem, 7.5vw, 5.2rem)',
+              marginBottom: '16px',
+            }}
+          >
             The Matcha<br />Encyclopedia
           </h1>
-          <p className="hero-subtitle animate-fadeInUp">
+          <p
+            className="hero-subtitle animate-fadeInUp"
+            style={{
+              fontSize: 'clamp(1.1rem, 1.6vw, 1.4rem)',
+              marginBottom: '28px',
+            }}
+          >
             Discover, review, and compare matcha products from around the world.
           </p>
 
@@ -66,7 +85,7 @@ export default function HomePage() {
           </div>
 
           {!loadingStats ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-14">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-12">
               <div className="frosted-card text-center">
                 <div className="text-3xl mb-2">🍵</div>
                 <div className="text-2xl font-bold text-ivory mb-1">
@@ -90,7 +109,7 @@ export default function HomePage() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-14 animate-pulse">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto mt-12 animate-pulse">
               {[1, 2, 3].map(i => (
                 <div key={i} className="frosted-card h-24" />
               ))}
@@ -100,7 +119,7 @@ export default function HomePage() {
       </section>
 
       {/* ============================================
-          BEIGE JOURNEY – WITH pink blobs (working)
+          BEIGE JOURNEY – WITH pink blobs
           ============================================ */}
       <section className="section-beige py-20 px-4 relative overflow-hidden isolate">
         <PinkBlobs />
