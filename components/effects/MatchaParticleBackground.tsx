@@ -6,6 +6,7 @@ export function MatchaParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    // ✅ Use `!` to assert that these are definitely not null
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d', { alpha: false })!;
 
@@ -13,7 +14,6 @@ export function MatchaParticleBackground() {
       H = 0,
       DPR = 1;
     let particles: any[] = [];
-    let explosions: any[] = [];
     const mouse = { x: -9999, y: -9999, active: false };
     let lastTime = performance.now();
     let animationFrame: number;
@@ -21,6 +21,8 @@ export function MatchaParticleBackground() {
     const CONFIG = {
       spacing: 14,
       jitter: 3,
+      interactionRadius: 200,
+      explosionTrigger: 60,
     };
 
     const COLORS = [
@@ -33,6 +35,7 @@ export function MatchaParticleBackground() {
     ];
 
     const EXPLOSION_DURATION = 1200;
+    const REFORMATION_TIMEOUT = 5000;
     const FRAGMENT_LIFE_DECAY = 0.0006;
 
     function resize() {
@@ -66,25 +69,36 @@ export function MatchaParticleBackground() {
           particles.push({
             x: px,
             y: py,
+            ox: px,
+            oy: py,
             size: random(0.55, 1.65),
+            baseSize: 0,
             color: c,
+            state: 'normal',
+            timer: 0,
+            fragments: [],
           });
         }
       }
     }
 
-    // Spawn a new explosion at a given position
-    function spawnExplosionAt(x: number, y: number) {
+    function spawnExplosion(p: any) {
+      if (p.state !== 'normal' && p.state !== 'reforming') return;
+
+      p.state = 'exploding';
+      p.timer = 0;
+      p.fragments = [];
+
       const count = 22 + ((Math.random() * 24) | 0);
-      const fragments = [];
+
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const distanceBias = Math.random() < 0.78 ? Math.pow(Math.random(), 1.8) : Math.random();
         const speed = random(0.8, 3.8) * (0.55 + distanceBias);
 
-        fragments.push({
-          x,
-          y,
+        p.fragments.push({
+          x: p.x,
+          y: p.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           size: random(0.35, 1.05),
@@ -95,22 +109,20 @@ export function MatchaParticleBackground() {
           phase: random(0, Math.PI * 2),
         });
       }
-      explosions.push({
-        fragments,
-        timer: 0,
-        duration: EXPLOSION_DURATION,
-      });
     }
 
-    function updateExplosions(dt: number, time: number) {
-      for (let i = explosions.length - 1; i >= 0; i--) {
-        const exp = explosions[i];
-        exp.timer += dt;
-        if (exp.timer > exp.duration) {
-          explosions.splice(i, 1);
-          continue;
-        }
-        for (const f of exp.fragments) {
+    function updateParticle(p: any, dt: number, time: number) {
+      const nearX = mouse.x - p.x;
+      const nearY = mouse.y - p.y;
+      const dist = Math.hypot(nearX, nearY);
+
+      if (p.state === 'normal' && dist < CONFIG.explosionTrigger && mouse.active) {
+        spawnExplosion(p);
+      }
+
+      if (p.state === 'exploding') {
+        p.timer += dt;
+        for (const f of p.fragments) {
           f.x += f.vx * dt * 0.034;
           f.y += f.vy * dt * 0.034;
           f.vx *= Math.pow(f.drag, dt * 0.045);
@@ -122,27 +134,58 @@ export function MatchaParticleBackground() {
 
           f.life -= FRAGMENT_LIFE_DECAY * dt;
         }
-      }
-    }
+        if (p.timer > EXPLOSION_DURATION) {
+          p.state = 'reforming';
+          p.timer = 0;
+        }
+      } else if (p.state === 'reforming') {
+        p.timer += dt;
+        let allClose = true;
+        const strength = 0.0006 + Math.min(0.008, p.timer * 0.000003);
 
-    function drawExplosions() {
-      for (const exp of explosions) {
-        for (const f of exp.fragments) {
-          const alpha = Math.max(0, Math.min(1, f.life));
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(118,205,59,${alpha * 0.72})`;
-          ctx.fill();
+        for (const f of p.fragments) {
+          const dx = p.ox - f.x;
+          const dy = p.oy - f.y;
+          const d = Math.hypot(dx, dy);
+
+          f.vx += dx * strength * dt;
+          f.vy += dy * strength * dt;
+          f.vx *= Math.pow(0.9, dt * 0.045);
+          f.vy *= Math.pow(0.9, dt * 0.045);
+          f.x += f.vx * dt * 0.034;
+          f.y += f.vy * dt * 0.034;
+          f.life = Math.min(1, f.life + 0.0015 * dt);
+
+          if (d > 6) allClose = false;
+        }
+
+        if (allClose || p.timer > REFORMATION_TIMEOUT) {
+          p.state = 'normal';
+          p.fragments = [];
+          p.timer = 0;
         }
       }
     }
 
-    function drawParticles() {
-      for (const p of particles) {
+    function drawFragments(p: any) {
+      for (const f of p.fragments) {
+        const alpha = Math.max(0, Math.min(1, f.life));
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(118,205,59,${alpha * 0.72})`;
+        ctx.fill();
+      }
+    }
+
+    function drawParticle(p: any) {
+      if (p.state === 'normal') {
+        const c = p.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgb(${p.color[0]},${p.color[1]},${p.color[2]})`;
+        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
         ctx.fill();
+      } else {
+        drawFragments(p);
       }
     }
 
@@ -173,32 +216,16 @@ export function MatchaParticleBackground() {
 
       drawBackground();
 
-      // If mouse is active, spawn explosions at mouse position every 100ms
-      if (mouse.active && mouse.x > 0 && mouse.y > 0) {
-        // Spawn multiple explosions to create a trail
-        const count = Math.floor(dt / 16) + 1; // roughly every frame
-        for (let i = 0; i < Math.min(count, 3); i++) {
-          const offsetX = random(-10, 10);
-          const offsetY = random(-10, 10);
-          spawnExplosionAt(mouse.x + offsetX, mouse.y + offsetY);
-        }
+      for (const p of particles) {
+        updateParticle(p, dt, now);
+        drawParticle(p);
       }
-
-      // Limit number of explosions to prevent performance issues
-      if (explosions.length > 30) {
-        explosions.splice(0, explosions.length - 30);
-      }
-
-      updateExplosions(dt, now);
-      drawExplosions();
-      drawParticles();
 
       animationFrame = requestAnimationFrame(frame);
     }
 
     // ========== TOUCH AND POINTER HANDLING ==========
     let isTouching = false;
-    let lastTouchTime = 0;
 
     function onTouchStart(e: TouchEvent) {
       const touch = e.touches[0];
@@ -207,8 +234,6 @@ export function MatchaParticleBackground() {
         mouse.y = touch.clientY;
         mouse.active = true;
         isTouching = true;
-        // Spawn immediately on touch
-        spawnExplosionAt(mouse.x, mouse.y);
       }
     }
 
@@ -218,7 +243,6 @@ export function MatchaParticleBackground() {
         mouse.x = touch.clientX;
         mouse.y = touch.clientY;
         mouse.active = true;
-        // The frame loop will spawn explosions continuously
       }
     }
 
