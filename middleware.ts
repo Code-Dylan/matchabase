@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { redis } from '@/lib/upstash/client';
 
-// Rate limit configuration
-const RATE_LIMIT = 60; // requests per minute
+// ✅ Increased from 60 to 180 requests per minute
+const RATE_LIMIT = 180;
 const WINDOW = 60; // seconds
 
 export async function middleware(request: NextRequest) {
@@ -18,13 +18,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const ip = request.ip ?? request.headers.get('x-forwarded-for') ?? 'anonymous';
-  
+  // Get IP address
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] ?? request.ip ?? 'anonymous';
+
   try {
     // Use Upstash Redis for shared rate limiting
     const key = `rate_limit:${ip}`;
-    const current = await redis.get<number>(key) ?? 0;
-    
+    const current = (await redis.get<number>(key)) ?? 0;
+
     if (current >= RATE_LIMIT) {
       console.log(`Rate limit exceeded for IP: ${ip}`);
       return new NextResponse('Too Many Requests', {
@@ -42,7 +43,7 @@ export async function middleware(request: NextRequest) {
 
     const response = NextResponse.next();
     const remaining = Math.max(0, RATE_LIMIT - (current + 1));
-    
+
     response.headers.set('X-RateLimit-Limit', RATE_LIMIT.toString());
     response.headers.set('X-RateLimit-Remaining', remaining.toString());
     response.headers.set(
@@ -58,14 +59,14 @@ export async function middleware(request: NextRequest) {
   }
 }
 
-// In-memory fallback (same as before)
+// In-memory fallback
 const ipMap = new Map<string, { count: number; reset: number }>();
 
 function handleInMemoryRateLimit(request: NextRequest) {
-  const ip = request.ip ?? request.headers.get('x-forwarded-for') ?? 'anonymous';
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] ?? request.ip ?? 'anonymous';
   const now = Date.now();
   const windowMs = 60000; // 1 minute
-  const limit = 60;
+  const limit = 180; // ✅ Increased from 60 to 180
 
   if (!ipMap.has(ip)) {
     ipMap.set(ip, { count: 1, reset: now + windowMs });
