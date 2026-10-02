@@ -1,13 +1,10 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
 import { EditMatchaForm } from '@/components/matchas/EditMatchaForm';
+import { QRCodeGenerator } from '@/components/admin/QRCodeGenerator';
 
 export const dynamic = 'force-dynamic';
-
-const ADMIN_EMAIL = 'contactmatchabase@gmail.com';
 
 export default async function EditMatchaPage({ params }: { params: { id: string } }) {
   const cookieStore = await cookies();
@@ -18,21 +15,30 @@ export default async function EditMatchaPage({ params }: { params: { id: string 
 
   const supabaseAdmin = await createAdminClient();
 
-  const { data: matcha, error } = await supabaseAdmin
+  // ✅ Cast to any to bypass Supabase's incomplete types
+  const { data: matcha, error } = (await supabaseAdmin
     .from('matchas')
     .select('*')
     .eq('id', params.id)
-    .single();
+    .single()) as any;
 
   if (error || !matcha) {
     notFound();
   }
+
+  const matchaName = `${matcha.brand_name} - ${matcha.product_name}`;
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-12">
         <div className="container-custom max-w-4xl">
           <h1 className="text-4xl font-bold text-white mb-8">Edit Matcha</h1>
+
+          {/* QR Code Generator */}
+          <div className="mb-8">
+            <QRCodeGenerator matchaSlug={matcha.slug} matchaName={matchaName} />
+          </div>
+
           <div
             className="rounded-2xl shadow-lg border border-gray-200/50 p-8"
             style={{
