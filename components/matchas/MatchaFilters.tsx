@@ -27,7 +27,6 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
   const [cultivarSearch, setCultivarSearch] = useState('');
   const [dbCultivars, setDbCultivars] = useState<{ id: string; name: string }[]>([]);
 
-  // Fetch cultivars from database (approved ones)
   useEffect(() => {
     const fetchCultivars = async () => {
       const supabase = createClient();
@@ -40,15 +39,16 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
     fetchCultivars();
   }, []);
 
-  // Combine DB cultivars with static (for fallback)
   const staticCultivars = getAllCultivars();
   const allCultivars = [...dbCultivars];
-  // Add static cultivars not already in DB
   staticCultivars.forEach(sc => {
     if (!allCultivars.some(dc => dc.id === sc.id)) {
       allCultivars.push({ id: sc.id, name: sc.name });
     }
   });
+
+  // ✅ Sort alphabetically after merging
+  allCultivars.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
   const filteredCultivars = allCultivars.filter(c =>
     c.name.toLowerCase().includes(cultivarSearch.toLowerCase())

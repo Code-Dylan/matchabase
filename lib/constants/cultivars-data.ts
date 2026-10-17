@@ -641,20 +641,6 @@ export const CULTIVARS: Record<string, Cultivar> = {
   },
 
   // ============ CHINESE CULTIVARS ============
-  'anji-baicha': {
-    id: 'anji-baicha',
-    name: 'Anji Baicha',
-    nameJapanese: '安吉白茶',
-    tier: 'premium',
-    description: 'A unique Chinese cultivar whose name means "Anji white tea." Despite the name, it is a green tea cultivar with pale, nearly white young leaves. Prized for its delicate sweetness and low astringency.',
-    flavorProfile: { umami: 4, sweetness: 5, vegetal: 2, astringency: 1 },
-    characteristics: ['Pale young leaves', 'Extremely low astringency', 'Delicate sweetness', 'High amino acid content', 'Unique appearance'],
-    history: 'Originated in Anji County, Zhejiang Province. The pale leaf mutation was discovered in the 1930s and propagated. Now one of China\'s most prized green tea cultivars.',
-    bestFor: ['Chinese matcha', 'Premium ceremonial', 'Specialty preparations', 'Connoisseur selections'],
-    rarity: 'rare',
-    color: 'Pale jade green with whitish undertones',
-    aroma: 'Delicate, sweet with subtle floral and chestnut notes',
-  },
 
   'longjing-43': {
     id: 'longjing-43',
@@ -772,7 +758,6 @@ export const FEATURED_CULTIVARS = [
   'asanoka',
   'seimei',
   'benifuuki',
-  'anji-baicha',
   'longjing-43',
   'sayamakaori',
 ];
@@ -782,5 +767,5 @@ export const getCultivarsByTier = (tier: Cultivar['tier']) => {
 };
 
 export const getAllCultivars = () => {
-  return Object.values(CULTIVARS).sort((a, b) => a.name.localeCompare(b.name));
+  return Object.values(CULTIVARS).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 };

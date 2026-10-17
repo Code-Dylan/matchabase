@@ -1,43 +1,9 @@
-export const CULTIVARS = [
-  { value: 'yabukita', label: 'Yabukita' },
-  { value: 'okumidori', label: 'Okumidori' },
-  { value: 'saemidori', label: 'Saemidori' },
-  { value: 'samidori', label: 'Samidori' },
-  { value: 'asahi', label: 'Asahi' },
-  { value: 'gokou', label: 'Gokō' },
-  { value: 'asatsuyu', label: 'Asatsuyu' },
-  { value: 'kanayamidori', label: 'Kanayamidori' },
-  { value: 'ujihikari', label: 'Ujihikari' },
-  { value: 'yutakamidori', label: 'Yutakamidori' },
-  { value: 'zairai', label: 'Zairai (Native)' },
-  { value: 'benifuuki', label: 'Benifuuki' },
-  { value: 'benihomare', label: 'Benihomare' },
-  { value: 'sayamakaori', label: 'Sayamakaori' },
-  { value: 'musashikaori', label: 'Musashikaori' },
-  { value: 'harumidori', label: 'Harumidori' },
-  { value: 'kuritawase', label: 'Kuritawase' },
-  { value: 'koushun', label: 'Koushun' },
-  { value: 'houshun', label: 'Houshun' },
-  { value: 'tenmyo', label: 'Tenmyo' },
-  { value: 'meiryoku', label: 'Meiryoku' },
-  { value: 'saeakari', label: 'Saeakari' },
-  { value: 'hatsumomiji', label: 'Hatsumomiji' },
-  { value: 'ooiwase', label: 'Ooiwase' },
-  { value: 'tamamidori', label: 'Tamamidori' },
-  { value: 'nagomidori', label: 'Nagomidori' },
-  { value: 'fukumidori', label: 'Fukumidori' },
-  { value: 'sofu', label: 'Sofu' },
-  { value: 'yamanoibuki', label: 'Yamanoibuki' },
-  { value: 'kurasawa', label: 'Kurasawa' },
-  { value: 'anji-baicha', label: 'Anji Baicha (Chinese)' },
-  { value: 'longjing-43', label: 'Longjing 43 (Chinese)' },
-  { value: 'zhongcha-108', label: 'Zhongcha 108 (Chinese)' },
-  { value: 'fuding-dabaicha', label: 'Fuding Dabaicha (Chinese)' },
-  { value: 'wuniu-zao', label: 'Wuniu Zao (Chinese)' },
-  { value: 'longjing-changye', label: 'Longjing Changye (Chinese)' },
-  { value: 'jiu-keng', label: 'Jiu Keng (Chinese)' },
-  { value: 'huangshan-dayeh', label: 'Huangshan Dayeh (Chinese)' },
-  { value: 'unknown', label: 'Unknown' },
-] as const;
+import { getAllCultivars } from './cultivars-data';
 
-export type CultivarValue = typeof CULTIVARS[number]['value'];
+// ✅ Derived from the main cultivar database (always in sync, always alphabetical)
+export const CULTIVARS = [
+  ...getAllCultivars().map((c) => ({ value: c.id, label: c.name })),
+  { value: 'unknown', label: 'Unknown' },
+].sort((a, b) => a.label.localeCompare(b.label, 'en'));
+
+export type CultivarValue = string;
