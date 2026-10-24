@@ -263,6 +263,21 @@ export const CULTIVARS: Record<string, Cultivar> = {
     aroma: 'Sweet, floral with fresh grassy notes',
   },
 
+  kirari31: {
+    id: 'kirari31',
+    name: 'Kirari 31',
+    nameJapanese: 'きらり31',
+    tier: 'modern',
+    description: 'A modern Shizuoka cultivar bred for early budding and reliable quality. Known for producing bright, sweet tea with strong umami, making it a favorite for sencha and increasingly for matcha production.',
+    flavorProfile: { umami: 4, sweetness: 4, vegetal: 3, astringency: 2 },
+    characteristics: ['Early budding', 'High yield', 'Good quality', 'Bright color', 'Shizuoka bred'],
+    history: 'Developed at the Shizuoka Tea Experiment Station and registered in 1990. Bred for early sprouting and quality, now widely grown throughout Shizuoka Prefecture.',
+    bestFor: ['Premium matcha', 'Ceremonial preparations', 'Single-cultivar matcha', 'Daily drinking'],
+    rarity: 'uncommon',
+    color: 'Bright, vivid green',
+    aroma: 'Fresh, sweet with floral and grassy notes',
+  },
+
   // ============ HERITAGE & TRADITIONAL ============
   ujihikari: {
     id: 'ujihikari',
