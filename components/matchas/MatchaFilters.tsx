@@ -11,6 +11,7 @@ interface MatchaFiltersProps {
     search?: string;
     sortBy?: string;
     cultivars?: string[];
+    brands?: string[];
     origin?: string;
     minPrice?: string;
     maxPrice?: string;
@@ -22,22 +23,26 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
   const [search, setSearch] = useState(currentFilters.search || '');
   const [sortBy, setSortBy] = useState(currentFilters.sortBy || 'rating');
   const [selectedCultivars, setSelectedCultivars] = useState<string[]>(currentFilters.cultivars || []);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(currentFilters.brands || []);
   const [origin, setOrigin] = useState(currentFilters.origin || '');
   const [minPrice, setMinPrice] = useState(currentFilters.minPrice || '');
   const [maxPrice, setMaxPrice] = useState(currentFilters.maxPrice || '');
   const [cultivarSearch, setCultivarSearch] = useState('');
+  const [brandSearch, setBrandSearch] = useState('');
   const [dbCultivars, setDbCultivars] = useState<{ id: string; name: string }[]>([]);
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
 
   useEffect(() => {
-    const fetchCultivars = async () => {
+    const fetchData = async () => {
       const supabase = createClient();
-      const { data } = await supabase
-        .from('cultivars')
-        .select('id, name')
-        .order('name');
-      if (data) setDbCultivars(data);
+      const [{ data: cData }, { data: bData }] = await Promise.all([
+        supabase.from('cultivars').select('id, name').order('name'),
+        supabase.from('brands').select('id, name').eq('status', 'approved').order('name'),
+      ]);
+      if (cData) setDbCultivars(cData);
+      if (bData) setBrands(bData);
     };
-    fetchCultivars();
+    fetchData();
   }, []);
 
   const staticCultivars = getAllCultivars();
@@ -47,36 +52,42 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
       allCultivars.push({ id: sc.id, name: sc.name });
     }
   });
-
-  // ✅ Sort alphabetically after merging
   allCultivars.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
-  const normalizedSearch = normalizeSearchTerm(cultivarSearch);
-  const filteredCultivars = allCultivars.filter(c =>
-    normalizeSearchTerm(c.name).includes(normalizedSearch)
-  );
+  const normCult = normalizeSearchTerm(cultivarSearch);
+  const filteredCultivars = allCultivars.filter(c => normalizeSearchTerm(c.name).includes(normCult));
 
-  const hasActiveFilters = search || selectedCultivars.length > 0 || origin || minPrice || maxPrice;
+  const normBrand = normalizeSearchTerm(brandSearch);
+  const filteredBrands = brands.filter(b => normalizeSearchTerm(b.name).includes(normBrand));
+
+  const hasActiveFilters = search || selectedCultivars.length > 0 || selectedBrands.length > 0 || origin || minPrice || maxPrice;
 
   function handleCultivarToggle(cultivarId: string) {
-    const newCultivars = selectedCultivars.includes(cultivarId)
-      ? selectedCultivars.filter(c => c !== cultivarId)
-      : [...selectedCultivars, cultivarId];
-    setSelectedCultivars(newCultivars);
+    setSelectedCultivars(prev =>
+      prev.includes(cultivarId) ? prev.filter(c => c !== cultivarId) : [...prev, cultivarId]
+    );
+  }
+
+  function handleBrandToggle(brandId: string) {
+    setSelectedBrands(prev =>
+      prev.includes(brandId) ? prev.filter(b => b !== brandId) : [...prev, brandId]
+    );
   }
 
   function handleApplyFilters() {
-    onFilterChange({ search, sortBy, cultivars: selectedCultivars, origin, minPrice, maxPrice });
+    onFilterChange({ search, sortBy, cultivars: selectedCultivars, brands: selectedBrands, origin, minPrice, maxPrice });
   }
 
   function handleClearAll() {
     setSearch('');
     setSortBy('rating');
     setSelectedCultivars([]);
+    setSelectedBrands([]);
     setOrigin('');
     setMinPrice('');
     setMaxPrice('');
     setCultivarSearch('');
+    setBrandSearch('');
     onFilterChange({});
   }
 
@@ -106,6 +117,20 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
       </div>
 
       <div>
+        <label className="block text-sm font-semibold text-matcha-dark mb-2">Brand</label>
+        <input type="text" placeholder="Search brands..." value={brandSearch} onChange={e => setBrandSearch(e.target.value)} className="w-full px-3 py-2 mb-2 border border-gray-200 rounded-lg focus:ring-matcha" />
+        <div className="max-h-40 overflow-y-auto space-y-2 border border-gray-200 rounded-lg p-3">
+          {filteredBrands.map(brand => (
+            <label key={brand.id} className="flex items-center space-x-2 cursor-pointer hover:bg-matcha-light/30 p-1 rounded">
+              <input type="checkbox" checked={selectedBrands.includes(brand.id)} onChange={() => handleBrandToggle(brand.id)} className="w-4 h-4 text-matcha border-gray-300 rounded focus:ring-matcha" />
+              <span className="text-sm text-gray-700">{brand.name}</span>
+            </label>
+          ))}
+        </div>
+        {selectedBrands.length > 0 && <div className="mt-2 text-xs text-matcha">{selectedBrands.length} selected</div>}
+      </div>
+
+      <div>
         <label className="block text-sm font-semibold text-matcha-dark mb-2">Cultivars</label>
         <input type="text" placeholder="Search cultivars..." value={cultivarSearch} onChange={e => setCultivarSearch(e.target.value)} className="w-full px-3 py-2 mb-2 border border-gray-200 rounded-lg focus:ring-matcha" />
         <div className="max-h-48 overflow-y-auto space-y-2 border border-gray-200 rounded-lg p-3">
@@ -123,9 +148,7 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
         <label className="block text-sm font-semibold text-matcha-dark mb-2">Origin</label>
         <select value={origin} onChange={e => setOrigin(e.target.value)} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-matcha">
           <option value="">All Countries</option>
-          {ALL_COUNTRIES.map(country => (
-            <option key={country.value} value={country.value}>{country.label}</option>
-          ))}
+          {ALL_COUNTRIES.map(country => (<option key={country.value} value={country.value}>{country.label}</option>))}
         </select>
       </div>
 

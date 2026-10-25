@@ -10,7 +10,7 @@ import { normalizeSearchTerm } from '@/lib/utils/search';
 interface Suggestion {
   id: string;
   label: string;
-  type: 'matcha' | 'cultivar' | 'origin';
+  type: 'matcha' | 'cultivar' | 'origin' | 'brand';
   slug?: string;
 }
 
@@ -18,15 +18,12 @@ export function SearchBar() {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) setIsOpen(false);
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -34,103 +31,75 @@ export function SearchBar() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (query.trim().length > 0) {
-        fetchSuggestions(query.trim());
-      } else {
-        setSuggestions([]);
-        setIsOpen(false);
-      }
+      if (query.trim().length > 0) fetchSuggestions(query.trim());
+      else { setSuggestions([]); setIsOpen(false); }
     }, 300);
     return () => clearTimeout(timer);
   }, [query]);
 
   async function fetchSuggestions(searchTerm: string) {
-    setLoading(true);
     try {
       const supabase = createClient();
       const results: Suggestion[] = [];
-
-      // ✅ Normalize the search term (removes accents)
       const normalized = normalizeSearchTerm(searchTerm).replace(/[%_]/g, '\\$&');
 
-      // Matchas — search against normalized columns (also match raw as fallback)
       const { data: matchas } = await (supabase
         .from('matchas')
         .select('id, slug, brand_name, product_name')
         .eq('status', 'approved')
-        .or(
-          [
-            `brand_name_normalized.ilike.%${normalized}%`,
-            `product_name_normalized.ilike.%${normalized}%`,
-            `brand_name.ilike.%${searchTerm}%`,
-            `product_name.ilike.%${searchTerm}%`,
-          ].join(',')
-        )
+        .or([
+          `brand_name_normalized.ilike.%${normalized}%`,
+          `product_name_normalized.ilike.%${normalized}%`,
+          `brand_name.ilike.%${searchTerm}%`,
+          `product_name.ilike.%${searchTerm}%`,
+        ].join(','))
         .limit(5) as any);
 
       if (matchas) {
         matchas.forEach((m: any) => {
-          results.push({
-            id: m.id,
-            slug: m.slug,
-            label: `${m.brand_name} ${m.product_name}`,
-            type: 'matcha',
-          });
+          results.push({ id: m.id, slug: m.slug, label: `${m.brand_name} ${m.product_name}`, type: 'matcha' });
         });
       }
 
-      // Cultivars — normalize in JS since they come from DB
-      const { data: cultivars } = await (supabase
-        .from('cultivars')
-        .select('id, name')
-        .limit(20) as any);
+      const { data: brands } = await (supabase
+        .from('brands')
+        .select('id, slug, name')
+        .eq('status', 'approved')
+        .ilike('name_normalized', `%${normalized}%`)
+        .limit(3) as any);
 
+      if (brands) {
+        brands.forEach((b: any) => {
+          results.push({ id: b.id, slug: b.slug, label: b.name, type: 'brand' });
+        });
+      }
+
+      const { data: cultivars } = await (supabase.from('cultivars').select('id, name').limit(20) as any);
       if (cultivars) {
-        const matched = cultivars.filter((c: any) =>
-          normalizeSearchTerm(c.name).includes(normalized)
-        ).slice(0, 5);
-        matched.forEach((c: any) => {
-          results.push({
-            id: c.id,
-            label: c.name,
-            type: 'cultivar',
-          });
+        cultivars.filter((c: any) => normalizeSearchTerm(c.name).includes(normalized)).slice(0, 5).forEach((c: any) => {
+          results.push({ id: c.id, label: c.name, type: 'cultivar' });
         });
       }
 
-      // Origins — normalize in JS
-      const matchedOrigins = ALL_COUNTRIES
-        .filter(c => normalizeSearchTerm(c.label).includes(normalized))
-        .slice(0, 3)
-        .map(c => ({
-          id: c.value,
-          label: c.label,
-          type: 'origin' as const,
-        }));
-
-      results.push(...matchedOrigins);
+      ALL_COUNTRIES.filter(c => normalizeSearchTerm(c.label).includes(normalized)).slice(0, 3).forEach(c => {
+        results.push({ id: c.value, label: c.label, type: 'origin' });
+      });
 
       setSuggestions(results.slice(0, 10));
       setIsOpen(results.length > 0);
     } catch (err) {
       console.error('Search suggestions error:', err);
-    } finally {
-      setLoading(false);
     }
   }
 
-  function handleSelect(suggestion: Suggestion) {
-    setQuery(suggestion.label);
+  function handleSelect(s: Suggestion) {
+    setQuery(s.label);
     setIsOpen(false);
-    if (suggestion.type === 'matcha' && suggestion.slug) {
-      router.push(`/matchas/${suggestion.slug}`);
-    } else if (suggestion.type === 'cultivar') {
-      router.push(`/cultivars/${suggestion.id}`);
-    } else if (suggestion.type === 'origin') {
-      router.push(`/matchas?origin=${suggestion.id}`);
-    } else {
-      router.push(`/matchas?search=${encodeURIComponent(suggestion.label)}`);
-    }
+    if (s.type === 'matcha' && s.slug) router.push(`/matchas/${s.slug}`);
+    else if (s.type === 'brand' && s.slug) router.push(`/brands/${s.slug}`);
+    else if (s.type === 'cultivar') router.push(`/cultivars/${s.id}`);
+    else if (s.type === 'origin') router.push(`/matchas?origin=${s.id}`);
+    else router.push(`/matchas?search=${encodeURIComponent(s.label)}`);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -159,11 +128,7 @@ export function SearchBar() {
           className="w-full"
         />
         {query && (
-          <button
-            type="button"
-            onClick={clearQuery}
-            className="text-washi/40 hover:text-washi/70 transition-colors p-2"
-          >
+          <button type="button" onClick={clearQuery} className="text-washi/40 hover:text-washi/70 transition-colors p-2">
             <X className="h-5 w-5" />
           </button>
         )}
@@ -176,20 +141,21 @@ export function SearchBar() {
       {isOpen && suggestions.length > 0 && (
         <div className="absolute left-0 right-0 mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
           <ul className="py-2 max-h-80 overflow-y-auto">
-            {suggestions.map((suggestion) => (
+            {suggestions.map((s) => (
               <li
-                key={`${suggestion.type}-${suggestion.id}`}
-                onClick={() => handleSelect(suggestion)}
+                key={`${s.type}-${s.id}`}
+                onClick={() => handleSelect(s)}
                 className="px-5 py-3 hover:bg-washi/5 cursor-pointer transition-colors flex items-center gap-3"
               >
                 <span className="text-sm text-washi/40">
-                  {suggestion.type === 'matcha' && '🍵 '}
-                  {suggestion.type === 'cultivar' && '🌿 '}
-                  {suggestion.type === 'origin' && '📍 '}
+                  {s.type === 'matcha' && '🍵 '}
+                  {s.type === 'brand' && '🏷️ '}
+                  {s.type === 'cultivar' && '🌿 '}
+                  {s.type === 'origin' && '📍 '}
                 </span>
-                <span className="text-washi/80">{suggestion.label}</span>
+                <span className="text-washi/80">{s.label}</span>
                 <span className="ml-auto text-xs text-washi/30 capitalize">
-                  {suggestion.type}
+                  {s.type}
                 </span>
               </li>
             ))}

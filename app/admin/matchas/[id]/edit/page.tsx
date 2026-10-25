@@ -14,17 +14,13 @@ export default async function EditMatchaPage({ params }: { params: { id: string 
   }
 
   const supabaseAdmin = await createAdminClient();
-
-  // ✅ Cast to any to bypass Supabase's incomplete types
   const { data: matcha, error } = (await supabaseAdmin
     .from('matchas')
     .select('*')
     .eq('id', params.id)
     .single()) as any;
 
-  if (error || !matcha) {
-    notFound();
-  }
+  if (error || !matcha) notFound();
 
   const matchaName = `${matcha.brand_name} - ${matcha.product_name}`;
 
@@ -33,19 +29,11 @@ export default async function EditMatchaPage({ params }: { params: { id: string 
       <main className="flex-1 py-12">
         <div className="container-custom max-w-4xl">
           <h1 className="text-4xl font-bold text-white mb-8">Edit Matcha</h1>
-
-          {/* QR Code Generator */}
           <div className="mb-8">
             <QRCodeGenerator matchaSlug={matcha.slug} matchaName={matchaName} />
           </div>
-
-          <div
-            className="rounded-2xl shadow-lg border border-gray-200/50 p-8"
-            style={{
-              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-            }}
-          >
-            <EditMatchaForm matcha={matcha} />
+          <div className="rounded-2xl shadow-lg border border-gray-200/50 p-8" style={{ background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)' }}>
+            <EditMatchaForm matcha={matcha} userId={matcha.submitted_by || ''} />
           </div>
         </div>
       </main>
