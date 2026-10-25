@@ -7,6 +7,7 @@ import { MatchaFilters } from '@/components/matchas/MatchaFilters';
 import { createClient } from '@/lib/supabase/client';
 import { PinkBlobs } from '@/components/ui/PinkBlobs';
 import { Filter, X } from 'lucide-react';
+import { normalizeSearchTerm } from '@/lib/utils/search';
 
 export default function BrowseContent() {
   const router = useRouter();
@@ -42,9 +43,23 @@ export default function BrowseContent() {
         .eq('status', 'approved');
 
       if (currentFilters.search) {
-        const searchTerm = currentFilters.search.trim();
+        // ✅ Normalize the term (removes accents) and search against normalized columns
+        const raw = currentFilters.search.trim();
+        const normalized = normalizeSearchTerm(raw);
+
+        // If the user typed "Jō", we also want to match "Jō" literally in case
+        // the normalized column is empty for any reason — so we search BOTH.
+        const rawSafe = raw.replace(/[%_]/g, '\\$&');
+        const normSafe = normalized.replace(/[%_]/g, '\\$&');
+
         query = query.or(
-          `brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%,origin_country.ilike.%${searchTerm}%`
+          [
+            `brand_name_normalized.ilike.%${normSafe}%`,
+            `product_name_normalized.ilike.%${normSafe}%`,
+            `origin_country_normalized.ilike.%${normSafe}%`,
+            `brand_name.ilike.%${rawSafe}%`,
+            `product_name.ilike.%${rawSafe}%`,
+          ].join(',')
         );
       }
 
@@ -180,7 +195,6 @@ export default function BrowseContent() {
         </div>
 
         <div className="lg:col-span-3">
-          {/* Results count */}
           {!loading && (
             <div
               className="mb-6 relative overflow-hidden rounded-xl isolate"
@@ -258,7 +272,7 @@ export default function BrowseContent() {
         </div>
       </div>
 
-      {/* On mobile, the results grid is outside the desktop grid */}
+      {/* Mobile results grid */}
       <div className="lg:hidden">
         {!loading && matchas.length > 0 && (
           <div className="grid grid-cols-2 gap-3">

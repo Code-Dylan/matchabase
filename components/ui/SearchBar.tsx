@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ALL_COUNTRIES } from '@/lib/constants/form-options';
+import { normalizeSearchTerm } from '@/lib/utils/search';
 
 interface Suggestion {
   id: string;
@@ -49,11 +50,22 @@ export function SearchBar() {
       const supabase = createClient();
       const results: Suggestion[] = [];
 
+      // ✅ Normalize the search term (removes accents)
+      const normalized = normalizeSearchTerm(searchTerm).replace(/[%_]/g, '\\$&');
+
+      // Matchas — search against normalized columns (also match raw as fallback)
       const { data: matchas } = await (supabase
         .from('matchas')
         .select('id, slug, brand_name, product_name')
         .eq('status', 'approved')
-        .or(`brand_name.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
+        .or(
+          [
+            `brand_name_normalized.ilike.%${normalized}%`,
+            `product_name_normalized.ilike.%${normalized}%`,
+            `brand_name.ilike.%${searchTerm}%`,
+            `product_name.ilike.%${searchTerm}%`,
+          ].join(',')
+        )
         .limit(5) as any);
 
       if (matchas) {
@@ -67,14 +79,17 @@ export function SearchBar() {
         });
       }
 
+      // Cultivars — normalize in JS since they come from DB
       const { data: cultivars } = await (supabase
         .from('cultivars')
         .select('id, name')
-        .ilike('name', `%${searchTerm}%`)
-        .limit(5) as any);
+        .limit(20) as any);
 
       if (cultivars) {
-        cultivars.forEach((c: any) => {
+        const matched = cultivars.filter((c: any) =>
+          normalizeSearchTerm(c.name).includes(normalized)
+        ).slice(0, 5);
+        matched.forEach((c: any) => {
           results.push({
             id: c.id,
             label: c.name,
@@ -83,8 +98,9 @@ export function SearchBar() {
         });
       }
 
+      // Origins — normalize in JS
       const matchedOrigins = ALL_COUNTRIES
-        .filter(c => c.label.toLowerCase().includes(searchTerm.toLowerCase()))
+        .filter(c => normalizeSearchTerm(c.label).includes(normalized))
         .slice(0, 3)
         .map(c => ({
           id: c.value,
@@ -93,6 +109,7 @@ export function SearchBar() {
         }));
 
       results.push(...matchedOrigins);
+
       setSuggestions(results.slice(0, 10));
       setIsOpen(results.length > 0);
     } catch (err) {

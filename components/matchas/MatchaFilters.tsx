@@ -4,6 +4,7 @@ import { Search, X } from 'lucide-react';
 import { getAllCultivars } from '@/lib/constants/cultivars-data';
 import { ALL_COUNTRIES } from '@/lib/constants/form-options';
 import { createClient } from '@/lib/supabase/client';
+import { normalizeSearchTerm } from '@/lib/utils/search';
 
 interface MatchaFiltersProps {
   currentFilters: {
@@ -50,8 +51,9 @@ export function MatchaFilters({ currentFilters = {}, onFilterChange }: MatchaFil
   // ✅ Sort alphabetically after merging
   allCultivars.sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
+  const normalizedSearch = normalizeSearchTerm(cultivarSearch);
   const filteredCultivars = allCultivars.filter(c =>
-    c.name.toLowerCase().includes(cultivarSearch.toLowerCase())
+    normalizeSearchTerm(c.name).includes(normalizedSearch)
   );
 
   const hasActiveFilters = search || selectedCultivars.length > 0 || origin || minPrice || maxPrice;
