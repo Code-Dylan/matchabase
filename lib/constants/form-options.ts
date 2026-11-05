@@ -17,11 +17,41 @@ export const CHARACTERISTICS_OPTIONS = [
   
   // Japanese tea-growing regions
   export const JAPAN_REGIONS = [
-    'Uji (Kyoto)', 'Nishio (Aichi)', 'Shizuoka', 'Kagoshima', 
-    'Mie', 'Yame (Fukuoka)', 'Miyazaki', 'Saitama', 'Gifu', 'Kumamoto',
-    'Yamaguchi', 'Okayama', 'Wakayama', 'Nara', 'Saga', 'Oita',
-    'Nagasaki', 'Ehime', 'Kochi', 'Tokushima', 'Hyogo', 'Osaka'
-  ];
+  // Premium / heritage matcha terroirs (with sub-region)
+  'Uji (Kyoto)',
+  'Wazuka (Kyoto)',
+  'Minamiyamashiro (Kyoto)',
+  'Yame, Fukuoka',
+  'Nishio (Aichi)',
+  'Shizuoka',
+  'Chiran (Kagoshima)',
+  'Kagoshima',
+  'Tsuchiyama (Shiga)',
+  'Asamiya (Shiga)',
+  'Izumo (Shimane)',
+  'Sashima (Ibaraki)',
+  'Ashigara (Kanagawa)',
+  // Other tea-growing prefectures
+  'Mie',
+  'Miyazaki',
+  'Saitama',
+  'Gifu',
+  'Kumamoto',
+  'Yamaguchi',
+  'Okayama',
+  'Wakayama',
+  'Nara',
+  'Saga',
+  'Oita',
+  'Nagasaki',
+  'Ehime',
+  'Kochi',
+  'Tokushima',
+  'Hyogo',
+  'Osaka',
+  'Okinawa',
+  'Other'
+];
   
   // Chinese tea-growing regions
   export const CHINA_REGIONS = [
