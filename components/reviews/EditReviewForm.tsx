@@ -22,11 +22,10 @@ export function EditReviewForm({ review, matcha, userId }: EditReviewFormProps) 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Form state
   const [overallRating, setOverallRating] = useState(review.overall_rating);
   const [reviewTitle, setReviewTitle] = useState(review.review_title);
   const [reviewText, setReviewText] = useState(review.review_text);
-  
+
   const [umamiRating, setUmamiRating] = useState(review.umami_rating || 3);
   const [sweetnessRating, setSweetnessRating] = useState(review.sweetness_rating || 3);
   const [vegetalRating, setVegetalRating] = useState(review.vegetal_rating || 3);
@@ -98,7 +97,6 @@ export function EditReviewForm({ review, matcha, userId }: EditReviewFormProps) 
         updated_at: new Date().toISOString(),
       };
 
-      // ✅ The REAL fix: Cast the TABLE reference to `any`
       const reviewsTable = supabase.from('reviews') as any;
       const { error: updateError } = await reviewsTable
         .update(updateData)
@@ -159,9 +157,9 @@ export function EditReviewForm({ review, matcha, userId }: EditReviewFormProps) 
           placeholder="Sum up your experience in a few words"
           maxLength={100}
           required
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-lg"
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha text-lg text-gray-800 bg-white placeholder-gray-500"
         />
-        <p className="mt-1 text-sm text-text-secondary">{reviewTitle.length}/100 characters</p>
+        <p className="mt-1 text-sm text-gray-600">{reviewTitle.length}/100 characters</p>
       </div>
 
       <div>
@@ -174,9 +172,9 @@ export function EditReviewForm({ review, matcha, userId }: EditReviewFormProps) 
           rows={6}
           required
           minLength={20}
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha resize-none"
+          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-matcha resize-none text-gray-800 bg-white placeholder-gray-500"
         />
-        <p className="mt-1 text-sm text-text-secondary">{reviewText.length} characters (minimum 20)</p>
+        <p className="mt-1 text-sm text-gray-600">{reviewText.length} characters (minimum 20)</p>
       </div>
 
       <div>
@@ -209,42 +207,47 @@ export function EditReviewForm({ review, matcha, userId }: EditReviewFormProps) 
 
       <div>
         <h3 className="text-lg font-semibold text-matcha-dark mb-3">Best For (Optional)</h3>
-        <p className="text-sm text-text-secondary mb-3">What preparation methods work best with this matcha?</p>
+        <p className="text-sm text-gray-600 mb-3">What preparation methods work best with this matcha?</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForTraditional} onChange={(e) => setBestForTraditional(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Traditional Tea</span>
+            <span className="text-sm text-gray-800">Traditional Tea</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForUsucha} onChange={(e) => setBestForUsucha(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Usucha (Thin Tea)</span>
+            <span className="text-sm text-gray-800">Usucha (Thin Tea)</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForKoicha} onChange={(e) => setBestForKoicha(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Koicha (Thick Tea)</span>
+            <span className="text-sm text-gray-800">Koicha (Thick Tea)</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForHotWhisked} onChange={(e) => setBestForHotWhisked(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Hot Whisked</span>
+            <span className="text-sm text-gray-800">Hot Whisked</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForColdWhisked} onChange={(e) => setBestForColdWhisked(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Cold Whisked</span>
+            <span className="text-sm text-gray-800">Cold Whisked</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForLattes} onChange={(e) => setBestForLattes(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Lattes</span>
+            <span className="text-sm text-gray-800">Lattes</span>
           </label>
           <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" checked={bestForBaking} onChange={(e) => setBestForBaking(e.target.checked)} className="rounded border-gray-300 text-matcha focus:ring-matcha" />
-            <span className="text-sm text-text-primary">Baking</span>
+            <span className="text-sm text-gray-800">Baking</span>
           </label>
         </div>
       </div>
 
       <div className="pt-4 border-t border-gray-200 flex gap-4">
         <button type="button" onClick={handleCancel} className="flex-1 btn-secondary text-lg py-4">Cancel</button>
-        <button type="submit" disabled={loading} className="flex-1 btn-primary text-lg py-4 disabled:opacity-50 disabled:cursor-not-allowed">
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex-1 text-lg py-4 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+          style={{ background: 'var(--matcha-dark)', border: 'none' }}
+        >
           {loading ? 'Saving Changes...' : 'Save Changes'}
         </button>
       </div>
