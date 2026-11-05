@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -21,6 +22,7 @@ function generateSlug(name: string): string {
 }
 
 export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBrandModalProps) {
+  const [mounted, setMounted] = useState(false);
   const [name, setName] = useState(initialName);
   const [logoUrl, setLogoUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -29,12 +31,22 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Only render portal on the client
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     setError('');
 
     if (!name.trim()) {
       setError('Brand name is required');
+      return;
+    }
+    if (!userId) {
+      setError('You must be signed in to add a brand.');
       return;
     }
 
@@ -44,6 +56,7 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
       const supabase = createClient();
       const baseSlug = generateSlug(name);
 
+      // Find a unique slug
       let slug = baseSlug;
       let attempt = 1;
       while (attempt < 20) {
@@ -57,7 +70,8 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
         slug = `${baseSlug}-${attempt}`;
       }
 
-      const { data, error: insertError } = await supabase
+      // ✅ Insert WITHOUT .select().single() — avoids RLS edge cases on SELECT-after-INSERT
+      const { error: insertError } = await supabase
         .from('brands')
         .insert({
           slug,
@@ -68,32 +82,56 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
           country: country.trim() || null,
           submitted_by: userId,
           status: 'approved',
-        } as any)
-        .select()
+        } as any);
+
+      if (insertError) {
+        console.error('Brand insert error:', insertError);
+        throw new Error(insertError.message);
+      }
+
+      // ✅ Fetch it back (RLS allows approved brands to everyone)
+      const { data: created, error: fetchError } = await supabase
+        .from('brands')
+        .select('id, slug, name, logo_url')
+        .eq('slug', slug)
         .single();
 
-      if (insertError) throw insertError;
+      if (fetchError || !created) {
+        console.error('Brand fetch-back error:', fetchError);
+        throw new Error(fetchError?.message || 'Brand was created but could not be fetched.');
+      }
 
       onCreated({
-        id: (data as any).id,
-        slug: (data as any).slug,
-        name: (data as any).name,
-        logo_url: (data as any).logo_url,
+        id: (created as any).id,
+        slug: (created as any).slug,
+        name: (created as any).name,
+        logo_url: (created as any).logo_url,
       });
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Failed to create brand.');
-    } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-[100] p-4"
+      onClick={(e) => {
+        // Click backdrop to close
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h3 className="text-xl font-bold text-matcha-dark">Add New Brand</h3>
-          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100 transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded hover:bg-gray-100 transition-colors"
+          >
             <X className="h-5 w-5 text-gray-500" />
           </button>
         </div>
@@ -112,6 +150,7 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
               value={name}
               onChange={e => setName(e.target.value)}
               required
+              autoFocus
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-matcha text-gray-800"
             />
           </div>
@@ -171,6 +210,7 @@ export function AddBrandModal({ initialName, userId, onClose, onCreated }: AddBr
           </button>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
