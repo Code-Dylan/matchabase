@@ -11,22 +11,18 @@ interface QRCodeGeneratorProps {
 export function QRCodeGenerator({ matchaSlug, matchaName }: QRCodeGeneratorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
-  const [baseUrl, setBaseUrl] = useState('');
+  const [mounted, setMounted] = useState(false);
 
-  // ✅ Uses current domain. When you buy a short domain (e.g., mb.link),
-  // you can hardcode it here so QR codes never change.
-  const STABLE_BASE_URL = typeof window !== 'undefined'
-    ? window.location.origin
-    : '';
-
+  // ✅ Hardcoded stable domain so QR codes never break
+  const STABLE_BASE_URL = 'https://www.matchabase.app';
   const qrUrl = `${STABLE_BASE_URL}/q/${matchaSlug}`;
 
   useEffect(() => {
-    setBaseUrl(STABLE_BASE_URL);
-  }, [STABLE_BASE_URL]);
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
-    if (!canvasRef.current || !baseUrl) return;
+    if (!canvasRef.current || !mounted) return;
 
     const loadQRCode = async () => {
       const QRCode = (await import('qrcode')).default;
@@ -42,7 +38,7 @@ export function QRCodeGenerator({ matchaSlug, matchaName }: QRCodeGeneratorProps
     };
 
     loadQRCode();
-  }, [qrUrl, baseUrl]);
+  }, [qrUrl, mounted]);
 
   const handleDownload = () => {
     if (!canvasRef.current) return;
@@ -58,7 +54,7 @@ export function QRCodeGenerator({ matchaSlug, matchaName }: QRCodeGeneratorProps
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!baseUrl) return null;
+  if (!mounted) return null;
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-4">
