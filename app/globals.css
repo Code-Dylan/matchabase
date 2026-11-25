@@ -3,420 +3,481 @@
 @tailwind utilities;
 
 /* ============================================
-   DESIGN TOKENS – Beige + Cherry Blossom Pink
+   1. DESIGN TOKENS
    ============================================ */
-
 :root {
-  --matcha-deep: #1a2a1a;
-  --matcha-forest: #1f2e1f;
-  --matcha-sage: #4a6b4a;
-  --beige: #f5efe6;
-  --beige-warm: #ede4d8;
-  --beige-pale: #faf6f0;
-  --beige-light: #fdfaf5;
-  --sakura: #e8c8c8;
-  --sakura-soft: rgba(232, 200, 200, 0.15);
-  --sakura-glow: rgba(232, 200, 200, 0.08);
-  --matcha-green: #7FB069;
-  --matcha-dark: #5a8049;
-  --text-ivory: #f5efe6;
-  --text-ivory-muted: rgba(245, 239, 230, 0.6);
-  --text-dark: #2a2420;
-  --text-dark-muted: rgba(42, 36, 32, 0.6);
-  --font-heading: 'Cormorant Garamond', serif;
+  --mb-ivory: #F3EEE5;
+  --mb-paper: #F8F5EF;
+  --mb-forest: #17271C;
+  --mb-deep-green: #101D14;
+  --mb-moss: #526B43;
+  --mb-sage: #82936D;
+  --mb-dusty-rose: #D5A3A5;
+  --mb-text: #29362B;
+  --mb-muted: #77766E;
+  --mb-border: #D9D2C6;
 }
 
+/* ============================================
+   2. BASE TYPOGRAPHY & GLOBALS
+   ============================================ */
 @layer base {
   body {
-    font-feature-settings: 'kern' 1, 'liga' 1;
+    background-color: var(--mb-ivory);
+    color: var(--mb-text);
+    font-family: var(--font-manrope), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: var(--matcha-deep);
-    color: var(--text-ivory);
-    min-height: 100vh;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), serif !important;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--text-ivory);
+  h1, h2, h3, h4, h5, h6, .editorial-heading {
+    font-family: var(--font-instrument-serif), Georgia, serif !important;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--mb-forest);
   }
-
-  h1 { @apply text-4xl md:text-5xl; }
-  h2 { @apply text-3xl md:text-4xl; }
-  h3 { @apply text-2xl md:text-3xl; }
 
   p {
-    color: var(--text-ivory-muted);
+    line-height: 1.65;
+    color: var(--mb-text);
   }
-
-  a {
-    color: var(--matcha-green);
-    transition: color 0.3s ease;
+  
+  /* Fix input text globally so we never have invisible text again */
+  input, textarea, select {
+    color: var(--mb-text) !important;
+    background-color: var(--mb-white);
   }
-  a:hover {
-    color: #8cc07a;
+  input::placeholder, textarea::placeholder {
+    color: var(--mb-muted) !important;
+    opacity: 1;
   }
 }
 
 /* ============================================
-   SECTIONS – Dark & Beige
+   3. CUSTOM ANIMATIONS & INTERACTIONS
    ============================================ */
 
-.section-dark {
-  background: transparent;
-  color: var(--text-ivory);
-}
-
-.section-beige {
-  background: var(--beige);
-  color: var(--text-dark);
-}
-
-.section-beige h1,
-.section-beige h2,
-.section-beige h3 {
-  color: var(--text-dark);
-}
-
-.section-beige p {
-  color: var(--text-dark-muted);
-}
-
-/* ============================================
-   HERO SECTION
-   ============================================ */
-
-.hero-section {
-  min-height: 80vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 80px 20px 60px;
+/* --- A. The Ink Swipe (For Links) --- */
+.editorial-link {
   position: relative;
-  overflow: hidden;
-  z-index: 1;
+  text-decoration: none;
+  color: var(--mb-moss);
+  font-weight: 500;
+  transition: color 0.3s ease;
 }
 
-.hero-title {
-  font-size: clamp(3rem, 8vw, 6rem);
-  font-weight: 600;
-  color: var(--text-ivory);
-  line-height: 1.1;
-  margin-bottom: 16px;
-  letter-spacing: 0.03em;
-  text-shadow: 0 0 60px rgba(232, 200, 200, 0.08), 0 0 120px rgba(232, 200, 200, 0.04);
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 1px;
+  bottom: -2px;
+  left: 0;
+  background-color: var(--mb-dusty-rose);
+  transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.hero-subtitle {
-  font-size: clamp(1.1rem, 2vw, 1.5rem);
-  color: var(--text-ivory-muted);
-  max-width: 640px;
-  margin: 0 auto 32px;
+.editorial-link:hover {
+  color: var(--mb-forest);
 }
 
-/* ============================================
-   FROSTED GLASS (on dark)
-   ============================================ */
-
-.frosted {
-  background: rgba(253, 248, 240, 0.08);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 20px;
-}
-
-.frosted-search {
-  background: rgba(253, 248, 240, 0.08);
-  backdrop-filter: blur(18px) saturate(130%);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 20px;
-  transition: border-color 0.5s ease, box-shadow 0.5s ease;
-}
-
-.frosted-search:focus-within {
-  border-color: rgba(232, 200, 200, 0.25);
-  box-shadow: 0 0 40px rgba(232, 200, 200, 0.05);
-}
-
-.frosted-search input {
-  background: transparent;
-  border: none;
-  outline: none;
-  color: var(--text-ivory);
-  font-size: 15px;
-  padding: 18px 0 18px 20px;
+.editorial-link:hover::after {
   width: 100%;
 }
 
+/* --- B. The Color Wash (For Buttons) --- */
+.btn-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  background: var(--mb-forest);
+  color: var(--mb-paper);
+  border: 1px solid var(--mb-forest);
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 14px;
+  overflow: hidden;
+  transition: color 0.4s ease;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.btn-editorial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mb-moss);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: -1;
+}
+
+.btn-editorial:hover::before {
+  transform: scaleY(1);
+}
+
+/* Secondary Button */
+.btn-editorial-outline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--mb-forest);
+  border: 1px solid var(--mb-border);
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 14px;
+  transition: border-color 0.3s ease, background 0.3s ease;
+  cursor: pointer;
+}
+
+.btn-editorial-outline:hover {
+  border-color: var(--mb-sage);
+  background: var(--mb-paper);
+}
+
+/* --- C. The Botanical Bloom (For Cards) --- */
+.botanical-card {
+  position: relative;
+  background: var(--mb-paper);
+  border: 1px solid var(--mb-border);
+  border-radius: 8px;
+  transition: border-color 0.6s ease;
+  overflow: visible; /* Allows vines to grow outside */
+}
+
+.botanical-card:hover {
+  border-color: var(--mb-sage);
+}
+
+/* The vine SVG container */
+.corner-vine {
+  position: absolute;
+  width: 45px;
+  height: 45px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 10;
+  color: var(--mb-sage);
+}
+
+.botanical-card:hover .corner-vine {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Vine Positions */
+.corner-vine.top-left {
+  top: -10px;
+  left: -10px;
+  transform-origin: top left;
+  rotate: -90deg;
+}
+
+.corner-vine.bottom-right {
+  bottom: -10px;
+  right: -10px;
+  transform-origin: bottom right;
+  rotate: 90deg;
+}
+
+/* ============================================
+   4. SEARCH & HERO ELEMENTS
+   ============================================ */
+.frosted-search {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Fix search text so it stays light on dark background */
+.frosted-search input,
+.frosted-search input[type="text"] {
+  flex: 1;
+  background: transparent !important;
+  border: 0;
+  outline: 0;
+  color: var(--mb-paper) !important;
+  padding: 14px 16px;
+}
+
 .frosted-search input::placeholder {
-  color: var(--text-ivory-muted);
+  color: rgba(245, 240, 232, 0.55) !important;
 }
 
 .frosted-search button {
-  background: var(--matcha-dark);
-  border: none;
+  background: var(--mb-moss);
   color: white;
   padding: 10px 20px;
-  border-radius: 14px;
-  font-weight: 600;
-  cursor: pointer;
+  border-radius: 6px;
+  font-weight: 500;
   transition: background 0.3s ease;
-  margin-right: 6px;
 }
 
 .frosted-search button:hover {
-  background: var(--matcha-sage);
-}
-
-.frosted-card {
-  background: rgba(253, 248, 240, 0.05);
-  backdrop-filter: blur(14px) saturate(120%);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  padding: 24px;
-  transition: border-color 0.5s ease, transform 0.3s ease;
-}
-
-.frosted-card:hover {
-  border-color: rgba(232, 200, 200, 0.12);
-  transform: translateY(-4px);
-}
-
-.frosted-card * {
-  color: var(--text-ivory);
+  background: var(--mb-forest);
 }
 
 /* ============================================
-   BEIGE CARDS (light section)
+   5. UTILITIES & TEXTURES
    ============================================ */
-
-.beige-card {
-  background: var(--beige-pale);
-  border: 1px solid rgba(42, 36, 32, 0.04);
-  border-radius: 20px;
-  padding: 32px;
-  box-shadow: 0 4px 24px rgba(42, 36, 32, 0.04);
-  transition: box-shadow 0.4s ease, transform 0.3s ease;
+.paper-texture {
+  background-color: var(--mb-ivory);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.11'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
 }
-
-.beige-card:hover {
-  box-shadow: 0 8px 40px rgba(232, 200, 200, 0.06);
-  transform: translateY(-2px);
-}
-
-.beige-card h3 {
-  color: var(--text-dark);
-}
-
-.beige-card p {
-  color: var(--text-dark-muted);
-}
-
-/* ============================================
-   PINK ATMOSPHERIC BLOBS
-   ============================================ */
-
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(50px);
-  z-index: 0;
-  will-change: transform;
-}
-
-.blob.one {
-  width: 300px;
-  height: 260px;
-  left: -60px;
-  top: -50px;
-  background: rgba(214, 157, 157, 0.35);
-  animation: blobOne 29s ease-in-out infinite;
-}
-
-.blob.two {
-  width: 340px;
-  height: 280px;
-  right: -70px;
-  top: 5%;
-  background: rgba(225, 176, 163, 0.28);
-  animation: blobTwo 34s ease-in-out infinite;
-}
-
-.blob.three {
-  width: 260px;
-  height: 220px;
-  left: 30%;
-  bottom: -80px;
-  background: rgba(203, 150, 157, 0.22);
-  animation: blobThree 31s ease-in-out infinite;
-}
-
-@keyframes blobOne {
-  0% { transform: translate(0,0) scale(1); }
-  25% { transform: translate(20px,-10px) scale(1.06); }
-  50% { transform: translate(10px,18px) scale(.95); }
-  75% { transform: translate(-15px,8px) scale(1.03); }
-  100% { transform: translate(0,0) scale(1); }
-}
-
-@keyframes blobTwo {
-  0% { transform: translate(0,0) scale(1); }
-  25% { transform: translate(-18px,12px) scale(.95); }
-  50% { transform: translate(-8px,-16px) scale(1.05); }
-  75% { transform: translate(18px,-4px) scale(.98); }
-  100% { transform: translate(0,0) scale(1); }
-}
-
-@keyframes blobThree {
-  0% { transform: translate(0,0) scale(1); }
-  30% { transform: translate(-15px,-15px) scale(1.07); }
-  60% { transform: translate(18px,-4px) scale(.95); }
-  100% { transform: translate(0,0) scale(1); }
-}
-
-/* ============================================
-   SAKURA ACCENTS
-   ============================================ */
-
-.sakura-bg { background: var(--sakura-soft); }
-.sakura-border { border-color: var(--sakura); }
-.sakura-text { color: var(--sakura); }
-.sakura-gradient-top { background: linear-gradient(to bottom, var(--sakura-soft), transparent 40%); }
-.sakura-gradient-bottom { background: linear-gradient(to top, var(--sakura-soft), transparent 40%); }
-.sakura-icon-bg { background: rgba(232, 200, 200, 0.10); color: var(--sakura); }
-
-/* ============================================
-   BUTTONS
-   ============================================ */
-
-.btn-primary-dark {
-  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
-  background: var(--matcha-dark);
-  color: white;
-  border: none;
-}
-.btn-primary-dark:hover {
-  background: #4a6f3a;
-}
-
-.btn-secondary-ivory {
-  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
-  background: rgba(245, 239, 230, 0.08);
-  color: var(--text-ivory);
-  border: 1px solid rgba(245, 239, 230, 0.12);
-}
-.btn-secondary-ivory:hover {
-  background: rgba(245, 239, 230, 0.15);
-}
-
-.btn-primary-light {
-  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5;
-  background: var(--matcha-dark);
-  color: white;
-  border: none;
-}
-.btn-primary-light:hover {
-  background: #4a6f3a;
-}
-
-.btn-secondary-light {
-  @apply px-8 py-4 font-semibold rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5;
-  background: rgba(42, 36, 32, 0.04);
-  color: var(--text-dark);
-  border: 1px solid rgba(42, 36, 32, 0.08);
-}
-.btn-secondary-light:hover {
-  background: rgba(42, 36, 32, 0.08);
-}
-
-/* ============================================
-   NAVBAR & FOOTER
-   ============================================ */
-
-.navbar-beige {
-  background: rgba(245, 239, 230, 0.92);
-  backdrop-filter: blur(20px) saturate(140%);
-  border-bottom: 1px solid rgba(232, 200, 200, 0.15);
-  box-shadow: 0 2px 20px rgba(232, 200, 200, 0.04);
-}
-
-.navbar-beige a {
-  color: var(--matcha-dark);
-}
-.navbar-beige a:hover {
-  color: var(--matcha);
-}
-
-.footer-dark {
-  background: var(--matcha-forest);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-/* ============================================
-   UTILITIES
-   ============================================ */
 
 .container-custom {
   @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
 }
 
-.text-beige { color: var(--beige); }
-.text-sakura { color: var(--sakura); }
-
-.animate-fadeInUp {
-  animation: fadeInUp 0.8s ease-out;
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
+/* Scrollbar */
 ::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--matcha-deep); }
-::-webkit-scrollbar-thumb { background: var(--matcha-sage); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: var(--matcha-dark); }
+::-webkit-scrollbar-track { background: var(--mb-ivory); }
+::-webkit-scrollbar-thumb { background: var(--mb-sage); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--mb-moss); }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.01ms !important; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .corner-vine { display: none; }
 }
 
 /* ============================================
-   FORM INPUT SAFETY — always dark, readable text
+   BOTANICAL SPROUT ANIMATION (From User Code)
    ============================================ */
 
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="url"],
-input[type="search"],
-input[type="tel"],
-textarea,
-select {
-  color: #1f2937 !important;
+.botanical-card {
+  position: relative;
+  overflow: visible !important; /* Crucial: allows vines to grow outside */
+  transition: border-color 700ms ease;
 }
 
-input[type="text"]::placeholder,
-input[type="email"]::placeholder,
-input[type="password"]::placeholder,
-input[type="number"]::placeholder,
-input[type="url"]::placeholder,
-input[type="search"]::placeholder,
-input[type="tel"]::placeholder,
-textarea::placeholder {
-  color: #9ca3af;
+.botanical-card:hover {
+  border-color: #D4C8B8;
+}
+
+.sprig {
+  position: absolute;
+  width: 115px;
+  height: 110px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+/* Position entirely outside the box, but rooting from the edge */
+.sprig.tl { top: -50px; left: -45px; }
+.sprig.tr { top: -50px; right: -45px; transform: scaleX(-1); }
+.sprig.bl { bottom: -50px; left: -45px; transform: scaleY(-1); }
+.sprig.br { bottom: -50px; right: -45px; transform: scale(-1); }
+
+/* Only show on hover */
+.botanical-card:hover .sprig {
   opacity: 1;
+}
+
+/* STEM DRAWING */
+.stem {
+  fill: none;
+  stroke: #71865E;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  transition: stroke-dashoffset 1500ms cubic-bezier(.2,.7,.2,1);
+}
+
+.botanical-card:hover .stem {
+  stroke-dashoffset: 0;
+}
+
+/* LEAF SHAPES */
+.leaf {
+  fill: #81936D;
+  stroke: #657A54;
+  stroke-width: .8;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(.1) rotate(-15deg);
+  transition: transform 950ms cubic-bezier(.2,.8,.2,1), opacity 700ms ease;
+}
+
+.leaf.vein {
+  fill: none;
+  stroke: #C4CEAA;
+  stroke-width: .8;
+  opacity: 0;
+  transform: none;
+}
+
+/* Individual staggered growth */
+.botanical-card:hover .leaf {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.botanical-card:hover .leaf.vein {
+  opacity: .8;
+}
+
+.leaf:nth-of-type(2) { transition-delay: 180ms; }
+.leaf:nth-of-type(3) { transition-delay: 320ms; }
+.leaf:nth-of-type(4) { transition-delay: 460ms; }
+.leaf:nth-of-type(5) { transition-delay: 600ms; }
+
+/* Gentle Sway */
+.botanical-card:hover .sprig {
+  animation: gentleSway 5s ease-in-out infinite alternate;
+}
+
+@keyframes gentleSway {
+  from { margin-top: 0; }
+  to { margin-top: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprig, .stem, .leaf {
+    transition-duration: .01ms !important;
+    animation: none !important;
+  }
+}
+
+/* ============================================
+   ROOTED BOTANICAL ANIMATION (From User Code)
+   ============================================ */
+
+.botanical-stage {
+  position: relative;
+}
+
+.botanical-svg {
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+  overflow: visible;
+}
+
+/* --- Search Bar SVG Container --- */
+.search-botanical .botanical-svg {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 130%; /* Extends beyond the search bar */
+  height: 350%;
+}
+
+/* --- Matcha Card SVG Container --- */
+.card-botanical .botanical-svg {
+  inset: -20px; /* Subtle overflow */
+  width: calc(100% + 40px);
+  height: calc(100% + 40px);
+}
+
+.stem {
+  fill: none;
+  stroke: #71866a;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--length);
+  stroke-dashoffset: var(--length);
+  transition: stroke-dashoffset 2.1s cubic-bezier(.25,.7,.25,1);
+}
+
+.card-botanical .stem {
+  stroke-width: 1.2;
+  transition: stroke-dashoffset 1.5s cubic-bezier(.25,.7,.25,1); /* Faster for cards */
+}
+
+.branch { stroke-width: 1.15; }
+
+.leaf {
+  fill: #819777;
+  stroke: #71866a;
+  stroke-width: .8;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  transform: scale(.08) rotate(-12deg);
+  transition: opacity 650ms ease, transform 900ms cubic-bezier(.2,.8,.2,1);
+}
+
+.leaf.light { fill: #a2b193; }
+
+.vein {
+  fill: none;
+  stroke: #e4eadb;
+  stroke-width: .65;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+/* HOVER TRIGGERS */
+.botanical-stage:hover .stem { stroke-dashoffset: 0; }
+.botanical-stage:hover .leaf { opacity: 1; transform: scale(1) rotate(0deg); }
+.botanical-stage:hover .vein { opacity: .75; }
+
+/* Sequential leaf unfolding */
+.botanical-stage:hover .l1 { transition-delay: .55s, .55s; }
+.botanical-stage:hover .l2 { transition-delay: .72s, .72s; }
+.botanical-stage:hover .l3 { transition-delay: .88s, .88s; }
+.botanical-stage:hover .l4 { transition-delay: 1.02s, 1.02s; }
+.botanical-stage:hover .l5 { transition-delay: 1.15s, 1.15s; }
+.botanical-stage:hover .l6 { transition-delay: 1.3s, 1.3s; }
+.botanical-stage:hover .l7 { transition-delay: 1.42s, 1.42s; }
+.botanical-stage:hover .l8 { transition-delay: 1.55s, 1.55s; }
+.botanical-stage:hover .l9 { transition-delay: 1.68s, 1.68s; }
+.botanical-stage:hover .l10 { transition-delay: 1.8s, 1.8s; }
+.botanical-stage:hover .l11 { transition-delay: 1.92s, 1.92s; }
+.botanical-stage:hover .l12 { transition-delay: 2.04s, 2.04s; }
+
+/* Faster delays for the subtle card version */
+.card-botanical:hover .l1 { transition-delay: .2s, .2s; }
+.card-botanical:hover .l2 { transition-delay: .35s, .35s; }
+.card-botanical:hover .l3 { transition-delay: .5s, .5s; }
+
+.floating {
+  opacity: 0;
+  fill: #a2b193;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 1s ease;
+}
+
+.botanical-stage:hover .floating {
+  opacity: .65;
+  animation: drift 6s ease-in-out infinite alternate;
+}
+
+.botanical-stage:hover .f2 { animation-delay: -2s; }
+.botanical-stage:hover .f3 { animation-delay: -4s; }
+
+@keyframes drift {
+  from { transform: translate(0, 0) rotate(-12deg); }
+  to { transform: translate(5px, -9px) rotate(15deg); }
+}
+
+.botanical-stage:hover .botanical-svg {
+  animation: settle 5s ease-in-out 2.2s infinite alternate;
+}
+
+@keyframes settle {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.5px); }
 }

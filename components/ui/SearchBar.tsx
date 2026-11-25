@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ALL_COUNTRIES } from '@/lib/constants/form-options';
 import { normalizeSearchTerm } from '@/lib/utils/search';
+import { RootedBotanical } from './RootedBotanical';
 
 interface Suggestion {
   id: string;
@@ -117,44 +118,46 @@ export function SearchBar() {
   }
 
   return (
-    <div ref={wrapperRef} className="relative w-full">
-      <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => query.trim().length > 0 && suggestions.length > 0 && setIsOpen(true)}
-          placeholder="Search matcha by brand, cultivar, or origin..."
-          className="w-full"
-        />
-        {query && (
-          <button type="button" onClick={clearQuery} className="text-washi/40 hover:text-washi/70 transition-colors p-2">
-            <X className="h-5 w-5" />
+    <div ref={wrapperRef} className="relative w-full z-50">
+      <RootedBotanical variant="search">
+        <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full relative z-20">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => query.trim().length > 0 && suggestions.length > 0 && setIsOpen(true)}
+            placeholder="Search matcha by brand, cultivar, or origin..."
+            className="w-full"
+          />
+          {query && (
+            <button type="button" onClick={clearQuery} className="text-[#F8F5EF]/40 hover:text-[#F8F5EF]/70 transition-colors p-2">
+              <X className="h-5 w-5" />
+            </button>
+          )}
+          <button type="submit" className="flex items-center gap-2 px-6 py-3 bg-[#526B43] hover:bg-[#17271C] text-white rounded-md font-medium transition-colors">
+            <Search className="h-5 w-5" />
+            <span className="hidden sm:inline">Search</span>
           </button>
-        )}
-        <button type="submit" className="flex items-center gap-2 px-6 py-3 bg-matcha-dark hover:bg-matcha-sage text-white rounded-xl font-medium transition-colors">
-          <Search className="h-5 w-5" />
-          <span className="hidden sm:inline">Search</span>
-        </button>
-      </form>
+        </form>
+      </RootedBotanical>
 
       {isOpen && suggestions.length > 0 && (
-        <div className="absolute left-0 right-0 mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
+        <div className="absolute left-0 right-0 top-full mt-2 bg-[#17271C]/95 backdrop-blur-xl rounded-xl border border-[#F8F5EF]/10 shadow-2xl overflow-hidden z-50">
           <ul className="py-2 max-h-80 overflow-y-auto">
             {suggestions.map((s) => (
               <li
                 key={`${s.type}-${s.id}`}
                 onClick={() => handleSelect(s)}
-                className="px-5 py-3 hover:bg-washi/5 cursor-pointer transition-colors flex items-center gap-3"
+                className="px-5 py-3 hover:bg-[#F8F5EF]/5 cursor-pointer transition-colors flex items-center gap-3"
               >
-                <span className="text-sm text-washi/40">
+                <span className="text-sm text-[#F8F5EF]/40">
                   {s.type === 'matcha' && '🍵 '}
                   {s.type === 'brand' && '🏷️ '}
                   {s.type === 'cultivar' && '🌿 '}
                   {s.type === 'origin' && '📍 '}
                 </span>
-                <span className="text-washi/80">{s.label}</span>
-                <span className="ml-auto text-xs text-washi/30 capitalize">
+                <span className="text-[#F8F5EF]/80">{s.label}</span>
+                <span className="ml-auto text-xs text-[#F8F5EF]/30 capitalize">
                   {s.type}
                 </span>
               </li>

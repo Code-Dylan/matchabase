@@ -1,15 +1,20 @@
 import type { Metadata } from 'next';
-import { Inter, Cormorant_Garamond } from 'next/font/google';
+import { Manrope, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { MatchaParticleBackground } from '@/components/effects/MatchaParticleBackground';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
-const inter = Inter({ subsets: ['latin'] });
-const heading = Cormorant_Garamond({
+const manrope = Manrope({ 
   subsets: ['latin'],
-  weight: ['300', '400', '600', '700'],
-  variable: '--font-heading',
+  variable: '--font-manrope',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
 });
 
 export const metadata: Metadata = {
@@ -23,8 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${heading.variable}`}>
-      <body className={`${inter.className} antialiased relative min-h-screen`}>
+    <html lang="en" className={`${manrope.variable} ${instrumentSerif.variable}`}>
+      <body className={`${manrope.className} antialiased relative min-h-screen bg-mb-ivory`}>
         <MatchaParticleBackground />
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
