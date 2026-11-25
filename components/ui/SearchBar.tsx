@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ALL_COUNTRIES } from '@/lib/constants/form-options';
 import { normalizeSearchTerm } from '@/lib/utils/search';
+import { RootedBotanical } from './RootedBotanical';
 
 interface Suggestion {
   id: string;
@@ -117,8 +118,9 @@ export function SearchBar() {
   }
 
   return (
-    <div ref={wrapperRef} className="relative w-full">
-      <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full">
+    <div ref={wrapperRef} className="relative w-full z-50">
+      <RootedBotanical variant="search">
+      <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full relative z-20">
         <input
           type="text"
           value={query}
@@ -137,9 +139,10 @@ export function SearchBar() {
           <span className="hidden sm:inline">Search</span>
         </button>
       </form>
+      </RootedBotanical>
 
       {isOpen && suggestions.length > 0 && (
-        <div className="absolute left-0 right-0 mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
+        <div className="absolute left-0 right-0 top-full mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
           <ul className="py-2 max-h-80 overflow-y-auto">
             {suggestions.map((s) => (
               <li
