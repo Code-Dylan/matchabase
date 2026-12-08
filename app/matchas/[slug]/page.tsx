@@ -17,42 +17,22 @@ interface PageProps {
   params: { slug: string };
 }
 
-interface Matcha {
-  id: string;
-  brand_name: string;
-  product_name: string;
-  price: number | null;
-  package_size: number | null;
-  price_per_gram: number | null;
-  origin_country: string;
-  origin_region: string | null;
-  cultivars: string[];
-  shade_grown: 'yes' | 'no' | 'unknown';
-  organic_certified: 'yes' | 'no' | 'unknown';
-  grind_type: 'stone' | 'industrial' | 'unknown';
-  harvest: string[] | null;
-  brand_website_link: string | null;
-  amazon_affiliate_link: string | null;
-  image_url: string | null;
-  average_rating: number | null;
-  review_count: number;
-}
-
 export default async function MatchaDetailPage({ params }: PageProps) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  const { data: matchaRaw, error } = await supabase
+  // ✅ Added join to fetch brand details (logo and slug)
+  const { data: matchaRaw, error } = (await supabase
     .from('matchas')
-    .select('*')
+    .select('*, brand:brands(id, slug, name, logo_url)')
     .eq('slug', params.slug)
     .eq('status', 'approved')
-    .single();
+    .single()) as any;
 
   if (error || !matchaRaw) notFound();
-  const matcha = matchaRaw as unknown as Matcha;
+  const matcha = matchaRaw;
 
   const { data: reviewsData } = await supabase
     .from('reviews')
@@ -109,22 +89,21 @@ export default async function MatchaDetailPage({ params }: PageProps) {
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
   const harvestDisplay = matcha.harvest && matcha.harvest.length > 0
-    ? matcha.harvest.includes('unknown')
-      ? 'Unknown'
-      : matcha.harvest.join(', ')
+    ? matcha.harvest.includes('unknown') ? 'Unknown' : matcha.harvest.join(', ')
     : 'Not specified';
 
   const regionDisplay = matcha.origin_region ? matcha.origin_region.split(', ').filter(Boolean).join(', ') : '';
+  
+  // ✅ Fallback slug just in case an old matcha doesn't have a brand_id connected yet
+  const brandSlug = matcha.brand?.slug || matcha.brand_name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const brandLogo = matcha.brand?.logo_url;
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-8 relative overflow-hidden">
         <div className="container-custom max-w-6xl relative z-10">
           {/* Main Card */}
-          <div
-            className="rounded-sm shadow-mb-soft p-8 md:p-12 mb-8 border border-[#D9D2C6]"
-            style={{ background: 'var(--mb-paper)' }}
-          >
+          <div className="rounded-sm shadow-mb-soft p-8 md:p-12 mb-8 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <div className="order-1">
                 <div className="aspect-square bg-[#E9E1D5] rounded-sm overflow-hidden shadow-sm border border-[#D9D2C6]">
@@ -136,10 +115,22 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                 </div>
               </div>
               <div className="order-2">
-                <p className="text-sm text-[#D5A3A5] font-bold tracking-[0.15em] uppercase mb-2">{matcha.brand_name}</p>
+                {/* ✅ Brand Link & Logo */}
+                <div className="flex items-center gap-3 mb-2">
+                  {brandLogo ? (
+                    <img src={brandLogo} alt={matcha.brand_name} className="w-10 h-10 rounded-sm object-contain bg-white border border-[#D9D2C6] p-1" />
+                  ) : (
+                    <div className="w-10 h-10 bg-[#E9E1D5] border border-[#D9D2C6] rounded-sm flex items-center justify-center text-lg font-serif text-[#17271C]">
+                      {matcha.brand_name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <Link href={`/brands/${brandSlug}`} className="text-sm text-[#D5A3A5] font-bold tracking-[0.15em] uppercase hover:text-[#B98589] transition-colors">
+                    {matcha.brand_name}
+                  </Link>
+                </div>
+
                 <h1 className="text-5xl font-serif text-[#17271C] mb-4">{matcha.product_name}</h1>
                 
-                {/* ✅ Fixed Stars to be Solid Dusty Rose */}
                 <div className="flex items-center gap-3 mb-8 p-4 bg-[#E9E1D5] rounded-sm">
                   <div className="flex items-center">
                     {[1,2,3,4,5].map(star => (
@@ -166,9 +157,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
                 <div className="mb-6 flex items-center gap-2 text-[#29362B]">
                   <MapPin className="h-5 w-5 text-[#82936D]" />
-                  <span className="text-lg">
-                    {regionDisplay}{regionDisplay && ', '}{matcha.origin_country?.charAt(0).toUpperCase() + matcha.origin_country?.slice(1)}
-                  </span>
+                  <span className="text-lg">{regionDisplay}{regionDisplay && ', '}{matcha.origin_country?.charAt(0).toUpperCase() + matcha.origin_country?.slice(1)}</span>
                 </div>
                 
                 {cultivarData.length > 0 && (
@@ -190,16 +179,10 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   <AddToCollectionButton matchaId={matcha.id} type="collection" />
                   {isAdmin && (
                     <>
-                      <Link
-                        href={`/admin/matchas/${matcha.id}/edit`}
-                        className="btn-editorial-outline flex items-center gap-2"
-                      >
+                      <Link href={`/admin/matchas/${matcha.id}/edit`} className="btn-editorial-outline flex items-center gap-2">
                         <Edit className="h-5 w-5" /> Edit (Admin)
                       </Link>
-                      <DeleteMatchaButton
-                        matchaId={matcha.id}
-                        matchaName={`${matcha.brand_name} - ${matcha.product_name}`}
-                      />
+                      <DeleteMatchaButton matchaId={matcha.id} matchaName={`${matcha.brand_name} - ${matcha.product_name}`} />
                     </>
                   )}
                 </div>
@@ -208,10 +191,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
           </div>
 
           {/* Production Details */}
-          <div
-            className="rounded-sm shadow-mb-soft p-8 mb-8 border border-[#D9D2C6]"
-            style={{ background: 'var(--mb-paper)' }}
-          >
+          <div className="rounded-sm shadow-mb-soft p-8 mb-8 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
             <h2 className="text-3xl font-serif text-[#17271C] mb-6">Production Details</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
               {[
