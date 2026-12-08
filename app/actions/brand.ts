@@ -19,7 +19,9 @@ export async function deleteBrand(id: string) {
     );
   }
 
-  const { error } = await supabase.from('brands').delete().eq('id', id);
+  const table = supabase.from('brands') as any;
+  const { error } = await table.delete().eq('id', id);
+  
   if (error) throw new Error(error.message);
 
   revalidatePath('/admin/brands');
@@ -33,7 +35,10 @@ export async function updateBrand(id: string, data: any) {
   delete data.created_at;
   delete data.updated_at;
 
-  const { error } = await supabase.from('brands').update(data).eq('id', id);
+  // ✅ Cast to any to avoid Supabase's strict generic type error during build
+  const table = supabase.from('brands') as any;
+  const { error } = await table.update(data).eq('id', id);
+  
   if (error) throw new Error(error.message);
 
   revalidatePath('/admin/brands');
