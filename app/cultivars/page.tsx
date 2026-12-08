@@ -55,7 +55,8 @@ export default function CultivarsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1">
-        <section className="relative py-12 md:py-20 px-4 overflow-hidden isolate" style={{ background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)' }}>
+        {/* ✅ Banner with paper texture */}
+        <section className="relative py-12 md:py-20 px-4 overflow-hidden isolate paper-texture">
           <PinkBlobs />
           <div className="container-custom max-w-5xl mx-auto text-center relative z-10">
             <h1 className="text-4xl md:text-6xl font-serif text-[#17271C] mb-4">
@@ -89,14 +90,13 @@ export default function CultivarsPage() {
                       onClick={() => setSelectedTier(tier)}
                       className={`px-4 py-2 md:px-6 md:py-2.5 rounded-md text-sm md:text-base font-medium transition-all duration-300 ${
                         selectedTier === tier
-                          ? 'bg-[#D5A3A5] text-[#17271C] shadow-sm' // ✅ Fixed active state color
+                          ? 'bg-[#D5A3A5] text-[#17271C] shadow-sm'
                           : 'bg-[#F8F5EF] text-[#526B43] border border-[#D9D2C6] hover:bg-[#E9E1D5]'
                       }`}
                     >
                       {tier}
                     </button>
                   ))}
-                  {/* ✅ Fixed Add Cultivar button */}
                   <Link
                     href="/cultivars/submit"
                     className="px-4 py-2 md:px-6 md:py-2.5 rounded-md text-sm md:text-base font-medium transition-all duration-300 bg-[#D5A3A5] text-[#17271C] hover:bg-[#E8C5C5] shadow-sm flex items-center gap-1 md:gap-2"
@@ -114,7 +114,8 @@ export default function CultivarsPage() {
           </div>
         </section>
 
-        <section className="py-8 md:py-12 px-4 bg-[#101D14]">
+        {/* ✅ Grid section set to bg-transparent to let particles show */}
+        <section className="py-8 md:py-12 px-4 bg-transparent">
           <div className="container-custom max-w-7xl">
             {loading ? (
               <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8">

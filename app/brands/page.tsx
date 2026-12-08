@@ -67,10 +67,8 @@ export default function BrandsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1">
-        <section
-          className="relative py-12 md:py-20 px-4 overflow-hidden isolate"
-          style={{ background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)' }}
-        >
+        {/* ✅ Banner with paper texture */}
+        <section className="relative py-12 md:py-20 px-4 overflow-hidden isolate paper-texture">
           <PinkBlobs />
           <div className="container-custom max-w-5xl text-center relative z-10">
             <h1 className="text-4xl md:text-6xl font-serif text-[#17271C] mb-4">
@@ -93,7 +91,6 @@ export default function BrandsPage() {
               </div>
             </div>
 
-            {/* ✅ Fixed Button Colors */}
             <Link
               href="/brands/submit"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-md font-medium bg-[#D5A3A5] text-[#17271C] hover:bg-[#E8C5C5] transition-colors shadow-sm"
@@ -104,7 +101,8 @@ export default function BrandsPage() {
           </div>
         </section>
 
-        <section className="py-8 md:py-12 px-4 bg-[#101D14]">
+        {/* ✅ Grid section set to bg-transparent to let particles show */}
+        <section className="py-8 md:py-12 px-4 bg-transparent">
           <div className="container-custom max-w-7xl">
             {loading ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
