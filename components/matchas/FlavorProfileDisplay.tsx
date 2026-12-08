@@ -23,12 +23,13 @@ export function FlavorProfileDisplay({
     return (
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-sm font-medium text-matcha-dark">{label}</span>
-          <span className="text-sm font-bold text-matcha">{value.toFixed(1)}/5</span>
+          <span className="text-sm font-medium text-[#17271C]">{label}</span>
+          <span className="text-sm font-bold text-[#526B43]">{value.toFixed(1)}/5</span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+        {/* ✅ Fixed bar colors */}
+        <div className="w-full bg-[#E9E1D5] rounded-full h-2 overflow-hidden border border-[#D9D2C6]">
           <div
-            className="h-full bg-gradient-to-r from-matcha to-green-600 transition-all duration-300 rounded-full"
+            className="h-full bg-[#526B43] transition-all duration-300 rounded-full"
             style={{ width: `${percentage}%` }}
           />
         </div>
@@ -37,8 +38,8 @@ export function FlavorProfileDisplay({
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h3 className="text-xl font-bold text-matcha-dark mb-4">
+    <div>
+      <h3 className="text-xl font-serif text-[#17271C] mb-4">
         Flavor Profile
       </h3>
 
@@ -51,7 +52,7 @@ export function FlavorProfileDisplay({
         <FlavorBar label="Bitterness" value={avgBitterness} />
       </div>
 
-      <p className="text-sm text-text-secondary text-center mt-4">
+      <p className="text-sm text-[#77766E] text-center mt-4">
         Average ratings from {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}
       </p>
     </div>

@@ -25,7 +25,7 @@ interface Matcha {
   package_size: number | null;
   price_per_gram: number | null;
   origin_country: string;
-  origin_region: string | null; // ✅ string
+  origin_region: string | null;
   cultivars: string[];
   shade_grown: 'yes' | 'no' | 'unknown';
   organic_certified: 'yes' | 'no' | 'unknown';
@@ -114,85 +114,85 @@ export default async function MatchaDetailPage({ params }: PageProps) {
       : matcha.harvest.join(', ')
     : 'Not specified';
 
-  // ✅ split stored string into array for display
   const regionDisplay = matcha.origin_region ? matcha.origin_region.split(', ').filter(Boolean).join(', ') : '';
 
   return (
     <div className="min-h-screen flex flex-col bg-transparent">
       <main className="flex-1 py-8 relative overflow-hidden">
         <div className="container-custom max-w-6xl relative z-10">
-          {/* Main Card – Beige-Pink */}
+          {/* Main Card */}
           <div
-            className="rounded-3xl shadow-xl p-8 md:p-12 mb-8 border border-gray-100/50"
-            style={{
-              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-            }}
+            className="rounded-sm shadow-mb-soft p-8 md:p-12 mb-8 border border-[#D9D2C6]"
+            style={{ background: 'var(--mb-paper)' }}
           >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
               <div className="order-1">
-                <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl overflow-hidden shadow-lg">
+                <div className="aspect-square bg-[#E9E1D5] rounded-sm overflow-hidden shadow-sm border border-[#D9D2C6]">
                   {matcha.image_url ? (
                     <img src={matcha.image_url} alt={`${matcha.brand_name} ${matcha.product_name}`} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center"><span className="text-9xl animate-float">🍵</span></div>
+                    <div className="w-full h-full flex items-center justify-center"><span className="text-9xl opacity-50">🍵</span></div>
                   )}
                 </div>
               </div>
               <div className="order-2">
-                <p className="text-lg text-matcha font-semibold mb-2">{matcha.brand_name}</p>
-                <h1 className="text-5xl font-bold text-matcha-dark mb-4">{matcha.product_name}</h1>
-                <div className="flex items-center gap-3 mb-8 p-4 bg-matcha-light/30 rounded-xl">
+                <p className="text-sm text-[#D5A3A5] font-bold tracking-[0.15em] uppercase mb-2">{matcha.brand_name}</p>
+                <h1 className="text-5xl font-serif text-[#17271C] mb-4">{matcha.product_name}</h1>
+                
+                {/* ✅ Fixed Stars to be Solid Dusty Rose */}
+                <div className="flex items-center gap-3 mb-8 p-4 bg-[#E9E1D5] rounded-sm">
                   <div className="flex items-center">
                     {[1,2,3,4,5].map(star => (
-                      <Star key={star} className={`h-7 w-7 ${star <= Math.round(matcha.average_rating || 0) ? 'fill-gold text-gold' : 'fill-gray-200 text-gray-200'}`} />
+                      <Star key={star} className={`h-6 w-6 ${star <= Math.round(matcha.average_rating || 0) ? 'fill-[#D5A3A5] text-[#D5A3A5]' : 'fill-[#F8F5EF] text-[#F8F5EF]'}`} />
                     ))}
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-matcha-dark">{matcha.average_rating?.toFixed(1) || '0.0'}</span>
-                    <span className="text-gray-600">({matcha.review_count || 0} {matcha.review_count === 1 ? 'review' : 'reviews'})</span>
+                    <span className="text-3xl font-serif text-[#17271C]">{matcha.average_rating?.toFixed(1) || '0.0'}</span>
+                    <span className="text-sm text-[#77766E]">({matcha.review_count || 0} {matcha.review_count === 1 ? 'review' : 'reviews'})</span>
                   </div>
                 </div>
 
                 {hasPrice ? (
-                  <div className="mb-8 p-6 bg-matcha-light/40 rounded-2xl">
-                    <div className="text-4xl font-bold text-matcha-dark mb-2">${Number(matcha.price).toFixed(2)}</div>
-                    <div className="text-lg text-gray-600">{matcha.package_size}g • <span className="font-semibold">${pricePerGram.toFixed(2)}/g</span></div>
+                  <div className="mb-8 p-6 bg-[#E9E1D5] rounded-sm">
+                    <div className="text-4xl font-serif text-[#17271C] mb-2">${Number(matcha.price).toFixed(2)}</div>
+                    <div className="text-lg text-[#77766E]">{matcha.package_size}g • <span className="font-semibold text-[#526B43]">${pricePerGram.toFixed(2)}/g</span></div>
                   </div>
                 ) : (
-                  <div className="mb-8 p-6 bg-matcha-light/40 rounded-2xl">
-                    <div className="text-3xl font-bold text-matcha-dark mb-2">Price varies</div>
-                    <div className="text-lg text-gray-600">Check brand website for current pricing</div>
+                  <div className="mb-8 p-6 bg-[#E9E1D5] rounded-sm">
+                    <div className="text-3xl font-serif text-[#17271C] mb-2">Price varies</div>
+                    <div className="text-lg text-[#77766E]">Check brand website for current pricing</div>
                   </div>
                 )}
 
-                <div className="mb-6 flex items-center gap-2 text-gray-700">
-                  <MapPin className="h-5 w-5 text-matcha" />
+                <div className="mb-6 flex items-center gap-2 text-[#29362B]">
+                  <MapPin className="h-5 w-5 text-[#82936D]" />
                   <span className="text-lg">
                     {regionDisplay}{regionDisplay && ', '}{matcha.origin_country?.charAt(0).toUpperCase() + matcha.origin_country?.slice(1)}
                   </span>
                 </div>
+                
                 {cultivarData.length > 0 && (
                   <div className="mb-8">
-                    <h3 className="font-semibold text-matcha-dark mb-3 text-lg">Tea Cultivars</h3>
+                    <h3 className="font-semibold text-[#17271C] mb-3 text-lg font-serif">Tea Cultivars</h3>
                     <div className="flex flex-wrap gap-2">
                       {cultivarData.map(cultivar => (
-                        <Link key={cultivar.id} href={`/cultivars/${cultivar.id}`} className="px-4 py-2 bg-white border-2 border-matcha/20 text-matcha rounded-xl text-sm font-medium hover:bg-matcha hover:text-white transition-all">{cultivar.name}</Link>
+                        <Link key={cultivar.id} href={`/cultivars/${cultivar.id}`} className="px-4 py-2 bg-[#F8F5EF] border border-[#D9D2C6] text-[#526B43] rounded-sm text-sm font-medium hover:bg-[#E9E1D5] transition-all">{cultivar.name}</Link>
                       ))}
                     </div>
                   </div>
                 )}
                 <div className="flex flex-col gap-3 mb-6">
-                  {matcha.brand_website_link && <a href={matcha.brand_website_link} target="_blank" rel="noopener noreferrer" className="btn-secondary text-lg flex items-center justify-center gap-2"><ExternalLink className="h-5 w-5" /> Visit Brand Website</a>}
-                  {matcha.amazon_affiliate_link && <a href={matcha.amazon_affiliate_link} target="_blank" rel="noopener noreferrer" className="btn-primary text-lg flex items-center justify-center gap-2"><ShoppingCart className="h-5 w-5" /> Buy on Amazon</a>}
+                  {matcha.brand_website_link && <a href={matcha.brand_website_link} target="_blank" rel="noopener noreferrer" className="btn-editorial-outline text-base flex items-center justify-center gap-2"><ExternalLink className="h-5 w-5" /> Visit Brand Website</a>}
+                  {matcha.amazon_affiliate_link && <a href={matcha.amazon_affiliate_link} target="_blank" rel="noopener noreferrer" className="btn-editorial text-base flex items-center justify-center gap-2"><ShoppingCart className="h-5 w-5" /> Buy on Amazon</a>}
                 </div>
-                <div className="flex flex-wrap gap-3 pt-6 border-t border-gray-200/50">
+                <div className="flex flex-wrap gap-3 pt-6 border-t border-[#D9D2C6]">
                   <AddToCollectionButton matchaId={matcha.id} type="wishlist" />
                   <AddToCollectionButton matchaId={matcha.id} type="collection" />
                   {isAdmin && (
                     <>
                       <Link
                         href={`/admin/matchas/${matcha.id}/edit`}
-                        className="btn-secondary flex items-center gap-2"
+                        className="btn-editorial-outline flex items-center gap-2"
                       >
                         <Edit className="h-5 w-5" /> Edit (Admin)
                       </Link>
@@ -207,14 +207,12 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {/* Production Details – Beige-Pink */}
+          {/* Production Details */}
           <div
-            className="rounded-2xl shadow-lg p-8 mb-8 border border-gray-100/50"
-            style={{
-              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-            }}
+            className="rounded-sm shadow-mb-soft p-8 mb-8 border border-[#D9D2C6]"
+            style={{ background: 'var(--mb-paper)' }}
           >
-            <h2 className="text-3xl font-bold text-matcha-dark mb-6">Production Details</h2>
+            <h2 className="text-3xl font-serif text-[#17271C] mb-6">Production Details</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
               {[
                 { label: 'Shade Grown', value: matcha.shade_grown },
@@ -223,53 +221,33 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                 { label: 'Harvest', value: harvestDisplay },
                 { label: 'Powder Fineness', value: avgPowderFineness > 0 ? `${avgPowderFineness.toFixed(1)}/5` : 'N/A' }
               ].map(item => (
-                <div key={item.label} className="text-center p-3 md:p-4 rounded-xl bg-white/60">
-                  <p className="text-xs md:text-sm text-gray-600 mb-1 md:mb-2">{item.label}</p>
-                  <p className="text-base md:text-xl font-bold text-matcha-dark capitalize">{item.value}</p>
+                <div key={item.label} className="text-center p-4 rounded-sm bg-[#E9E1D5] border border-[#D9D2C6]">
+                  <p className="text-xs uppercase tracking-wider text-[#77766E] mb-2">{item.label}</p>
+                  <p className="text-xl font-bold text-[#17271C] capitalize">{item.value}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Flavor & Color Profiles – Beige-Pink */}
+          {/* Flavor & Color Profiles */}
           {reviews.length > 0 && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                <div
-                  className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                  style={{
-                    background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                  }}
-                >
+                <div className="rounded-sm shadow-mb-soft p-6 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
                   <FlavorProfileDisplay {...{ avgUmami, avgSweetness, avgVegetal, avgCreaminess, avgAstringency, avgBitterness, reviewCount: reviews.length }} />
                 </div>
-                <div
-                  className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                  style={{
-                    background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                  }}
-                >
+                <div className="rounded-sm shadow-mb-soft p-6 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
                   <ColorProfileDisplay {...{ avgDryPowder, avgWhisked, avgLatte, reviewCount: reviews.length }} />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 {avgPowderFineness > 0 && (
-                  <div
-                    className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                    style={{
-                      background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                    }}
-                  >
+                  <div className="rounded-sm shadow-mb-soft p-6 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
                     <PowderQualityDisplay avgFineness={avgPowderFineness} reviewCount={reviews.length} />
                   </div>
                 )}
                 {bestForData.length > 0 && (
-                  <div
-                    className="rounded-2xl shadow-lg p-6 border border-gray-100/50"
-                    style={{
-                      background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-                    }}
-                  >
+                  <div className="rounded-sm shadow-mb-soft p-6 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
                     <BestForDisplay bestForData={bestForData} reviewCount={reviews.length} />
                   </div>
                 )}
@@ -277,16 +255,11 @@ export default async function MatchaDetailPage({ params }: PageProps) {
             </>
           )}
 
-          {/* Reviews Section – Beige-Pink */}
-          <div
-            className="rounded-2xl shadow-lg p-8 border border-gray-100/50"
-            style={{
-              background: 'linear-gradient(145deg, #fdfaf5, #f5ede4)',
-            }}
-          >
+          {/* Reviews Section */}
+          <div className="rounded-sm shadow-mb-soft p-8 border border-[#D9D2C6]" style={{ background: 'var(--mb-paper)' }}>
             <div className="flex items-center justify-between mb-8">
-              <div><h2 className="text-3xl font-bold text-matcha-dark mb-2">Community Reviews</h2><p className="text-gray-600">{reviews.length} reviews</p></div>
-              {user && <Link href={`/matchas/${params.slug}/review`} className="btn-primary">Write a Review</Link>}
+              <div><h2 className="text-3xl font-serif text-[#17271C] mb-2">Community Reviews</h2><p className="text-[#77766E]">{reviews.length} reviews</p></div>
+              {user && <Link href={`/matchas/${params.slug}/review`} className="btn-editorial">Write a Review</Link>}
             </div>
             {reviews.length > 0 ? (
               <div className="space-y-6">
@@ -294,10 +267,10 @@ export default async function MatchaDetailPage({ params }: PageProps) {
               </div>
             ) : (
               <div className="text-center py-16">
-                <div className="text-8xl mb-6 animate-float">📝</div>
-                <h3 className="text-2xl font-bold text-matcha-dark mb-4">No reviews yet</h3>
-                <p className="text-xl text-gray-600 mb-8">Be the first to share your experience!</p>
-                {user && <Link href={`/matchas/${params.slug}/review`} className="btn-primary text-lg px-8 py-4">Write the First Review</Link>}
+                <div className="text-8xl mb-6 animate-float opacity-50">📝</div>
+                <h3 className="text-2xl font-serif text-[#17271C] mb-4">No reviews yet</h3>
+                <p className="text-xl text-[#77766E] mb-8">Be the first to share your experience!</p>
+                {user && <Link href={`/matchas/${params.slug}/review`} className="btn-editorial text-lg px-8 py-4">Write the First Review</Link>}
               </div>
             )}
           </div>
