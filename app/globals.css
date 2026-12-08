@@ -255,229 +255,46 @@
 }
 
 /* ============================================
-   BOTANICAL SPROUT ANIMATION (From User Code)
+   BOTANICAL LEAF ANIMATION (contained, drift-proof)
    ============================================ */
-
-.botanical-card {
+.botanical-stage {
   position: relative;
-  overflow: visible !important; /* Crucial: allows vines to grow outside */
-  transition: border-color 700ms ease;
+  overflow: hidden;   /* leaves can never escape the search bar or card */
+  isolation: isolate;
 }
 
-.botanical-card:hover {
-  border-color: #D4C8B8;
-}
-
-.sprig {
+.botanical-leaf-layer {
   position: absolute;
-  width: 115px;
-  height: 110px;
-  overflow: visible;
+  inset: 0;
   pointer-events: none;
-  z-index: 50;
-  opacity: 0;
-  transition: opacity 500ms ease;
+  z-index: 1;
 }
 
-/* Position entirely outside the box, but rooting from the edge */
-.sprig.tl { top: -50px; left: -45px; }
-.sprig.tr { top: -50px; right: -45px; transform: scaleX(-1); }
-.sprig.bl { bottom: -50px; left: -45px; transform: scaleY(-1); }
-.sprig.br { bottom: -50px; right: -45px; transform: scale(-1); }
-
-/* Only show on hover */
-.botanical-card:hover .sprig {
-  opacity: 1;
-}
-
-/* STEM DRAWING */
-.stem {
-  fill: none;
-  stroke: #71865E;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-dasharray: 180;
-  stroke-dashoffset: 180;
-  transition: stroke-dashoffset 1500ms cubic-bezier(.2,.7,.2,1);
-}
-
-.botanical-card:hover .stem {
-  stroke-dashoffset: 0;
-}
-
-/* LEAF SHAPES */
-.leaf {
-  fill: #81936D;
-  stroke: #657A54;
-  stroke-width: .8;
+.botanical-leaf {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  opacity: .55;
   transform-box: fill-box;
   transform-origin: center;
-  opacity: 0;
-  transform: scale(.1) rotate(-15deg);
-  transition: transform 950ms cubic-bezier(.2,.8,.2,1), opacity 700ms ease;
+  animation: botanicalLeafFloat 9s ease-in-out infinite;
+  will-change: transform;
 }
 
-.leaf.vein {
-  fill: none;
-  stroke: #C4CEAA;
-  stroke-width: .8;
-  opacity: 0;
-  transform: none;
-}
+.botanical-leaf svg { display: block; width: 100%; height: 100%; }
 
-/* Individual staggered growth */
-.botanical-card:hover .leaf {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
+/* Card variant: leaves only appear on hover, fade in gently */
+.card-botanical .botanical-leaf { opacity: 0; transition: opacity 600ms ease; }
+.group:hover .card-botanical .botanical-leaf { opacity: .55; }
 
-.botanical-card:hover .leaf.vein {
-  opacity: .8;
-}
-
-.leaf:nth-of-type(2) { transition-delay: 180ms; }
-.leaf:nth-of-type(3) { transition-delay: 320ms; }
-.leaf:nth-of-type(4) { transition-delay: 460ms; }
-.leaf:nth-of-type(5) { transition-delay: 600ms; }
-
-/* Gentle Sway */
-.botanical-card:hover .sprig {
-  animation: gentleSway 5s ease-in-out infinite alternate;
-}
-
-@keyframes gentleSway {
-  from { margin-top: 0; }
-  to { margin-top: 3px; }
+/* KEYFRAMES: 0% and 100% are IDENTICAL transforms -> cumulative drift is impossible */
+@keyframes botanicalLeafFloat {
+  0%, 100% { transform: rotate(var(--leaf-rotate, 0deg)) translate(0px, 0px) scale(1); }
+  25%      { transform: rotate(calc(var(--leaf-rotate, 0deg) + 4deg)) translate(3px, -6px) scale(1.04); }
+  50%      { transform: rotate(calc(var(--leaf-rotate, 0deg) - 3deg)) translate(-4px, -10px) scale(0.97); }
+  75%      { transform: rotate(calc(var(--leaf-rotate, 0deg) + 2deg)) translate(2px, -4px) scale(1.02); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sprig, .stem, .leaf {
-    transition-duration: .01ms !important;
-    animation: none !important;
-  }
-}
-
-/* ============================================
-   ROOTED BOTANICAL ANIMATION (From User Code)
-   ============================================ */
-
-.botanical-stage {
-  position: relative;
-}
-
-.botanical-svg {
-  position: absolute;
-  pointer-events: none;
-  z-index: 10;
-  overflow: visible;
-}
-
-/* --- Search Bar SVG Container --- */
-.search-botanical .botanical-svg {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 130%; /* Extends beyond the search bar */
-  height: 350%;
-}
-
-/* --- Matcha Card SVG Container --- */
-.card-botanical .botanical-svg {
-  inset: -20px; /* Subtle overflow */
-  width: calc(100% + 40px);
-  height: calc(100% + 40px);
-}
-
-.stem {
-  fill: none;
-  stroke: #71866a;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: var(--length);
-  stroke-dashoffset: var(--length);
-  transition: stroke-dashoffset 2.1s cubic-bezier(.25,.7,.25,1);
-}
-
-.card-botanical .stem {
-  stroke-width: 1.2;
-  transition: stroke-dashoffset 1.5s cubic-bezier(.25,.7,.25,1); /* Faster for cards */
-}
-
-.branch { stroke-width: 1.15; }
-
-.leaf {
-  fill: #819777;
-  stroke: #71866a;
-  stroke-width: .8;
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  transform: scale(.08) rotate(-12deg);
-  transition: opacity 650ms ease, transform 900ms cubic-bezier(.2,.8,.2,1);
-}
-
-.leaf.light { fill: #a2b193; }
-
-.vein {
-  fill: none;
-  stroke: #e4eadb;
-  stroke-width: .65;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 700ms ease;
-}
-
-/* HOVER TRIGGERS */
-.botanical-stage:hover .stem { stroke-dashoffset: 0; }
-.botanical-stage:hover .leaf { opacity: 1; transform: scale(1) rotate(0deg); }
-.botanical-stage:hover .vein { opacity: .75; }
-
-/* Sequential leaf unfolding */
-.botanical-stage:hover .l1 { transition-delay: .55s, .55s; }
-.botanical-stage:hover .l2 { transition-delay: .72s, .72s; }
-.botanical-stage:hover .l3 { transition-delay: .88s, .88s; }
-.botanical-stage:hover .l4 { transition-delay: 1.02s, 1.02s; }
-.botanical-stage:hover .l5 { transition-delay: 1.15s, 1.15s; }
-.botanical-stage:hover .l6 { transition-delay: 1.3s, 1.3s; }
-.botanical-stage:hover .l7 { transition-delay: 1.42s, 1.42s; }
-.botanical-stage:hover .l8 { transition-delay: 1.55s, 1.55s; }
-.botanical-stage:hover .l9 { transition-delay: 1.68s, 1.68s; }
-.botanical-stage:hover .l10 { transition-delay: 1.8s, 1.8s; }
-.botanical-stage:hover .l11 { transition-delay: 1.92s, 1.92s; }
-.botanical-stage:hover .l12 { transition-delay: 2.04s, 2.04s; }
-
-/* Faster delays for the subtle card version */
-.card-botanical:hover .l1 { transition-delay: .2s, .2s; }
-.card-botanical:hover .l2 { transition-delay: .35s, .35s; }
-.card-botanical:hover .l3 { transition-delay: .5s, .5s; }
-
-.floating {
-  opacity: 0;
-  fill: #a2b193;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity 1s ease;
-}
-
-.botanical-stage:hover .floating {
-  opacity: .65;
-  animation: drift 6s ease-in-out infinite alternate;
-}
-
-.botanical-stage:hover .f2 { animation-delay: -2s; }
-.botanical-stage:hover .f3 { animation-delay: -4s; }
-
-@keyframes drift {
-  from { transform: translate(0, 0) rotate(-12deg); }
-  to { transform: translate(5px, -9px) rotate(15deg); }
-}
-
-.botanical-stage:hover .botanical-svg {
-  animation: settle 5s ease-in-out 2.2s infinite alternate;
-}
-
-@keyframes settle {
-  from { transform: translateY(0); }
-  to { transform: translateY(-1.5px); }
+  .botanical-leaf { animation: none !important; }
 }
