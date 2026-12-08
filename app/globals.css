@@ -294,3 +294,11 @@
 ::-webkit-scrollbar-track { background: var(--mb-ivory); }
 ::-webkit-scrollbar-thumb { background: var(--mb-sage); border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--mb-moss); }
+
+/* Delays for the extra search bar leaves */
+.botanical-stage:hover .l5 { transition-delay: 0.6s; }
+.botanical-stage:hover .l6 { transition-delay: 0.8s; }
+.botanical-stage:hover .l7 { transition-delay: 1.0s; }
+.botanical-stage:hover .l8 { transition-delay: 1.2s; }
+.botanical-stage:hover .l9 { transition-delay: 0.3s; }
+.botanical-stage:hover .l10 { transition-delay: 0.5s; }

@@ -34,11 +34,8 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* ============================================
-          HERO SECTION (Fixed Contrast)
-          ============================================ */}
+      {/* HERO SECTION */}
       <section className="relative min-h-[85vh] flex items-center justify-center pt-20 pb-16 px-4 overflow-hidden isolate">
-        {/* Ambient vignette behind particles */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(5,15,8,0.6)_100%)] pointer-events-none z-0" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10">
@@ -57,12 +54,13 @@ export default function HomePage() {
             <Link href="/matchas" className="btn-editorial text-base px-8 py-4">
               Browse Matchas
             </Link>
-            <Link href="/cultivars" className="btn-editorial-outline text-base px-8 py-4 text-[#F8F5EF] border-[#F8F5EF]/30 hover:bg-[#F8F5EF]/10 hover:border-[#F8F5EF]">
+            {/* ✅ Added !text-[#F8F5EF] to force light text on this specific button */}
+            <Link href="/cultivars" className="btn-editorial-outline text-base px-8 py-4 !text-[#F8F5EF] !border-[#F8F5EF]/30 hover:!bg-[#F8F5EF]/10 hover:!border-[#F8F5EF]">
               Explore Cultivars
             </Link>
           </div>
 
-          {/* EDITORIAL STATS STRIP */}
+          {/* STATS STRIP */}
           {!loadingStats ? (
             <div className="max-w-3xl mx-auto mt-20 border-t border-b border-[#F8F5EF]/20 grid grid-cols-3">
               <div className="py-6 px-4 text-center">
@@ -88,9 +86,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ============================================
-          BEIGE EDITORIAL SECTION
-          ============================================ */}
+      {/* BEIGE EDITORIAL SECTION */}
       <section className="paper-texture py-24 px-4 relative">
         <div className="container-custom max-w-5xl relative z-10">
           <div className="text-center mb-20">
@@ -105,24 +101,11 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* 3-Column Editorial Layout (No Cards) */}
           <div className="grid md:grid-cols-3 gap-12 md:gap-8">
             {[
-              {
-                num: '01',
-                title: 'Discover',
-                desc: 'Browse our extensive database of matcha products from premium brands worldwide.',
-              },
-              {
-                num: '02',
-                title: 'Review',
-                desc: 'Share your tasting notes and experiences with the community.',
-              },
-              {
-                num: '03',
-                title: 'Connect',
-                desc: 'Join thousands of matcha enthusiasts exploring together.',
-              },
+              { num: '01', title: 'Discover', desc: 'Browse our extensive database of matcha products from premium brands worldwide.' },
+              { num: '02', title: 'Review', desc: 'Share your tasting notes and experiences with the community.' },
+              { num: '03', title: 'Connect', desc: 'Join thousands of matcha enthusiasts exploring together.' },
             ].map((item, i) => (
               <div key={i} className="relative md:border-l md:border-[#D9D2C6] md:pl-8 first:border-l-0 first:pl-0">
                 <div className="text-5xl font-serif text-[#D5A3A5] mb-4 opacity-70">{item.num}</div>
@@ -132,22 +115,15 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* CTA Section */}
           <div className="mt-32 max-w-4xl mx-auto bg-[#F8F5EF] border border-[#D9D2C6] rounded-sm p-12 md:p-16 text-center shadow-mb-soft relative overflow-hidden">
-             {/* Ambient Rose */}
             <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#D5A3A5] rounded-full blur-[60px] opacity-20 pointer-events-none" />
-            
             <h3 className="text-3xl md:text-4xl font-serif text-[#17271C] mb-4 relative z-10">Ready to Explore?</h3>
             <p className="text-[#29362B] mb-8 max-w-lg mx-auto relative z-10">
               Join thousands of matcha lovers discovering and reviewing their favorite products.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
-              <Link href="/signup" className="btn-editorial text-base px-8 py-3">
-                Join the Community
-              </Link>
-              <Link href="/matchas" className="btn-editorial-outline text-base px-8 py-3">
-                Browse Matchas
-              </Link>
+              <Link href="/signup" className="btn-editorial text-base px-8 py-3">Join the Community</Link>
+              <Link href="/matchas" className="btn-editorial-outline text-base px-8 py-3">Browse Matchas</Link>
             </div>
           </div>
         </div>
