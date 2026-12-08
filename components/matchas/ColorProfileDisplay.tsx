@@ -21,12 +21,12 @@ export function ColorProfileDisplay({
             <span className="text-sm font-medium text-[#17271C]">{label}</span>
             <span className="text-xs text-[#77766E] block">{description}</span>
           </div>
-          <span className="text-sm font-bold text-[#82936D]">{value.toFixed(1)}/5</span>
+          <span className="text-sm font-bold text-[#526B43]">{value.toFixed(1)}/5</span>
         </div>
-        {/* ✅ Fixed bar colors */}
+        {/* ✅ Matched colors and borders to the Flavor Profile bars */}
         <div className="w-full bg-[#E9E1D5] rounded-full h-2 overflow-hidden border border-[#D9D2C6]">
           <div
-            className="h-full bg-[#82936D] transition-all duration-300 rounded-full"
+            className="h-full bg-[#526B43] transition-all duration-300 rounded-full"
             style={{ width: `${percentage}%` }}
           />
         </div>
