@@ -23,7 +23,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  // ✅ Added join to fetch brand details (logo and slug)
   const { data: matchaRaw, error } = (await supabase
     .from('matchas')
     .select('*, brand:brands(id, slug, name, logo_url)')
@@ -84,7 +83,9 @@ export default async function MatchaDetailPage({ params }: PageProps) {
     { category: 'Baking', count: reviews.filter(r => r.best_for_baking).length, percentage: (reviews.filter(r => r.best_for_baking).length / reviews.length) * 100 }
   ].filter(item => item.count > 0).sort((a, b) => b.percentage - a.percentage) : [];
 
-  const cultivarData = (matcha.cultivars || []).map((id: string) => CULTIVARS[id]).filter(Boolean);
+  // ✅ Added `as any[]` to fix the TypeScript "implicit any" build error
+  const cultivarData = (matcha.cultivars || []).map((id: string) => CULTIVARS[id]).filter(Boolean) as any[];
+  
   const hasPrice = matcha.price !== null && matcha.price > 0 && matcha.package_size !== null && matcha.package_size > 0;
   const pricePerGram = hasPrice ? matcha.price! / matcha.package_size! : 0;
 
@@ -94,7 +95,6 @@ export default async function MatchaDetailPage({ params }: PageProps) {
 
   const regionDisplay = matcha.origin_region ? matcha.origin_region.split(', ').filter(Boolean).join(', ') : '';
   
-  // ✅ Fallback slug just in case an old matcha doesn't have a brand_id connected yet
   const brandSlug = matcha.brand?.slug || matcha.brand_name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const brandLogo = matcha.brand?.logo_url;
 
@@ -115,7 +115,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                 </div>
               </div>
               <div className="order-2">
-                {/* ✅ Brand Link & Logo */}
+                {/* Brand Link & Logo */}
                 <div className="flex items-center gap-3 mb-2">
                   {brandLogo ? (
                     <img src={brandLogo} alt={matcha.brand_name} className="w-10 h-10 rounded-sm object-contain bg-white border border-[#D9D2C6] p-1" />
@@ -164,7 +164,7 @@ export default async function MatchaDetailPage({ params }: PageProps) {
                   <div className="mb-8">
                     <h3 className="font-semibold text-[#17271C] mb-3 text-lg font-serif">Tea Cultivars</h3>
                     <div className="flex flex-wrap gap-2">
-                      {cultivarData.map(cultivar => (
+                      {cultivarData.map((cultivar: any) => (
                         <Link key={cultivar.id} href={`/cultivars/${cultivar.id}`} className="px-4 py-2 bg-[#F8F5EF] border border-[#D9D2C6] text-[#526B43] rounded-sm text-sm font-medium hover:bg-[#E9E1D5] transition-all">{cultivar.name}</Link>
                       ))}
                     </div>
