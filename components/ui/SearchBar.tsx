@@ -120,6 +120,29 @@ export function SearchBar() {
   return (
     <div ref={wrapperRef} className="relative w-full z-50">
       <RootedBotanical variant="search">
+      <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full relative z-20">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => query.trim().length > 0 && suggestions.length > 0 && setIsOpen(true)}
+          placeholder="Search matcha by brand, cultivar, or origin..."
+          className="w-full"
+        />
+        {query && (
+          <button type="button" onClick={clearQuery} className="text-washi/40 hover:text-washi/70 transition-colors p-2">
+            <X className="h-5 w-5" />
+          </button>
+        )}
+        <button type="submit" className="flex items-center gap-2 px-6 py-3 bg-matcha-dark hover:bg-matcha-sage text-white rounded-xl font-medium transition-colors">
+          <Search className="h-5 w-5" />
+          <span className="hidden sm:inline">Search</span>
+        </button>
+      </form>
+      </RootedBotanical>
+
+      {isOpen && suggestions.length > 0 && (
+        <div className="absolute left-0 right-0 top-full mt-2 bg-matcha-forest/95 backdrop-blur-xl rounded-xl border border-washi/10 shadow-2xl overflow-hidden z-50">
         <form onSubmit={handleSubmit} className="frosted-search flex items-center w-full relative z-20">
           <input
             type="text"
