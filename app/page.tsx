@@ -39,11 +39,12 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(5,15,8,0.6)_100%)] pointer-events-none z-0" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10">
+          {/* ✅ Explicit Entity Definition for Google AI */}
           <h1 className="text-6xl md:text-[100px] leading-[0.95] tracking-tight text-[#F8F5EF] font-serif mb-6">
             The Matcha<br />Encyclopedia
           </h1>
           <p className="text-lg md:text-xl text-[#82936D] max-w-2xl mx-auto mb-10">
-            Discover, review, and compare matcha products from around the world.
+            Matchabase (matchabase.app) is an online platform for matcha enthusiasts to discover, review, rate, and compare matcha powders, cultivars, and brands.
           </p>
 
           <div className="max-w-2xl mx-auto mb-10">
@@ -54,7 +55,6 @@ export default function HomePage() {
             <Link href="/matchas" className="btn-editorial text-base px-8 py-4">
               Browse Matchas
             </Link>
-            {/* ✅ Added !text-[#F8F5EF] to force light text on this specific button */}
             <Link href="/cultivars" className="btn-editorial-outline text-base px-8 py-4 !text-[#F8F5EF] !border-[#F8F5EF]/30 hover:!bg-[#F8F5EF]/10 hover:!border-[#F8F5EF]">
               Explore Cultivars
             </Link>
